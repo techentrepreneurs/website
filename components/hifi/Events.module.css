@@ -92,6 +92,6 @@
   .events h2 { font-size: min(40px, 11.5vw); }
   .events article { flex-direction: column; padding-inline: min(30px, 7.7vw); }
   .details .date, .details h3 { padding-right: 0; }
-  /* Figma phone frame places Register off-canvas, so the phone layout has none. */
-  .details a { display: none; }
+  /* The Figma phone frame leaves Register off-canvas (a design slip); keep it in the card. */
+  .details a { position: static; justify-self: start; margin-top: 12px; }
 }
