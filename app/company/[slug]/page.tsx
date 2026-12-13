@@ -14,7 +14,8 @@ import { connectDB } from "@/lib/db";
 import { createSlug } from "@/lib/utils";
 import mongoose from "mongoose";
 import { CompanyHeader } from "./CompanyHeader";
-import { discordMarkup } from "./discordMarkup";
+import { attachmentSlots, discordMarkup, referencedAttachments } from "./discordMarkup";
+import { PostMedia, postMedia } from "./PostMedia";
 import { mentionLabels } from "./mentions";
 
 // Revalidate every hour
@@ -123,7 +124,12 @@ export default async function CompanyPage({ params }: CompanyPageProps) {
             <section className={styles.feed} aria-labelledby="updates">
               <h2 id="updates" className="ts-h3">Latest Updates</h2>
               {updates.length === 0 && <p className={styles.empty}>No updates yet.</p>}
-              {updates.map((update, index) => (
+              {updates.map((update, index) => {
+                const media = postMedia(update._id.toString(), update.attachments);
+                const available = media.flatMap((item, i) => (item ? [i] : []));
+                const inline = referencedAttachments(String(update.content ?? ""), available);
+                const rest = available.filter((i) => !inline.has(i));
+                return (
                 <article key={update._id.toString()} className={styles.post}>
                   <header>
                     <AuthorAvatar src={avatars[index]} name={update.author.display_name} />
@@ -139,17 +145,24 @@ export default async function CompanyPage({ params }: CompanyPageProps) {
                   <div className={styles.content}>
                     <ReactMarkdown
                       remarkPlugins={[remarkGfm]}
-                      rehypePlugins={[[discordMarkup, labels]]}
+                      rehypePlugins={[[discordMarkup, labels], [attachmentSlots, available]]}
                       components={{
                         h1: ({ children }) => <h3>{children}</h3>,
                         h2: ({ children }) => <h3>{children}</h3>,
+                        figure: ({ node, ...props }) => {
+                          const slot = node?.properties?.dataAttachment;
+                          const item = slot === undefined ? null : media[Number(slot)];
+                          return item ? <PostMedia media={item} /> : <figure {...props} />;
+                        },
                       }}
                     >
                       {update.content}
                     </ReactMarkdown>
+                    {rest.map((i) => <PostMedia key={i} media={media[i]!} />)}
                   </div>
                 </article>
-              ))}
+                );
+              })}
             </section>
           </div>
         </main>

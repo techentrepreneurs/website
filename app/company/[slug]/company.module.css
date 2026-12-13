@@ -208,3 +208,18 @@
   .content { font-size: 15px; }
   .content :is(h3, h4, h5, h6) { font-size: 21px; }
 }
+
+.media {
+  overflow: hidden;
+  border-radius: var(--ts-radius-inner);
+  border: 1px solid var(--ts-line);
+  background: rgb(0 0 0 / 40%);
+}
+
+.media :is(img, video) {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: min(70vh, 640px);
+  object-fit: contain;
+}

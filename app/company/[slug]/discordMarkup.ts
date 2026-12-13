@@ -94,3 +94,34 @@ export function discordMarkup(labels: Record<string, string> = {}) {
     }
   };
 }
+
+const ATTACHMENT = /\battachment\s*#(\d+)\b/i;
+
+function textOf(node: ElementContent): string {
+  if (node.type === "text") return node.value;
+  return node.type === "element" ? node.children.map(textOf).join("") : "";
+}
+
+// Attachments the author points to in the text ("video attachment #2"), zero-based.
+export function referencedAttachments(content: string, available: number[]) {
+  const found = new Set<number>();
+  for (const [, n] of content.matchAll(new RegExp(ATTACHMENT, "gi"))) {
+    if (available.includes(Number(n) - 1)) found.add(Number(n) - 1);
+  }
+  return found;
+}
+
+// Places a slot for the attachment right after the line that names it.
+export function attachmentSlots(available: number[]) {
+  return (tree: Root) => {
+    const used = new Set<number>();
+    tree.children = tree.children.flatMap((child) => {
+      if (child.type !== "element" || !/^(h[1-6]|p)$/.test(child.tagName)) return [child];
+      const n = Number(textOf(child).match(ATTACHMENT)?.[1]) - 1;
+      if (!available.includes(n) || used.has(n)) return [child];
+      used.add(n);
+      const slot: Element = { type: "element", tagName: "figure", properties: { dataAttachment: String(n) }, children: [] };
+      return [child, slot];
+    });
+  };
+}
