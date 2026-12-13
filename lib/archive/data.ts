@@ -39,12 +39,17 @@ function channelTitle(name: string) {
     .join(" ");
 }
 
+// Channel topics are Discord markdown; the list and header show them as one plain line.
+function plainText(text: string): string {
+  return text.replace(/\*\*|__|~~|`/g, "").replace(/^\s*(#{1,6}|>|-#)\s+/gm, "").replace(/\s+/g, " ").trim();
+}
+
 function companyOf(doc: Doc): ArchiveCompany {
   const meta = doc.company?.metadata ?? {};
   return {
     id: doc._id,
     name: meta.name || channelTitle(doc.name),
-    description: meta.description || doc.topic || "",
+    description: plainText(meta.description || doc.topic || ""),
     websiteUrl: meta.website_url || "",
     owner: doc.company?.channel?.owner_display_name || "",
     firstAt: doc.first_message_at ? new Date(doc.first_message_at).toISOString() : null,

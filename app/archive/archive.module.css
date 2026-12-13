@@ -97,6 +97,7 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 1;
   overflow: hidden;
+  overflow-wrap: anywhere;
   margin-top: 4px;
   color: rgb(255 255 255 / 58%);
   font-size: 15px;
