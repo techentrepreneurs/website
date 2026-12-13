@@ -1,0 +1,181 @@
+"use client";
+
+import Lenis from "lenis";
+import { usePathname } from "next/navigation";
+import { useEffect } from "react";
+
+/* Site-wide motion, started only when the <head> gate turned it on (see gate.ts).
+
+   1. Smooth wheel scrolling: Lenis, the library behind Framer's "Smooth Scroll", at the
+      settings measured on Framer sites (lerp 0.1: one wheel notch glides ~100px over
+      ~0.8s). Touch, keyboard and scrollbar dragging stay native. Same-page anchor links
+      glide to their target and still land on its scroll-margin-top.
+   2. Reveals: every [data-reveal] element starts in its "before" pose (motion.css) and
+      arrives once, when it comes into view. A [data-reveal-group] reveals its children
+      together, one after another in reading order. */
+
+const REVEAL_TIME = 1400; // the longest transition in motion.css, for clean-up
+
+let current: Lenis | undefined;
+/** The page's smooth scroller, when it is running (for code that scrolls the page itself). */
+export const smoothScroller = () => current;
+
+function sameDocumentHash(link: HTMLAnchorElement) {
+  if (!link.hash || link.target || link.hasAttribute("download")) return null;
+  const url = new URL(link.href);
+  if (url.origin !== location.origin || url.pathname !== location.pathname) return null;
+  return document.getElementById(decodeURIComponent(url.hash.slice(1)));
+}
+
+function startSmoothScroll() {
+  const lenis = new Lenis({
+    lerp: 0.1,
+    smoothWheel: true,
+    syncTouch: false,
+    autoRaf: true,
+    autoToggle: true,
+    allowNestedScroll: true,
+    stopInertiaOnNavigate: true,
+  });
+  current = lenis;
+
+  function onClick(event: MouseEvent) {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = (event.target as Element | null)?.closest?.("a[href]");
+    if (!(link instanceof HTMLAnchorElement)) return;
+    const target = sameDocumentHash(link);
+    if (!target) return;
+    event.preventDefault();
+    if (location.hash !== link.hash) history.pushState(null, "", link.hash);
+    // Start from where the page really is: a native scroll in this same frame (focus moving
+    // the page, the keyboard) has not reached Lenis yet.
+    lenis.scrollTo(window.scrollY, { immediate: true, force: true });
+    const distance = Math.abs(target.getBoundingClientRect().top);
+    lenis.scrollTo(target, { duration: Math.min(1.6, 0.9 + distance / 8000), force: true });
+  }
+  document.addEventListener("click", onClick);
+
+  return () => {
+    document.removeEventListener("click", onClick);
+    lenis.destroy();
+    if (current === lenis) current = undefined;
+  };
+}
+
+function startReveals() {
+  const root = document.documentElement;
+  const timers = new Set<number>();
+
+  function show(element: HTMLElement, delay: number) {
+    element.style.setProperty("--rd", `${delay}ms`);
+    element.dataset.in = "";
+    // Hand the element back to its own styles (hover transitions and the like) once it has arrived.
+    const timer = window.setTimeout(() => {
+      timers.delete(timer);
+      element.removeAttribute("data-reveal");
+      element.removeAttribute("data-in");
+      element.style.removeProperty("--rd");
+    }, delay + REVEAL_TIME + 100);
+    timers.add(timer);
+  }
+
+  const delayOf = (element: HTMLElement) => Number(element.dataset.revealDelay ?? 0);
+
+  function reveal(entries: IntersectionObserverEntry[]) {
+    const arriving = entries
+      .filter((entry) => entry.isIntersecting)
+      .map((entry) => entry.target as HTMLElement)
+      .sort((a, b) => {
+        const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+        return Math.abs(ra.top - rb.top) > 24 ? ra.top - rb.top : ra.left - rb.left;
+      });
+
+    // An element brings the reveals nested inside it along, each after its own delay.
+    function arrive(element: HTMLElement, delay: number) {
+      show(element, delay);
+      for (const inner of element.querySelectorAll<HTMLElement>("[data-reveal]")) {
+        show(inner, delay + delayOf(inner));
+      }
+    }
+
+    arriving.forEach((target, order) => {
+      observer.unobserve(target);
+      // Things that come into view together (a row of cards) arrive one after another.
+      const base = delayOf(target) + Math.min(order, 4) * 80;
+      if (!target.hasAttribute("data-reveal-group")) return arrive(target, base);
+
+      // A carousel: the cards in view arrive in turn; the ones still off to the side arrive
+      // with the last, so a swipe never meets an empty slot.
+      let turn = 0;
+      for (const item of target.children) {
+        if (!(item instanceof HTMLElement) || !item.hasAttribute("data-reveal")) continue;
+        const box = item.getBoundingClientRect();
+        arrive(item, base + turn * 90);
+        if (box.right > 0 && box.left < innerWidth) turn++;
+      }
+    });
+  }
+
+  const observer = new IntersectionObserver(reveal, { rootMargin: "0px 0px -8% 0px" });
+  const watched = new WeakSet<Element>();
+  function watch(scope: ParentNode) {
+    for (const element of scope.querySelectorAll<HTMLElement>("[data-reveal-group], [data-reveal]")) {
+      // Children of a group or of another reveal arrive with it.
+      if (watched.has(element) || element.hasAttribute("data-in")) continue;
+      if (element.parentElement?.closest("[data-reveal-group], [data-reveal]")) continue;
+      watched.add(element);
+      observer.observe(element);
+    }
+  }
+  watch(document);
+  // Late arrivals (carousel arrows that appear on resize, streamed sections) are watched too.
+  let pending = 0;
+  const mutations = new MutationObserver(() => {
+    if (pending) return;
+    pending = requestAnimationFrame(() => {
+      pending = 0;
+      watch(document);
+    });
+  });
+  mutations.observe(document.body, { childList: true, subtree: true });
+
+  // Tells the <head> gate the runtime is alive; anything already in view arrives on the
+  // observer's first callback, straight from its hidden start pose.
+  root.classList.add("ts-ready");
+
+  return () => {
+    mutations.disconnect();
+    cancelAnimationFrame(pending);
+    observer.disconnect();
+    timers.forEach(clearTimeout);
+  };
+}
+
+const motionOn = () => document.documentElement.classList.contains("ts-motion");
+
+export function Motion() {
+  const pathname = usePathname();
+
+  // Each page's reveals, including pages reached by client-side navigation.
+  useEffect(() => (motionOn() ? startReveals() : undefined), [pathname]);
+
+  useEffect(() => {
+    if (!motionOn()) return;
+    let stopScroll: (() => void) | undefined = startSmoothScroll();
+
+    // Turning on "reduce motion" mid-visit: motion.css drops every reveal, and the wheel goes native.
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    const onChange = () => {
+      stopScroll?.();
+      stopScroll = reduce.matches ? undefined : startSmoothScroll();
+    };
+    reduce.addEventListener("change", onChange);
+
+    return () => {
+      reduce.removeEventListener("change", onChange);
+      stopScroll?.();
+    };
+  }, []);
+
+  return null;
+}

@@ -1,10 +1,11 @@
 import Image from "next/image";
 import { getDiscordStats } from "./discordStats";
 import styles from "./AllInOne.module.css";
+import { Words } from "./motion/Words";
 
 function Connections() {
   return (
-    <svg className={styles.lines} viewBox="0 0 1093 194" preserveAspectRatio="none" aria-hidden="true" fill="none">
+    <svg className={styles.lines} viewBox="0 0 1093 194" preserveAspectRatio="none" aria-hidden="true" fill="none" data-reveal="draw">
       <defs>
         <linearGradient id="inside-side">
           <stop offset=".31" stopColor="white" stopOpacity=".06" />
@@ -18,10 +19,10 @@ function Connections() {
         </linearGradient>
       </defs>
       <g stroke="url(#inside-side)">
-        <path d="M164 0v44a31 31 0 0 0 31 31h271a31 31 0 0 1 31 31v88" />
-        <path d="M929 0v42a31 31 0 0 1-31 31H627a31 31 0 0 0-31 31v90" />
+        <path pathLength={1} d="M164 0v44a31 31 0 0 0 31 31h271a31 31 0 0 1 31 31v88" />
+        <path pathLength={1} d="M929 0v42a31 31 0 0 1-31 31H627a31 31 0 0 0-31 31v90" />
       </g>
-      <path d="M546 0l1 194" stroke="url(#inside-centre)" />
+      <path pathLength={1} d="M546 0l1 194" stroke="url(#inside-centre)" style={{ "--draw-at": "350ms" } as React.CSSProperties} />
     </svg>
   );
 }
@@ -31,11 +32,11 @@ export async function AllInOne() {
   const alt = "Tech Startups on Discord, with channels for main chat, design, hiring and voice calls";
 
   return (
-    <section id="allinone" className={styles.section}>
+    <section id="allinone" className={styles.section} data-reveal-stage>
       <Connections />
-      <div className={styles.light} aria-hidden="true" />
-      <h2 className="ts-h2">All in One Place.</h2>
-      <div className={styles.frame}>
+      <div className={styles.light} aria-hidden="true" data-reveal="fade" data-reveal-delay="700" />
+      <h2 className="ts-h2" data-reveal="words"><Words text="All in One Place." /></h2>
+      <div className={styles.frame} data-reveal="window">
         <picture>
           <source
             media="(max-width: 659px)"

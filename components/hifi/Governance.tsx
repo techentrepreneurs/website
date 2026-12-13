@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { VotePanel } from "./governance-vote";
 import styles from "./Governance.module.css";
+import { Words } from "./motion/Words";
 
 // Figma text, verbatim (one-to-one clone). Change here before production if needed.
 const INTRO = "Every member is voted in by the community — no mods, no gatekeeping. Just peers.";
@@ -96,10 +97,10 @@ export function Governance() {
   return (
     <section id="community" className={styles.community} aria-labelledby="community-title">
       <header id="governance">
-        <h2 id="community-title" className="ts-display">
-          Governance by Community
+        <h2 id="community-title" className="ts-display" data-reveal="words">
+          <Words text="Governance by Community" />
         </h2>
-        <p className="ts-body">{INTRO}</p>
+        <p className="ts-body" data-reveal="lift" data-reveal-delay="250">{INTRO}</p>
       </header>
       <VotePanel>
         {MEMBERS.map(({ name, avatar, intro, status, yes, no }) => (
@@ -126,7 +127,7 @@ export function Governance() {
       </VotePanel>
       <ol className={styles.steps}>
         {STEPS.map(([title, detail], i) => (
-          <li key={title}>
+          <li key={title} data-reveal="rise">
             <span className={styles.number} aria-hidden="true">
               {i + 1}
             </span>

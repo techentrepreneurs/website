@@ -2,6 +2,7 @@ import Image from "next/image";
 import { showSamples } from "@/lib/hifi/samples";
 import { Carousel } from "./Carousel";
 import styles from "./SuccessStories.module.css";
+import { Words } from "./motion/Words";
 
 export type Story = {
   id: string;
@@ -28,14 +29,14 @@ export function SuccessStories({ items = STORIES }: { items?: Story[] }) {
   return (
     <section id="success-stories" className={styles.stories} aria-labelledby="stories-title">
       <header>
-        <h2 id="stories-title" className="ts-h3">
-          Success Stories
+        <h2 id="stories-title" className="ts-h3" data-reveal="words">
+          <Words text="Success Stories" />
         </h2>
-        <p className="ts-body">They built. It worked.</p>
+        <p className="ts-body" data-reveal="lift" data-reveal-delay="200">They built. It worked.</p>
       </header>
       <Carousel label="story" focusable>
         {items.map(({ id, name, role, quote, avatarSrc }) => (
-          <figure key={id}>
+          <figure key={id} data-reveal="rise">
             <figcaption>
               <Image src={avatarSrc} alt="" width={50} height={51} unoptimized />
               <div>

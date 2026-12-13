@@ -3,6 +3,7 @@ import { env } from "@/lib/env";
 import { showSamples } from "@/lib/hifi/samples";
 import { loadDiscordEvents } from "./events-data";
 import styles from "./Events.module.css";
+import { Words } from "./motion/Words";
 
 export type EventItem = {
   id: string;
@@ -74,11 +75,11 @@ export function EventsList({ items }: { items: EventItem[] }) {
 
   return (
     <section id="events" className={styles.events} aria-labelledby="events-title">
-      <h2 id="events-title" className="ts-h2">
-        Upcoming Events
+      <h2 id="events-title" className="ts-h2" data-reveal="words">
+        <Words text="Upcoming Events" />
       </h2>
       {items.map(({ id, daysUntil, dateLabel, title, description, registerUrl }) => (
-        <article key={id} className="ts-body">
+        <article key={id} className="ts-body" data-reveal="rise">
           <Calendar days={daysUntil} />
           <div className={styles.details}>
             <p className={styles.date}>{dateLabel}</p>

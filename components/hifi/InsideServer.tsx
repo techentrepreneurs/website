@@ -3,6 +3,7 @@ import Image from "next/image";
 import { showSamples } from "@/lib/hifi/samples";
 import { getDiscordStats } from "./discordStats";
 import styles from "./InsideServer.module.css";
+import { Words } from "./motion/Words";
 
 const copy = {
   members: {
@@ -132,12 +133,12 @@ export async function InsideServer() {
 
   return (
     <section id="features" className={styles.section}>
-      <h2 id="inside" className="ts-h2">Inside the server</h2>
+      <h2 id="inside" className="ts-h2" data-reveal="words"><Words text="Inside the server" /></h2>
       <div className={styles.cards}>
         {cards.map(({ title, line, art, description }) => (
-          <article key={title} className={styles.card}>
-            <div className={styles.art} aria-hidden="true">
-              <div className={styles.scene}>{art}</div>
+          <article key={title} className={styles.card} data-reveal="rise">
+            <div className={styles.art} aria-hidden="true" data-reveal-stage>
+              <div className={styles.scene} data-reveal="settle" data-reveal-delay="140">{art}</div>
             </div>
             <div>
               <h3 className="ts-card-title">{title}</h3>
