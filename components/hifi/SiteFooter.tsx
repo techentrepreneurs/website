@@ -10,8 +10,7 @@ export function SiteFooter() {
         {/* Live-site attribution, kept as the one addition to the Figma footer. */}
         <p className={styles.credit}>
           Crafted by <a href="https://www.artasaka.com" target="_blank" rel="noopener noreferrer">Artasaka</a>, coded by{" "}
-          <a href="https://x.com/alperortac" target="_blank" rel="noopener noreferrer">Alper</a> and{" "}
-          <a href="https://willness.dev" target="_blank" rel="noopener noreferrer">Will</a>
+          <a href="https://jcodesmore.com" target="_blank" rel="noopener noreferrer">Jonathan</a>
         </p>
         <div className={styles.footerLinks}>
           <Link className={styles.directory} href="/directory">Directory</Link>
