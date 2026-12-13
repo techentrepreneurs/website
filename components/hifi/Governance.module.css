@@ -73,7 +73,8 @@
   margin-inline: auto;
   padding: 51.42px 24px;
   border-radius: 26.14px;
-  background: linear-gradient(var(--fill-angle),
+  /* The grain dithers the gradient the way Figma renders it, instead of visible steps. */
+  background: url(/hifi/governance/grain.png), linear-gradient(var(--fill-angle),
     var(--ts-card-2) 18.28%, var(--ts-card) 26.37%, var(--ts-card-2) 35.66% 67.11%,
     rgb(255 255 255 / 5%) 74.36%, var(--ts-card-2) 81.36%);
 }
@@ -125,6 +126,7 @@
   width: 24.73px;
   height: 24.73px;
   border-radius: 50%;
+  object-fit: cover;
 }
 
 .member h3 span { color: rgb(255 255 255 / 18%); }
@@ -174,6 +176,7 @@
 .thumb {
   width: 24.31px;
   height: 18.44px;
+  object-fit: contain;
   display: inline-block;
   vertical-align: -3px;
 }
@@ -322,8 +325,8 @@
 @media (max-width: 760px) {
   .community { padding-block: 54px 40px; background: none; }
   .community::after, .community header::before, .panel::before { display: none; }
-  .community h2 { font-size: 40px; max-width: 337px; margin-inline: auto; }
-  .community header p { max-width: 337px; margin-bottom: 34px; }
+  .community h2 { font-size: 40px; max-width: 337px; margin-inline: auto; text-wrap: wrap; }
+  .community header p { max-width: 337px; margin-bottom: 34px; text-wrap: wrap; }
   .panel {
     --fill-angle: 247.62deg;
     --edge-angle: 253.73deg;

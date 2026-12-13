@@ -17,10 +17,11 @@
   align-items: center;
   gap: 28px;
   padding: 30px;
-  background: radial-gradient(ellipse 79% 605% at 10.1% 20.7%, var(--ts-line), rgb(255 255 255 / 1%));
+  /* The grain dithers the gradient the way Figma renders it, instead of visible steps. */
+  background: url(/hifi/governance/grain.png), radial-gradient(ellipse 79% 605% at 10.1% 20.7%, var(--ts-line), rgb(255 255 255 / 1%));
   border-radius: var(--ts-radius-inner);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 5%);
-  backdrop-filter: blur(50px);
+  /* No backdrop blur: the page behind is flat, and the blur only drew vertical stripes. */
   color: var(--ts-text-2);
   line-height: 23px;
 }

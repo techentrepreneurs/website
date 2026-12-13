@@ -100,15 +100,13 @@
 }
 
 @media (max-width: 720px) {
-  .stories { margin-right: 20px; padding-bottom: 67px; }
+  /* Figma phone: the card row runs to the screen edge, no fade. */
+  .stories { margin-right: 0; padding-bottom: 67px; }
+  .stories header { padding-right: 20px; }
   .stories header { margin-inline: auto; text-align: center; }
   .track { padding-right: 0; }
   .track[data-end="false"] { mask-image: none; }
   .stories figure { flex-basis: min(298px, 100%); }
   /* Figma phone frame has no arrows; swipe scrolls the track. */
   .controls { display: none; }
-}
-
-@media (min-width: 346px) and (max-width: 720px) {
-  .track[data-end="false"] { mask-image: linear-gradient(to right, black max(298px, 100% - 30px), transparent); }
 }
