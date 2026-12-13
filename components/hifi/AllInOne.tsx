@@ -53,16 +53,16 @@ export async function AllInOne() {
         </picture>
         {/* Mask the old totals even if Discord is unavailable. */}
         <svg className={styles.desktopCount} viewBox="0 0 2010 1242" aria-hidden="true">
-          <rect x="1806" y="1083" width="64" height="17" fill="#070709" />
+          <rect x={stats ? 1821 : 1806} y="1083" width="64" height="17" fill="#070709" />
           {stats && (
-            <text x="1808" y="1096" fill="#7b7c83" fontSize="13.2" fontWeight="430">
-              — {stats.online.toLocaleString("en-US")}
+            <text x="1822" y="1096" fill="#7b7c83" fontSize="13.2" fontWeight="430">
+              {stats.online.toLocaleString("en-US")}
             </text>
           )}
         </svg>
         <svg className={styles.phoneCount} viewBox="0 0 640 1376" aria-hidden="true">
           <rect x="128" y="144" width="126" height="22" fill="#0f1014" />
-          <text x="131" y="160" fill="#85858f" fontSize="16.5" letterSpacing="-.5">
+          <text x="131" y="160" fill="#85858f" fontSize="15.5" letterSpacing="-.75">
             {stats ? `${stats.members} Members` : "Members"}
           </text>
         </svg>
