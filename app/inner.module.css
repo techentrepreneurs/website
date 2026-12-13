@@ -1,0 +1,77 @@
+.page {
+  /* Shared nav may sit in flow or float over its reserved space. */
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  color: var(--ts-text);
+  font-optical-sizing: none;
+  font-family: var(--font-inter), sans-serif;
+}
+
+.nav {
+  min-height: 80px;
+}
+
+.main {
+  --width: min(90%, 1094px);
+  --inset: clamp(24px, 3.5vw, 50px);
+  flex: 1;
+  padding-block: clamp(32px, 4vw, 60px) clamp(70px, 9vw, 140px);
+  background: radial-gradient(ellipse 620px 280px at 8% 0, rgb(255 255 255 / 5%), transparent);
+}
+
+.band {
+  border-block: 1px solid var(--ts-line);
+  background-color: var(--ts-card-2);
+}
+
+.frame {
+  position: relative;
+  width: var(--width);
+  margin-inline: auto;
+  padding: clamp(32px, 3.4vw, 48px) var(--inset);
+  border-inline: 1px solid var(--ts-line);
+}
+
+.frame::before, .frame::after {
+  content: "";
+  position: absolute;
+  inset-inline: -1px;
+  height: 32px;
+  border-inline: 1px solid var(--ts-line);
+  pointer-events: none;
+}
+
+.frame::before { bottom: 100%; }
+.frame::after { top: 100%; }
+
+.main :is(a, button, input, summary, h2) {
+  scroll-margin-block: 120px 20px;
+}
+
+.main :is(a, button, summary):focus-visible {
+  outline: 2px solid var(--ts-text);
+  outline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+  .main {
+    --width: calc(100% - 40px);
+    --inset: 0px;
+    padding-top: 0;
+  }
+
+  .band { border-top: none; }
+
+  .frame {
+    border: none;
+  }
+
+  .frame::before, .frame::after {
+    display: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .main { --width: calc(100% - 32px); }
+}

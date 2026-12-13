@@ -1,5 +1,7 @@
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
+import { companyLogo } from "../profile-images";
+import { SiteHeader } from "@/components/hifi/SiteHeader";
+import { SiteFooter } from "@/components/hifi/SiteFooter";
+import inner from "@/app/inner.module.css";
 import { DirectoryList } from "./DirectoryList";
 import { connectDB } from "@/lib/db";
 import { CompanyMetadata } from "@/lib/models/CompanyMetadata";
@@ -77,25 +79,20 @@ async function getCompanies(): Promise<Company[]> {
 
 export default async function DirectoryPage() {
   const companies = await getCompanies();
+  const entries = await Promise.all(
+    companies.map(async (company) => ({
+      ...company,
+      logo: await companyLogo(company.website_url),
+    }))
+  );
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <Header />
-      <main className="flex-1 pt-20 sm:pt-24 pb-12 sm:pb-16">
-        <div className="container max-w-4xl mx-auto px-4 sm:px-6">
-          <div className="mb-6 sm:mb-8">
-            <h1 className="text-3xl sm:text-4xl font-bold mb-2">
-              Company Directory
-            </h1>
-            <p className="text-sm sm:text-base text-muted-foreground">
-              Discover companies building on TechStartups
-            </p>
-          </div>
-
-          <DirectoryList companies={companies} />
-        </div>
+    <div className={inner.page}>
+      <div className={inner.nav}><SiteHeader /></div>
+      <main className={inner.main}>
+        <DirectoryList companies={entries} />
       </main>
-      <Footer />
+      <SiteFooter />
     </div>
   );
 }

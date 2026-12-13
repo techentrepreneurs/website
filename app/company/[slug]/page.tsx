@@ -1,9 +1,13 @@
+import { authorAvatar, companyLogo } from "@/app/profile-images";
+import { AuthorAvatar } from "@/components/CompanyFavicon";
+import styles from "./company.module.css";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
+import { SiteHeader } from "@/components/hifi/SiteHeader";
+import { SiteFooter } from "@/components/hifi/SiteFooter";
+import inner from "@/app/inner.module.css";
 import { CompanyMetadata } from "@/lib/models/CompanyMetadata";
 import { connectDB } from "@/lib/db";
 import { createSlug } from "@/lib/utils";
@@ -96,72 +100,55 @@ export default async function CompanyPage({ params }: CompanyPageProps) {
       .limit(3)
       .toArray();
 
+    const [logo, avatars] = await Promise.all([
+      companyLogo(company.website_url),
+      Promise.all(updates.map((update) => authorAvatar(update.author.avatar_url))),
+    ]);
+
     return (
-      <div className="flex min-h-screen flex-col">
-        <Header />
-        <main className="flex-1">
-          <div className="container mx-auto px-4 sm:px-6 pt-20 sm:pt-24 pb-8 sm:pb-12 max-w-4xl">
-            {/* Company Header */}
+      <div className={inner.page}>
+        <div className={inner.nav}><SiteHeader /></div>
+        <main className={inner.main}>
+          <div className={styles.layout}>
             <CompanyHeader
               name={company.name}
               description={company.description}
               websiteUrl={company.website_url}
+              logo={logo}
             />
-
-            {/* Latest Updates */}
-            <div>
-              <h2 className="text-xl sm:text-2xl font-bold mb-4 sm:mb-6">
-                Latest Updates
-              </h2>
-              {updates.length === 0 ? (
-                <p className="text-muted-foreground">No updates yet.</p>
-              ) : (
-                <div className="space-y-4 sm:space-y-6">
-                  {updates.map((update) => (
-                    <article
-                      key={update._id.toString()}
-                      className="bg-card border border-border rounded-lg p-4 sm:p-6"
+            <section className={styles.feed} aria-labelledby="updates">
+              <h2 id="updates" className="ts-h3">Latest Updates</h2>
+              {updates.length === 0 && <p className={styles.empty}>No updates yet.</p>}
+              {updates.map((update, index) => (
+                <article key={update._id.toString()} className={styles.post}>
+                  <header>
+                    <AuthorAvatar src={avatars[index]} name={update.author.display_name} />
+                    <p>{update.author.display_name}</p>
+                    <time dateTime={new Date(update.created_at).toISOString()}>
+                      {new Date(update.created_at).toLocaleDateString("en-US", {
+                        year: "numeric",
+                        month: "long",
+                        day: "numeric",
+                      })}
+                    </time>
+                  </header>
+                  <div className={styles.content}>
+                    <ReactMarkdown
+                      remarkPlugins={[remarkGfm]}
+                      components={{
+                        h1: ({ children }) => <h3>{children}</h3>,
+                        h2: ({ children }) => <h3>{children}</h3>,
+                      }}
                     >
-                      {/* Author Info */}
-                      <div className="flex items-center gap-2 sm:gap-3 mb-3 sm:mb-4">
-                        {update.author.avatar_url && (
-                          <img
-                            src={update.author.avatar_url}
-                            alt={update.author.display_name}
-                            className="w-8 h-8 sm:w-10 sm:h-10 rounded-full flex-shrink-0"
-                          />
-                        )}
-                        <div className="min-w-0 flex-1">
-                          <p className="font-medium text-sm sm:text-base truncate">
-                            {update.author.display_name}
-                          </p>
-                          <p className="text-xs sm:text-sm text-muted-foreground">
-                            {new Date(update.created_at).toLocaleDateString(
-                              "en-US",
-                              {
-                                year: "numeric",
-                                month: "long",
-                                day: "numeric",
-                              }
-                            )}
-                          </p>
-                        </div>
-                      </div>
-
-                      {/* Content */}
-                      <div className="prose prose-sm sm:prose-base prose-invert max-w-none prose-headings:text-foreground prose-p:text-foreground prose-a:text-primary prose-strong:text-foreground prose-code:text-foreground prose-pre:bg-accent prose-pre:text-foreground break-words">
-                        <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                          {update.content}
-                        </ReactMarkdown>
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              )}
-            </div>
+                      {update.content}
+                    </ReactMarkdown>
+                  </div>
+                </article>
+              ))}
+            </section>
           </div>
         </main>
-        <Footer />
+        <SiteFooter />
       </div>
     );
   } catch (error) {
