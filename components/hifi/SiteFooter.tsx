@@ -14,8 +14,8 @@ export function SiteFooter() {
           <a href="https://willness.dev" target="_blank" rel="noopener noreferrer">Will</a>
         </p>
         <div className={styles.footerLinks}>
-          <Link href="/directory">Directory</Link>
-          <Link href="/privacy">Privacy Policy</Link>
+          <Link className={styles.directory} href="/directory">Directory</Link>
+          <Link className={styles.privacy} href="/privacy">Privacy Policy</Link>
         </div>
       </div>
     </footer>
