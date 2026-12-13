@@ -49,7 +49,6 @@ html.lenis, html.lenis body { height: auto; }
       scale 1.2s var(--ts-spring) var(--rd, 0ms),
       rotate 1.3s var(--ts-spring) var(--rd, 0ms);
   }
-  .ts-motion [data-reveal]:not([data-in]) { will-change: transform, opacity; }
 
   .ts-motion [data-reveal="fade"]:not([data-in]),
   .ts-motion [data-reveal="rise"]:not([data-in]),

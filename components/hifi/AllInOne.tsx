@@ -43,6 +43,11 @@ export async function AllInOne() {
             srcSet="/hifi/inside/discord-mobile-640.webp 640w, /hifi/inside/discord-mobile.webp 1290w"
             sizes="(max-width: 440px) calc(100vw - 70px), 370px"
           />
+          {/* Shown at most 952px wide: standard screens take the 1000px file (81KB, not 267KB). */}
+          <source
+            srcSet="/hifi/inside/discord-1000.webp 1000w, /hifi/inside/discord.webp 2010w"
+            sizes="(max-width: 1021px) calc(100vw - 70px), 952px"
+          />
           <Image
             src="/hifi/inside/discord.webp"
             width={2010}

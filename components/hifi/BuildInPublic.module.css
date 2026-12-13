@@ -346,15 +346,18 @@
   :global(.ts-motion) .band[data-reveal] .window::before { transition-delay: calc(var(--rd, 0ms) + 280ms); }
   :global(.ts-motion) .band[data-reveal]:not([data-in]) :is(.heading, .window)::before { scale: 0 1; }
 
-  @supports (animation-timeline: view()) {
-    :global(.ts-motion) :is(.conversation, .members) {
-      animation: drift linear both;
-      animation-timeline: view();
-    }
-    :global(.ts-motion) .members { --offset: .85em; }
-    @keyframes drift {
-      from { translate: 0 var(--offset, 1.1em); }
-      to { translate: 0 calc(-1 * var(--offset, 1.1em)); }
+  /* Drift on mouse and trackpad screens only: on phones it cost a main-thread frame each time. */
+  @media (hover: hover) {
+    @supports (animation-timeline: view()) {
+      :global(.ts-motion) :is(.conversation, .members) {
+        animation: drift linear both;
+        animation-timeline: view();
+      }
+      :global(.ts-motion) .members { --offset: .85em; }
+      @keyframes drift {
+        from { translate: 0 var(--offset, 1.1em); }
+        to { translate: 0 calc(-1 * var(--offset, 1.1em)); }
+      }
     }
   }
 }
