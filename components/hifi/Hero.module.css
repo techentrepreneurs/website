@@ -86,8 +86,9 @@
   mask-composite: exclude;
 }
 
-.rail, .message, .members, .channels { position: absolute; }
+.rail, .bubble, .members, .channels { position: absolute; }
 .rail {
+  font-size: 8.84px;
   top: 27.83px;
   left: 29.1px;
   display: grid;
@@ -132,6 +133,7 @@
 .discord span {
   bottom: 0;
   background: #d65555;
+  font-size: 13px;
   font-weight: 800;
 }
 
@@ -150,13 +152,13 @@
 
 .rail .phi { background: linear-gradient(#673bf9, #3d41f2); }
 
-.message, .members, .channel, .thread, .online {
+.bubble, .members, .channel, .thread, .online {
   background: var(--ts-card);
   border-radius: 23.19px;
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 5%);
 }
 
-.message {
+.bubble {
   top: -27.13px;
   left: 118.34px;
   width: 541.05px;
@@ -173,12 +175,12 @@
 .avatar, .reply img, .member img { border-radius: 50%; }
 .avatar { flex: none; }
 
-.conversation {
+.content {
   flex: 1;
   min-width: 0;
 }
 
-.conversation strong {
+.content strong {
   display: block;
   color: #6aba73;
   font-size: 13.92px;
@@ -187,7 +189,7 @@
   line-height: 15px;
 }
 
-.conversation > p {
+.content > p {
   margin: 4.35px 0;
   max-width: 451.39px;
   min-height: 36px;
@@ -250,7 +252,7 @@
 }
 
 .reply span:first-of-type { width: 26px; color: #ac362d; margin-left: -3.48px; }
-.reply p { width: 204px; }
+.reply span:nth-child(3) { width: 204px; font-weight: 400; letter-spacing: inherit; color: inherit; }
 
 .channels {
   display: flex;
@@ -340,6 +342,7 @@
   font-weight: 500;
 }
 
+.member span:first-child { flex: none; }
 .member img { width: 39.42px; height: 39.42px; }
 .member::after {
   position: absolute;

@@ -1,3 +1,4 @@
+import { OnlineLabel } from "./DiscordScene";
 import Image from "next/image";
 import { getDiscordStats } from "./discordStats";
 import { DifferenceGrid } from "./difference/DifferenceGrid";
@@ -136,7 +137,7 @@ function Feedback() {
 function MemberCount({ count }: { count?: number }) {
   return (
     <div className={styles.count}>
-      {count !== undefined && <b>{count.toLocaleString("en-US")}</b>} online members
+      <OnlineLabel count={count} />
     </div>
   );
 }

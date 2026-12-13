@@ -310,7 +310,7 @@
   margin-right: .46em;
 }
 
-.count b {
+.count strong {
   color: var(--ts-online);
   font-weight: 600;
 }

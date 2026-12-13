@@ -91,7 +91,7 @@
 }
 
 .rail .discord {
-  background: #232325 url(/hifi/builders/discord.svg) center / 2.60em auto no-repeat;
+  background: #232325 url(/hifi/hero/discord.svg) center / 2.60em auto no-repeat;
   margin-bottom: 1.13em;
 }
 
@@ -127,7 +127,7 @@
   width: 3.28em;
   height: 3.28em;
   background: linear-gradient(#111, #dadada);
-  mask: url(/hifi/builders/globe.svg) center / contain no-repeat;
+  mask: url(/hifi/hero/globe.svg) center / contain no-repeat;
 }
 
 .globe span {
@@ -204,7 +204,7 @@
   letter-spacing: -.04em;
 }
 
-.reaction img { width: 1.135em; }
+.reaction img { width: 1.135em; height: auto; }
 .thread {
   margin-top: 1.18em;
   width: 25.02em;
@@ -214,10 +214,11 @@
   border-radius: .533em;
 }
 
+.thread > b { font-weight: 600; }
 .thread div { display: flex; align-items: center; margin-top: .34em; white-space: nowrap; }
-.thread img { width: .884em; border-radius: 50%; }
-.thread b, .thread span:last-child { font-weight: 500; letter-spacing: -.03em; }
-.thread b { color: #ac362e; margin: 0 .59em 0 .27em; }
+.thread img { width: .884em; height: auto; border-radius: 50%; }
+.thread span:first-of-type, .thread span:last-child { font-weight: 500; letter-spacing: -.03em; }
+.thread span:first-of-type { color: #ac362e; margin: 0 .59em 0 .27em; }
 .thread span:last-child { margin-left: auto; color: var(--ts-text-3); }
 
 .channels { display: flex; gap: .87em; margin-top: 1.6em; }
@@ -285,7 +286,7 @@
 .member { display: flex; align-items: center; gap: 1.3em; }
 .member + .member { margin-top: 2.6em; }
 .member span:first-child { width: 4.4em; position: relative; }
-.member img { width: 100%; border-radius: 50%; }
+.member img { width: 100%; height: auto; border-radius: 50%; }
 .member span:first-child::after {
   content: "";
   position: absolute;

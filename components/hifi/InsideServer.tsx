@@ -1,3 +1,4 @@
+import { OnlineLabel } from "./DiscordScene";
 import Image from "next/image";
 import { showSamples } from "@/lib/hifi/samples";
 import { getDiscordStats } from "./discordStats";
@@ -65,11 +66,11 @@ function Members({ count }: { count?: string }) {
   );
 }
 
-function Builders({ online }: { online?: string }) {
+function Builders({ online }: { online?: number }) {
   return (
     <>
       <div className={styles.online}>
-        <span>{online && <strong>{online} </strong>}{copy.builders.online}</span>
+        <OnlineLabel count={online} />
       </div>
       <div className={styles.message}>
         <Icon name="mark" size={19} />
@@ -119,7 +120,7 @@ export async function InsideServer() {
     {
       title: copy.builders.title,
       line: copy.builders.line,
-      art: <Builders online={online} />,
+      art: <Builders online={stats?.online} />,
       description: online ? `${online} ${copy.builders.online}` : undefined,
     },
     {
