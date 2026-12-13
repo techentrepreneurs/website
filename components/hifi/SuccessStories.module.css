@@ -1,0 +1,113 @@
+.stories {
+  font-optical-sizing: none;
+  --gutter: max(20px, (100% - 1106px) / 2);
+  margin-left: var(--gutter);
+  max-width: 1273px;
+  display: grid;
+  gap: 36px;
+  padding-bottom: 111px;
+}
+
+.stories header {
+  color: #e8e8e8;
+  width: fit-content;
+}
+
+.stories header h2 { font-size: 40px; line-height: 44px; }
+
+.stories header p {
+  margin-top: 10px;
+  opacity: .5;
+  line-height: 23px;
+}
+
+.track {
+  position: relative;
+  display: flex;
+  overflow-x: auto;
+  gap: 8px;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  padding-right: 60px;
+}
+
+.track[data-end="false"] {
+  mask-image: linear-gradient(to right, black calc(100% - 132px), transparent calc(100% - 58.5px));
+}
+
+.track:focus-visible { outline-offset: -2px; }
+
+.stories figure {
+  scroll-snap-align: start;
+  flex: 0 0 440px;
+  min-height: 197px;
+  padding: 25px;
+  border-radius: var(--ts-radius-card);
+  background: rgb(255 255 255 / 1%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 5%);
+  overflow-wrap: anywhere;
+}
+
+.stories figcaption {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.stories img {
+  border-radius: 50%;
+  object-fit: cover;
+  height: 51px;
+  flex: none;
+}
+
+.role {
+  margin-top: 5px;
+  font-size: 16px;
+  line-height: 21px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--ts-text-2);
+}
+
+.stories blockquote { margin-top: 22px; color: var(--ts-text-2); }
+
+.controls { display: flex; gap: 7px; }
+
+.controls button {
+  display: grid;
+  place-items: center;
+  width: 43px;
+  height: 43px;
+  border-radius: 50%;
+  background: var(--ts-line-strong);
+  box-shadow: inset 0 0 0 1px var(--ts-line-strong);
+  cursor: pointer;
+}
+
+.controls button:first-child svg { transform: rotate(180deg); }
+.controls button:enabled:hover { background: rgb(255 255 255 / 17%); }
+.controls button:disabled {
+  color: rgb(255 255 255 / 20%);
+  background: var(--ts-card-2);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 5%);
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .track { scroll-behavior: smooth; }
+}
+
+@media (max-width: 720px) {
+  .stories { margin-right: 20px; padding-bottom: 67px; }
+  .stories header { margin-inline: auto; text-align: center; }
+  .track { padding-right: 0; }
+  .track[data-end="false"] { mask-image: none; }
+  .stories figure { flex-basis: min(298px, 100%); }
+  .controls { justify-content: center; }
+}
+
+@media (min-width: 346px) and (max-width: 720px) {
+  .track[data-end="false"] { mask-image: linear-gradient(to right, black max(298px, 100% - 30px), transparent); }
+}
