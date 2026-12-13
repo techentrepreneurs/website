@@ -202,3 +202,6 @@
     animation: appearZoom 0.8s ease-out forwards;
   }
 }
+
+/* The skip link's target takes focus without drawing a ring around the whole page. */
+main[tabindex="-1"]:focus { outline: none; }

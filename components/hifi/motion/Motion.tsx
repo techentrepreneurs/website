@@ -74,6 +74,8 @@ function startSmoothScroll() {
     lenis.scrollTo(window.scrollY, { immediate: true, force: true });
     const distance = Math.abs(target.getBoundingClientRect().top);
     lenis.scrollTo(target, { duration: Math.min(1.6, 0.9 + distance / 8000), force: true });
+    // A native jump would move focus to a focusable target (the skip link's <main tabindex=-1>).
+    if (target.hasAttribute("tabindex")) target.focus({ preventScroll: true });
   }
   document.addEventListener("click", onClick);
 
