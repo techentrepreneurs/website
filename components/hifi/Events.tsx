@@ -1,4 +1,6 @@
+import { cache } from "react";
 import { env } from "@/lib/env";
+import { showSamples } from "@/lib/hifi/samples";
 import { loadDiscordEvents } from "./events-data";
 import styles from "./Events.module.css";
 
@@ -34,11 +36,11 @@ export const SAMPLE_EVENTS: EventItem[] = [
   },
 ];
 
-// Samples show on Vercel preview deploys, in local dev, or with NEXT_PUBLIC_HIFI_SAMPLES=1.
-const SHOW_SAMPLES =
-  process.env.NEXT_PUBLIC_HIFI_SAMPLES === "1" ||
-  process.env.VERCEL_ENV === "preview" ||
-  process.env.NODE_ENV === "development";
+// The header and the section must see the same list in each render.
+export const getEvents = cache(async () => {
+  const live = await loadDiscordEvents();
+  return live.length || !showSamples ? live : SAMPLE_EVENTS;
+});
 
 function Calendar({ days }: { days: number }) {
   if (days === 0) {
@@ -64,8 +66,7 @@ function Calendar({ days }: { days: number }) {
 
 // Upcoming events from the server's Discord scheduled events (revalidated hourly).
 export async function Events() {
-  const live = await loadDiscordEvents();
-  return <EventsList items={live.length || !SHOW_SAMPLES ? live : SAMPLE_EVENTS} />;
+  return <EventsList items={await getEvents()} />;
 }
 
 export function EventsList({ items }: { items: EventItem[] }) {

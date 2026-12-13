@@ -1,10 +1,11 @@
 // Server only: reads the server's Discord scheduled events with a bot token.
 // Imported by the Events server component; never import from a client file.
+import { env } from "@/lib/env";
+import { getDiscordStats, inviteApi } from "./discordStats";
 import type { EventItem } from "./Events";
 
 // The Figma writes times in Central European time ("5PM CEST").
 const TIME_ZONE = "Europe/Berlin";
-const INVITE_CODE = "Xrk5m6svGt";
 const API = "https://discord.com/api/v10";
 const MAX_EVENTS = 3;
 
@@ -84,42 +85,52 @@ function plain(text: string | null | undefined): string {
 
 export function toEventItem(e: DiscordScheduledEvent, now = new Date()): EventItem {
   const start = new Date(e.scheduled_start_time);
+  const invite = new URL(env.NEXT_PUBLIC_DISCORD_URL);
+  invite.searchParams.set("event", e.id);
   return {
     id: e.id,
     daysUntil: daysUntil(start, now),
     dateLabel: dateLabel(start, e.recurrence_rule),
     title: e.name.trim(),
     description: plain(e.description),
-    registerUrl: `https://discord.com/events/${e.guild_id}/${e.id}`,
+    registerUrl: invite.href,
   };
 }
 
-async function guildId(): Promise<string | null> {
-  if (process.env.DISCORD_GUILD_ID) return process.env.DISCORD_GUILD_ID;
-  const res = await fetch(`${API}/invites/${INVITE_CODE}`, { next: { revalidate: 86_400 } });
-  if (!res.ok) return null;
-  const invite = (await res.json()) as { guild?: { id: string } };
-  return invite.guild?.id ?? null;
+// A bot can see restricted events. Require Discord to return the same event
+// through our public invite, without credentials, before publishing it.
+async function publiclyInvited(id: string) {
+  const response = await fetch(`${inviteApi}?guild_scheduled_event_id=${id}`, {
+    next: { revalidate: 3600 },
+    signal: AbortSignal.timeout(3000),
+  });
+  return response.ok && (await response.json()).guild_scheduled_event?.id === id;
 }
 
-// Upcoming and live events, soonest first. Empty on any failure or with no token.
+// Upcoming events, soonest first. Empty on failure or with no token.
 export async function loadDiscordEvents(): Promise<EventItem[]> {
   const token = process.env.DISCORD_BOT_TOKEN;
   if (!token) return [];
   try {
-    const guild = await guildId();
+    const guild = process.env.DISCORD_GUILD_ID || (await getDiscordStats())?.guildId;
     if (!guild) return [];
-    const res = await fetch(`${API}/guilds/${guild}/scheduled-events?with_user_count=true`, {
+    const res = await fetch(`${API}/guilds/${guild}/scheduled-events`, {
       headers: { Authorization: `Bot ${token}` },
       next: { revalidate: 3600 },
+      signal: AbortSignal.timeout(4000),
     });
     if (!res.ok) return [];
     const events = (await res.json()) as DiscordScheduledEvent[];
-    return events
-      .filter((e) => e.status === 1 || e.status === 2)
-      .sort((a, b) => Date.parse(a.scheduled_start_time) - Date.parse(b.scheduled_start_time))
-      .slice(0, MAX_EVENTS)
-      .map((e) => toEventItem(e));
+    const now = new Date();
+    const upcoming = events
+      .filter((e) => e.status === 1 && Date.parse(e.scheduled_start_time) > now.getTime())
+      .sort((a, b) => Date.parse(a.scheduled_start_time) - Date.parse(b.scheduled_start_time));
+    const items: EventItem[] = [];
+    for (const event of upcoming) {
+      if (await publiclyInvited(event.id)) items.push(toEventItem(event, now));
+      if (items.length === MAX_EVENTS) break;
+    }
+    return items;
   } catch {
     return [];
   }

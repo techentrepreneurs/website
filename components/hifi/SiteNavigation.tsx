@@ -14,17 +14,18 @@ const links = [
 // Root-relative so the links work from every route (/directory, /privacy, ...).
 const href = (id: string) => `/#${id}`;
 
-/** The last section whose top has crossed the reading line below the header. */
+/** Track the same positions the browser targets for fragment navigation. */
 function useCurrentSection() {
   const [current, setCurrent] = useState<string>();
 
   useEffect(() => {
     function sync() {
-      const line = Math.min(160, window.innerHeight * 0.3);
-      let active: string | undefined;
+      let active = document.getElementById("overview") ? "overview" : undefined;
       for (const [id] of links) {
-        const top = document.getElementById(id)?.getBoundingClientRect().top;
-        if (top !== undefined && top <= line) active = id;
+        const section = document.getElementById(id);
+        if (!section) continue;
+        const offset = parseFloat(getComputedStyle(section).scrollMarginTop);
+        if (section.getBoundingClientRect().top <= offset + 1) active = id;
       }
       setCurrent(active);
     }
@@ -41,7 +42,7 @@ function useCurrentSection() {
   return current;
 }
 
-export function SiteNavigation() {
+export function SiteNavigation({ hasEvents, hasStories }: { hasEvents: boolean; hasStories: boolean }) {
   const current = useCurrentSection();
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
@@ -69,8 +70,11 @@ export function SiteNavigation() {
     };
   }, [open]);
 
+  const visible = links.filter(([id]) =>
+    (id !== "events" || hasEvents) && (id !== "success-stories" || hasStories),
+  );
   const items = (onPick?: () => void) =>
-    links.map(([id, label]) => (
+    visible.map(([id, label]) => (
       <a
         key={id}
         href={href(id)}

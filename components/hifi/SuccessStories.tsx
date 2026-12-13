@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { showSamples } from "@/lib/hifi/samples";
 import { StoryCarousel } from "./stories-carousel";
 import styles from "./SuccessStories.module.css";
 
@@ -10,15 +11,16 @@ export type Story = {
   avatarSrc: string;
 };
 
-// Figma sample content, shown in the preview so the whole design is visible.
-// Replace with real stories, or set to [] to hide the section, before production.
-export const STORIES: Story[] = [1, 2, 3].map((n) => ({
+const sampleStories: Story[] = [1, 2, 3].map((n) => ({
   id: `tariq-${n}`,
   name: "Tariq",
   role: "Founder of Collabify",
   quote: "Launched my beta here, got 70 testers in a weekend.",
   avatarSrc: "/hifi/stories/tariq.webp",
 }));
+
+const approvedStories: Story[] = [];
+export const STORIES = approvedStories.length || !showSamples ? approvedStories : sampleStories;
 
 export function SuccessStories({ items = STORIES }: { items?: Story[] }) {
   if (!items.length) return null;
