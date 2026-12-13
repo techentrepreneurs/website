@@ -5,8 +5,10 @@
 
 .header {
   position: relative;
-  z-index: 20;
+  z-index: 50;
   isolation: isolate;
+  /* The header keeps its Figma place in the page; only its bar follows the visitor. */
+  height: 105px;
   box-shadow: inset 0 -1px rgb(255 255 255 / 5%);
 }
 
@@ -31,12 +33,77 @@
 }
 
 .bar {
+  --w1: min(86.1cqw, 1239px);
   position: relative;
-  width: min(86.1%, 1239px);
-  height: 105px;
+  width: var(--w1);
+  height: 100%;
   margin: auto;
   padding-top: 11px;
   justify-content: space-between;
+  pointer-events: none;
+}
+.bar > * { pointer-events: auto; }
+
+/* The bar follows the visitor. Over the hero it is the Figma header, exactly; once the page
+   scrolls it gathers into one floating glass island (Linear, Vercel and Framer headers:
+   dark translucent fill, hairline edge, soft shadow) and stays, so the way around the page
+   is always one click away. Its boxes never change size or place: only the glass's opacity
+   and scale and the items' translate move, so nothing on the page shifts. */
+.dock {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 105px;
+  container-type: inline-size;
+  pointer-events: none;
+  /* The island: 980px at most, 24px from each side, 12px down; its radius is the Join
+     button's plus the 8px around it. */
+  --w2: min(100cqw - 48px, 980px);
+  --island-top: 12px;
+  --pad-start: 22px;
+  --pad-end: 8px;
+  --dy: -18px;
+}
+
+.dock::before {
+  content: "";
+  position: absolute;
+  top: var(--island-top);
+  left: 0;
+  right: 0;
+  z-index: -1;
+  width: var(--w2);
+  height: 56px;
+  margin-inline: auto;
+  border-radius: 18px;
+  background: rgb(16 16 16 / 72%);
+  backdrop-filter: blur(18px) saturate(140%);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 8%),
+    inset 0 1px rgb(255 255 255 / 6%),
+    0 12px 32px -8px rgb(0 0 0 / 60%),
+    0 2px 6px rgb(0 0 0 / 25%);
+  opacity: 0;
+  scale: 1.06 1.3;
+}
+
+.header[data-stuck] .dock::before { opacity: 1; scale: 1; }
+.header[data-stuck] .bar {
+  /* How far each end of the bar moves in to meet the island's edges. */
+  --dx: calc((var(--w1) - var(--w2)) / 2);
+}
+.header[data-stuck] .logo { translate: calc(var(--dx) + var(--pad-start)) var(--dy); }
+.header[data-stuck] .links { translate: calc((var(--pad-start) - var(--pad-end)) / 2) var(--dy); }
+.header[data-stuck] .join { translate: calc(-1 * (var(--dx) + var(--pad-end))) var(--dy); }
+.header[data-stuck] .menuButton { translate: calc(-1 * (var(--dx) + var(--pad-end)) - var(--menu-gap, 6px)) var(--dy); }
+/* Over moving content the quiet links lift a little, so they stay easy to read. */
+.header[data-stuck] :is(.links a, .menuButton):not([aria-current], [aria-expanded="true"], :hover) { color: rgb(255 255 255 / 62%); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .dock::before { transition: opacity 360ms ease, scale 560ms cubic-bezier(.16, 1, .3, 1); }
+  .bar .logo, .bar .links, .bar .menuButton { transition: translate 560ms cubic-bezier(.16, 1, .3, 1), color 180ms; }
+  .bar .join { transition: translate 560ms cubic-bezier(.16, 1, .3, 1), transform 220ms ease, filter 220ms ease; }
 }
 
 .logo, .links a, .footer a {
@@ -184,6 +251,12 @@
   border-radius: 16px;
   box-shadow: 0 24px 48px rgb(0 0 0 / 55%);
 }
+.header[data-stuck] .menu {
+  top: calc(var(--island-top) + 56px + 8px);
+  /* Under the island, edge to edge with it. */
+  left: var(--dx);
+  right: var(--dx);
+}
 .menu[hidden] { display: none; }
 .menu a {
   display: flex;
@@ -214,14 +287,16 @@
 
 @media (max-width: 960px) {
   .wide { width: 225px; }
-  .bar { width: 92%; }
+  .bar { --w1: 92cqw; }
+  .dock { --w2: calc(100cqw - 32px); }
   .links { width: 55vw; }
 }
 
 @media (max-width: 860px) {
+  .header, .dock { height: 95px; }
+  .dock { --w2: calc(100cqw - 24px); --island-top: 10px; --pad-start: 16px; --pad-end: 7px; --dy: -10px; }
   .bar {
-    width: min(90%, calc(100% - 58px));
-    height: 95px;
+    --w1: min(90cqw, 100cqw - 58px);
     padding-top: 1px;
     padding-right: 1px;
   }
@@ -263,7 +338,9 @@
 }
 
 @media (max-width: 389px) {
-  .bar, .row { width: calc(100% - 36px); }
+  .bar { --w1: calc(100cqw - 36px); }
+  .dock { --w2: calc(100cqw - 16px); --pad-start: 12px; }
+  .row { width: calc(100% - 36px); }
   .bar .logo { max-width: calc(100% - 166px); }
   .bar .join { width: 90px; }
   .menuButton { gap: 5px; }

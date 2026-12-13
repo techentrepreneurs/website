@@ -43,8 +43,10 @@
 .frame::before { bottom: 100%; }
 .frame::after { top: 100%; }
 
+/* With the page's scroll-padding (the floating header, 76px) this lands 120px down, where
+   the privacy contents expect their headings. */
 .main :is(a, button, input, summary, h2) {
-  scroll-margin-block: 120px 20px;
+  scroll-margin-block: 44px 20px;
 }
 
 .main :is(a, button, summary):focus-visible {

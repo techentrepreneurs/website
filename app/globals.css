@@ -202,3 +202,9 @@
     animation: appearZoom 0.8s ease-out forwards;
   }
 }
+
+/* The site header follows the page as a floating bar (components/hifi/Site.module.css).
+   Anchor jumps, Lenis glides and keyboard focus all stop this far below the top so
+   nothing lands under it: the bar's bottom edge (12px gap + 56px bar) plus 8px of air. */
+:root { --ts-nav-offset: 76px; }
+html { scroll-padding-top: var(--ts-nav-offset); }
