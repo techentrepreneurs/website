@@ -1,15 +1,18 @@
 import type { Element, ElementContent, Root, Text } from "hast";
 
-// Discord sends IDs, not the mention labels. These are the display names and
-// channel handles verified for the published posts, without extra page queries.
-const mentions: Record<string, string> = {
-  "@1287939828511412285": "Jonathan",
-  "@115123178946297856": ".Hector",
-  "@1312948198469275648": "pipu",
-  "@1460001070070759437": "HJB",
-  "#1362244018213359686": "do-this-task-ai",
-  "#1369682208264163479": "frame-kit",
-};
+const MENTION = /<([@#])!?(\d+)>/g;
+
+// Discord stores mentions as IDs. Collect them so the page can look up names.
+export function mentionIds(contents: string[]) {
+  const users = new Set<string>();
+  const channels = new Set<string>();
+  for (const content of contents) {
+    for (const [, prefix, id] of content.matchAll(MENTION)) {
+      (prefix === "@" ? users : channels).add(id);
+    }
+  }
+  return { users: [...users], channels: [...channels] };
+}
 
 function emoji(animated: string, name: string, id: string): Element {
   const url = `https://cdn.discordapp.com/emojis/${id}`;
@@ -38,7 +41,7 @@ function emoji(animated: string, name: string, id: string): Element {
   return { type: "element", tagName: "picture", properties: {}, children };
 }
 
-function inline(text: Text): ElementContent[] {
+function inline(text: Text, labels: Record<string, string>): ElementContent[] {
   const token = /<(?:(a?):(\w+):(\d+)|([@#])!?(\d+))>/g;
   const parts: ElementContent[] = [];
   let start = 0;
@@ -50,7 +53,7 @@ function inline(text: Text): ElementContent[] {
     if (emojiId) {
       parts.push(emoji(animated, name, emojiId));
     } else {
-      const label = mentions[prefix + id] ?? (prefix === "#" ? "unknown-channel" : "unknown-user");
+      const label = labels[prefix + id] ?? (prefix === "#" ? "channel" : "member");
       parts.push({
         type: "element",
         tagName: "mark",
@@ -66,7 +69,8 @@ function inline(text: Text): ElementContent[] {
 }
 
 // Work on parsed text only, leaving code, URLs and the original message intact.
-export function discordMarkup() {
+// labels maps "@id" and "#id" to the names shown.
+export function discordMarkup(labels: Record<string, string> = {}) {
   return (tree: Root, file: { value: unknown }) => {
     const source = String(file.value);
     function format(node: Element) {
@@ -80,7 +84,7 @@ export function discordMarkup() {
         node.tagName = "u";
       }
       node.children = node.children.flatMap((child): ElementContent[] => {
-        if (child.type === "text") return inline(child);
+        if (child.type === "text") return inline(child, labels);
         if (child.type === "element") format(child);
         return [child];
       });

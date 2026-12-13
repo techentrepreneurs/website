@@ -14,6 +14,7 @@ import { createSlug } from "@/lib/utils";
 import mongoose from "mongoose";
 import { CompanyHeader } from "./CompanyHeader";
 import { discordMarkup } from "./discordMarkup";
+import { mentionLabels } from "./mentions";
 
 // Revalidate every hour
 export const revalidate = 3600;
@@ -101,9 +102,10 @@ export default async function CompanyPage({ params }: CompanyPageProps) {
       .limit(3)
       .toArray();
 
-    const [logo, avatars] = await Promise.all([
+    const [logo, avatars, labels] = await Promise.all([
       companyLogo(company.website_url),
       Promise.all(updates.map((update) => authorAvatar(update.author.avatar_url))),
+      mentionLabels(db, updates.map((update) => String(update.content ?? ""))),
     ]);
 
     return (
@@ -136,7 +138,7 @@ export default async function CompanyPage({ params }: CompanyPageProps) {
                   <div className={styles.content}>
                     <ReactMarkdown
                       remarkPlugins={[remarkGfm]}
-                      rehypePlugins={[discordMarkup]}
+                      rehypePlugins={[[discordMarkup, labels]]}
                       components={{
                         h1: ({ children }) => <h3>{children}</h3>,
                         h2: ({ children }) => <h3>{children}</h3>,
