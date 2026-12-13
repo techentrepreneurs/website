@@ -1,11 +1,9 @@
 .stories {
-  --gutter: 0px;
+  /* The rail the heading and the active card share; the wheel runs past it to both edges. */
+  --gutter: max(20px, 5%, (100% - 1106px) / 2);
   --pitch-gap: 8px;
-  --edge: linear-gradient(to right, black calc(100% - 132px), transparent calc(100% - 58.5px));
-  --track-end: 60px;
+  --width: 440px;
   --arrow-gap: 0px;
-  margin-left: max(20px, (100% - 1106px) / 2);
-  max-width: 1273px;
   display: grid;
   gap: 36px;
 }
@@ -13,6 +11,7 @@
 .stories header {
   color: #e8e8e8;
   width: fit-content;
+  margin-left: var(--gutter);
 }
 
 .stories header h2 { font-size: 40px; line-height: 44px; }
@@ -25,7 +24,7 @@
 
 .stories figure {
   scroll-snap-align: start;
-  flex: 0 0 440px;
+  flex: 0 0 var(--width);
   min-height: 197px;
   padding: 25px;
   border-radius: var(--ts-radius-card);
@@ -59,10 +58,12 @@
 .stories blockquote { margin-top: 22px; color: var(--ts-text-2); }
 
 @media (max-width: 720px) {
-  /* Figma phone: the card row runs to the screen edge, no fade. */
-  .stories { --edge: none; --track-end: 0px; }
-  .stories header { padding-right: 20px; }
-  .stories header { margin-inline: auto; text-align: center; }
-
-  .stories figure { flex-basis: min(298px, 100%); }
+  /* Phone: the Figma's 298px card, centred under the centred heading with a neighbour
+     showing on each side, no fade. */
+  .stories {
+    --width: min(298px, 100vw - 64px);
+    --gutter: calc((100% - var(--width)) / 2);
+  }
+  .stories header { margin-inline: auto; padding-inline: 20px; text-align: center; }
+  .stories > div:last-child { justify-content: center; }
 }

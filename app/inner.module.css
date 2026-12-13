@@ -75,3 +75,27 @@
 @media (max-width: 360px) {
   .main { --width: calc(100% - 32px); }
 }
+
+/* Keyboard users jump past the header's links straight to the page. */
+.skip {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--ts-text);
+  color: #000;
+  font-size: 14px;
+  transform: translateY(-200%);
+}
+
+.skip:focus-visible {
+  transform: none;
+  outline: 2px solid var(--ts-text);
+  outline-offset: 3px;
+}
+
+.main:focus {
+  outline: none;
+}
