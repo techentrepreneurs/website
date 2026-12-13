@@ -8,7 +8,7 @@ export function HeroPanel({ online }: { online: number | null }) {
   return (
     <>
       {count && <span className="sr-only">{count} members online on Discord</span>}
-      <div className={styles.scene} aria-hidden="true">
+      <div className={styles.scene} aria-hidden="true" data-intro="panel" style={{ "--at": "260ms" } as React.CSSProperties}>
         <HeroMotion>
           <div className={styles.panel}>
             <ServerRail styles={styles} />

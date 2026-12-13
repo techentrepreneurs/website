@@ -391,3 +391,18 @@
 @media (max-width: 340px) {
   .copy p { text-wrap: balance; }
 }
+
+/* Depth as you leave the hero: the case drifts back (HeroMotion), while the raised message and
+   the selected channel lift towards you a little faster. Scroll-driven where supported. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    :global(.ts-motion) .bubble { --travel: -34px; }
+    :global(.ts-motion) .channel:first-child { --travel: -44px; }
+    :global(.ts-motion) :is(.bubble, .channel:first-child) {
+      animation: lift linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0px min(80vh, 680px);
+    }
+    @keyframes lift { to { translate: 0 var(--travel); } }
+  }
+}

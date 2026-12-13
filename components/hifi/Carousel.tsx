@@ -53,6 +53,7 @@ export function Carousel({ label, children, focusable }: CarouselProps) {
         tabIndex={focusable && scrollable ? 0 : undefined}
         className={styles.track}
         data-end={atEnd}
+        data-reveal-group=""
         onKeyDown={(event) => {
           if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
             event.preventDefault();
@@ -88,7 +89,7 @@ export function Carousel({ label, children, focusable }: CarouselProps) {
       >
         {children}
       </div>
-      {scrollable && <div className={styles.arrows}>
+      {scrollable && <div className={styles.arrows} data-reveal="lift" data-reveal-delay="350">
         {[-1, 1].map((direction) => (
           <button
             type="button"

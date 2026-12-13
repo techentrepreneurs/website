@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getBuilders } from "@/lib/hifi/builders";
 import { BuilderAvatar } from "./BuilderImage";
 import styles from "./Builders.module.css";
+import { Words } from "./motion/Words";
 
 export async function MeetBuilders() {
   const builders = await getBuilders();
@@ -12,14 +13,14 @@ export async function MeetBuilders() {
     <section id="builders" className={styles.builders} aria-labelledby="builders-title">
       <div className={styles.heading}>
         <div>
-          <h2 className="ts-h3" id="builders-title">Meet the Builders</h2>
-          <p className="ts-body">A few of the minds building in public inside Tech Startups.</p>
+          <h2 className="ts-h3" id="builders-title" data-reveal="words"><Words text="Meet the Builders" /></h2>
+          <p className="ts-body" data-reveal="lift" data-reveal-delay="200">A few of the minds building in public inside Tech Startups.</p>
         </div>
-        <Link className={styles.button} href="/directory">Explore Directory</Link>
+        <Link className={styles.button} href="/directory" data-reveal="lift" data-reveal-delay="300">Explore Directory</Link>
       </div>
       <Carousel label="builders">
         {builders.map((builder) => (
-          <Link className={styles.card} key={builder.href} href={builder.href} draggable={false}>
+          <Link className={styles.card} key={builder.href} href={builder.href} draggable={false} data-reveal="rise">
             <div className={styles.byline}>
               <BuilderAvatar src={builder.avatar} />
               <h3 className={`ts-card-title ${styles.author}`} data-long={builder.name.length > 12}>{builder.name}</h3>

@@ -3,6 +3,7 @@ import Image from "next/image";
 import { getDiscordStats } from "./discordStats";
 import { DifferenceGrid } from "./difference/DifferenceGrid";
 import styles from "./Difference.module.css";
+import { Words } from "./motion/Words";
 
 const cards = [
   {
@@ -192,10 +193,10 @@ export async function Difference() {
   const stats = await getDiscordStats();
   return (
     <section id="difference" aria-labelledby="difference-title" className={styles.section}>
-      <h2 id="difference-title" className="ts-h2">What Makes Us Different</h2>
+      <h2 id="difference-title" className="ts-h2" data-reveal="words"><Words text="What Makes Us Different" /></h2>
       <DifferenceGrid>
         {cards.map(({ title, description, Illustration }) => (
-          <article className={styles.card} key={title}>
+          <article className={styles.card} key={title} data-reveal="rise">
             <div className={styles.vignette} aria-hidden="true">
               <div className={styles.scene}><Illustration online={stats?.online} /></div>
             </div>

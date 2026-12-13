@@ -355,3 +355,31 @@
   .member[data-status="rejected"] .badge { right: 0; top: -26px; }
   .steps li { padding-left: 8px; gap: 8px; }
 }
+
+/* When the section arrives its rails grow down the page and the rule under the heading draws
+   out from the centre; the Figma's light beam drifts across as you pass. */
+@media (prefers-reduced-motion: no-preference) {
+  :global(.ts-motion) .community[data-reveal]::after {
+    transform-origin: top;
+    transition: scale 1.4s cubic-bezier(.45, .05, .25, 1) var(--rd, 0ms);
+  }
+  :global(.ts-motion) .community[data-reveal]:not([data-in])::after { scale: 1 0; }
+  :global(.ts-motion) .community[data-reveal] header::before {
+    transform-origin: left center; /* the line is centred by translateX(-50%) */
+    transition: scale 1.2s cubic-bezier(.45, .05, .25, 1) calc(var(--rd, 0ms) + 150ms);
+  }
+  :global(.ts-motion) .community[data-reveal]:not([data-in]) header::before { scale: 0 1; }
+
+  @supports (animation-timeline: view()) {
+    :global(.ts-motion) .community::before {
+      animation: beam linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 80%;
+    }
+    @keyframes beam {
+      from { opacity: .25; translate: -70px 0; }
+      50% { opacity: 1; }
+      to { opacity: .55; translate: 50px 0; }
+    }
+  }
+}

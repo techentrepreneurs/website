@@ -4,6 +4,7 @@ import { env } from "@/lib/env";
 import { BuilderAvatar, BuilderImage } from "./BuilderImage";
 import { UpdateTime } from "./LiveUpdatesCard";
 import styles from "./Builders.module.css";
+import { Words } from "./motion/Words";
 
 export async function LiveUpdates() {
   const updates = await getLiveUpdates();
@@ -15,6 +16,7 @@ export async function LiveUpdates() {
         key={post.image + (preview ? "-preview" : "")}
         className={styles.post}
         aria-hidden={preview || undefined}
+        data-reveal="rise"
       >
         <a
           className={styles.card}
@@ -41,8 +43,8 @@ export async function LiveUpdates() {
   return (
     <section id="updates" className={styles.updates} aria-labelledby="updates-title">
       <div className={styles.heading}>
-        <h2 id="updates-title" className="ts-h2"><span>Live Builders Updates</span></h2>
-        <p className="ts-body">Real posts. Live progress.</p>
+        <h2 id="updates-title" className="ts-h2" data-reveal="words"><span><Words text="Live Builders Updates" /></span></h2>
+        <p className="ts-body" data-reveal="lift" data-reveal-delay="200">Real posts. Live progress.</p>
       </div>
       <Carousel label="builder updates">
         {/* A leading preview keeps the newest post centered, with a bleed on both sides. */}

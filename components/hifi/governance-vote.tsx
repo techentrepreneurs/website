@@ -24,7 +24,7 @@ export function VotePanel({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <div ref={panel} className={styles.panel}>
+    <div ref={panel} className={styles.panel} data-reveal="rise">
       {children}
     </div>
   );
