@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { archiveAccess } from "@/lib/archive/access";
 import { SiteLogo } from "./SiteBrand";
 import styles from "./Site.module.css";
 
@@ -14,6 +15,7 @@ export function SiteFooter() {
         </p>
         <div className={styles.footerLinks}>
           <Link className={styles.directory} href="/directory">Directory</Link>
+          {archiveAccess() !== "off" && <Link className={styles.directory} href="/archive">Retired</Link>}
           <Link className={styles.privacy} href="/privacy">Privacy Policy</Link>
         </div>
       </div>
