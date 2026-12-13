@@ -55,7 +55,6 @@
   --columns: 48px 56px minmax(0, 1fr) 126px 44px;
   width: var(--width);
   margin: clamp(36px, 3.2vw, 48px) auto 0;
-  font-variant-numeric: tabular-nums;
 }
 
 .columns, .row {
@@ -101,7 +100,8 @@
 }
 
 .row + .row { margin-top: 15px; }
-.stats { display: contents; }
+.stats { display: contents; font-variant-numeric: tabular-nums; }
+.chevron, .visit span { display: none; }
 .row > span { grid-area: 1 / 2 / 3 / 3; }
 .stats span, .visit { grid-row: 1 / 3; }
 .rank {
@@ -188,18 +188,17 @@
   .columns { display: block; text-align: left; padding: 0; }
   .columns span:not([role]) { display: none; }
   .row {
-    grid-template-columns: 56px minmax(0, 1fr) 44px;
+    grid-template-columns: 48px minmax(0, 1fr) auto;
     grid-template-rows: auto auto auto;
     column-gap: 14px;
     padding: 20px;
-    row-gap: 2px;
+    row-gap: 14px;
   }
 
   .row + .row { margin-top: 20px; }
-  .row > span { grid-column: 1; }
+  .row > span { grid-area: 1 / 1; max-width: 48px; max-height: 48px; }
   .stats {
-    grid-area: 2 / 2;
-    align-self: start;
+    grid-area: 3 / 1 / 4 / 3;
     display: flex;
     align-items: center;
     gap: 12px;
@@ -212,13 +211,34 @@
   .rank, .count { font-size: inherit; }
   .count { gap: 4px; color: rgb(255 255 255 / 70%); }
   .count svg { display: none; }
-  .row h2 { grid-area: 1 / 2; font-size: 21px; align-self: end; }
-  .visit { grid-column: 3; }
-  .description { grid-area: 3 / 1 / 4 / -1; margin-top: 12px; font-size: 15px; }
+  .row h2 { grid-area: 1 / 2 / 2 / -1; font-size: 21px; }
+  .row h2 a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .chevron { display: block; flex: none; color: var(--ts-text-2); }
+  .visit {
+    grid-area: 3 / 3;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: auto;
+    padding-inline: 14px;
+    gap: 7px;
+    border-radius: var(--ts-radius-pill);
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .visit span { display: inline; }
+  .visit svg { width: 16px; height: 16px; }
+  .description { grid-area: 2 / 1 / 3 / -1; font-size: 15px; }
 }
 
 @media (max-width: 360px) {
   .row { padding: 16px; column-gap: 10px; }
   .row h2 { font-size: 18px; }
   .stats { font-size: 13px; gap: 9px; }
+  .visit { padding-inline: 11px; font-size: 13px; }
 }

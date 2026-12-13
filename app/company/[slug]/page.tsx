@@ -13,6 +13,7 @@ import { connectDB } from "@/lib/db";
 import { createSlug } from "@/lib/utils";
 import mongoose from "mongoose";
 import { CompanyHeader } from "./CompanyHeader";
+import { discordMarkup } from "./discordMarkup";
 
 // Revalidate every hour
 export const revalidate = 3600;
@@ -135,6 +136,7 @@ export default async function CompanyPage({ params }: CompanyPageProps) {
                   <div className={styles.content}>
                     <ReactMarkdown
                       remarkPlugins={[remarkGfm]}
+                      rehypePlugins={[discordMarkup]}
                       components={{
                         h1: ({ children }) => <h3>{children}</h3>,
                         h2: ({ children }) => <h3>{children}</h3>,

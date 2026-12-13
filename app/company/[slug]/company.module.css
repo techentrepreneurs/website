@@ -111,6 +111,29 @@
   letter-spacing: -0.025em;
 }
 
+.content p:has(picture) { text-wrap: balance; }
+.content picture img {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.15em;
+  object-fit: contain;
+}
+
+.content mark {
+  display: inline-block;
+  color: var(--ts-mention);
+  background: rgb(168 179 246 / 13%);
+  border-radius: 4px;
+  padding-inline: 0.15em;
+}
+
+.content small {
+  display: block;
+  font-size: 0.875em;
+  color: var(--ts-text-2);
+}
+
 .content strong { font-weight: 600; color: var(--ts-text); }
 .content a {
   color: var(--ts-text);

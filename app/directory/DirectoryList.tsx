@@ -78,6 +78,9 @@ export function DirectoryList({ companies }: { companies: Company[] }) {
                 <h2 className="ts-card-title">
                   <Link href={`/company/${createSlug(company.name)}`}>
                     {company.name}
+                    <svg className={styles.chevron} width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                      <path d="m7 4 5 5-5 5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
                   </Link>
                 </h2>
                 <p className={styles.description}>{company.description}</p>
@@ -102,8 +105,9 @@ export function DirectoryList({ companies }: { companies: Company[] }) {
                     rel="noopener noreferrer"
                     aria-label={`Visit ${company.name} website`}
                   >
+                    <span>Website</span>
                     <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                      <path d="M5 15 15 5M5 5h10v10" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                      <path d="M8 4H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-3M9 11l8-8m-6 0h6v6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
                   </a>
                 )}
