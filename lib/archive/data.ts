@@ -132,12 +132,18 @@ export interface ArchiveMessage {
   embeds: ArchiveEmbed[];
   reactions: ArchiveReaction[];
   stickers: string[];
-  thread?: { name: string; messages: ArchiveMessage[] };
+  /** Replies load when the thread is opened; skip leaves out a first reply already shown as the post. */
+  thread?: { id: string; name: string; count: number; authors: string[]; skip: number };
 }
 
 export interface ArchiveDetail {
   company: ArchiveCompany;
-  threads: number;
+  people: Record<string, ArchivePerson>;
+  labels: Record<string, string>;
+  messages: ArchiveMessage[];
+}
+
+export interface ArchiveThread {
   people: Record<string, ArchivePerson>;
   labels: Record<string, string>;
   messages: ArchiveMessage[];
@@ -219,99 +225,126 @@ function hasSomething(m: ArchiveMessage) {
   return Boolean(m.content || m.forwarded || m.files.length || m.embeds.length || m.stickers.length || m.thread);
 }
 
+const MESSAGE_FIELDS = { reaction_users: 0, "raw.components": 0, "raw.mentions": 0 };
+type Db = Awaited<ReturnType<typeof archiveDb>>;
+
+/** Names and avatars for these messages' authors (and extra ids), and labels for their mentions. */
+async function peopleFor(db: Db, docs: Doc[], extraIds: string[] = []) {
+  const mentioned = new Set<string>();
+  const channelIds = new Set<string>();
+  for (const d of docs) {
+    for (const [, uid] of (d.raw.content ?? "").matchAll(/<@!?(\d+)>/g)) mentioned.add(uid);
+    for (const [, cid] of (d.raw.content ?? "").matchAll(/<#(\d+)>/g)) channelIds.add(cid);
+  }
+  const ids = [...new Set([...docs.map((d) => d.author_id as string), ...extraIds, ...mentioned])];
+  const [users, named] = await Promise.all([
+    db.collection<Doc>("users").find({ _id: { $in: ids } }, { projection: { raw: 1, member: 1, avatar_file: 1 } }).toArray(),
+    channelIds.size
+      ? db.collection<Doc>("channels").find({ _id: { $in: [...channelIds] } }, { projection: { name: 1 } }).toArray()
+      : [],
+  ]);
+  const byId = new Map(users.map((u) => [u._id, u]));
+  const people: Record<string, ArchivePerson> = {};
+  for (const d of docs) {
+    const raw = d.raw.author;
+    people[raw.id] ??= { id: raw.id, name: personName(byId.get(raw.id), raw), avatar: avatarUrl(byId.get(raw.id), raw), bot: Boolean(raw.bot || d.raw.webhook_id) };
+  }
+  for (const id of extraIds) {
+    const user = byId.get(id);
+    if (user && !people[id]) people[id] = { id, name: personName(user, user.raw), avatar: avatarUrl(user, user.raw), bot: Boolean(user.raw?.bot) };
+  }
+  const labels: Record<string, string> = {};
+  for (const uid of mentioned) {
+    const user = byId.get(uid);
+    if (user) labels[`@${uid}`] = personName(user, user.raw);
+  }
+  for (const c of named) labels[`#${c._id}`] = c.name;
+  return { people, labels };
+}
+
 export async function getCompany(id: string): Promise<ArchiveDetail | null> {
   if (!/^\d{15,22}$/.test(id)) return null;
   const db = await archiveDb();
   const channel = await db.collection<Doc>("channels").findOne({ _id: id, kind: "channel" });
   if (!channel) return null;
 
-  const [docs, threads] = await Promise.all([
+  const threadIds: string[] = channel.thread_ids ?? [];
+  const [docs, threads, stats] = await Promise.all([
+    db.collection<Doc>("messages").find({ channel_id: id }, { projection: MESSAGE_FIELDS }).sort({ created_at: 1 }).toArray(),
+    db.collection<Doc>("channels").find({ kind: "thread", parent_id: id }, { projection: { name: 1 } }).toArray(),
     db
       .collection<Doc>("messages")
-      .find({ root_channel_id: id }, { projection: { reaction_users: 0, "raw.components": 0, "raw.mentions": 0 } })
-      .sort({ created_at: 1 })
+      .aggregate<{ _id: string; count: number; authors: string[]; first: string }>([
+        { $match: { channel_id: { $in: threadIds }, "raw.type": { $in: [...SHOWN_TYPES] } } },
+        { $sort: { created_at: 1 } },
+        { $group: { _id: "$channel_id", count: { $sum: 1 }, authors: { $addToSet: "$author_id" }, first: { $first: "$_id" } } },
+      ])
       .toArray(),
-    db.collection<Doc>("channels").find({ kind: "thread", parent_id: id }, { projection: { name: 1 } }).toArray(),
   ]);
+  const threadNames = new Map(threads.map((t) => [t._id, t.name as string]));
+  const threadStats = new Map(stats.map((t) => [t._id, t]));
 
-  const mentioned = new Set<string>();
-  for (const d of docs) for (const [, uid] of (d.raw.content ?? "").matchAll(/<@!?(\d+)>/g)) mentioned.add(uid);
-  const userIds = [...new Set([...docs.map((d) => d.author_id), ...mentioned])];
-  const users = await db
-    .collection<Doc>("users")
-    .find({ _id: { $in: userIds } }, { projection: { raw: 1, member: 1, avatar_file: 1 } })
-    .toArray();
-  const byId = new Map(users.map((u) => [u._id as string, u]));
+  // Threads whose starter message was deleted show their first reply as the post.
+  const placed = new Set(docs.flatMap((d) => [d._id, d.raw.message_reference?.channel_id].filter(Boolean)));
+  const orphans = [...threadStats.values()].filter((t) => !placed.has(t._id));
+  const orphanFirsts = orphans.length
+    ? await db.collection<Doc>("messages").find({ _id: { $in: orphans.map((t) => t.first) } }, { projection: MESSAGE_FIELDS }).toArray()
+    : [];
 
-  const people: Record<string, ArchivePerson> = {};
-  for (const d of docs) {
-    const raw = d.raw.author;
-    const user = byId.get(raw.id);
-    people[raw.id] ??= {
-      id: raw.id,
-      name: personName(user, raw),
-      avatar: avatarUrl(user, raw),
-      bot: Boolean(raw.bot || d.raw.webhook_id),
-    };
-  }
+  const faces = stats.flatMap((t) => t.authors.slice(0, 3));
+  const { people, labels } = await peopleFor(db, [...docs, ...orphanFirsts], faces);
 
-  const labels: Record<string, string> = {};
-  for (const uid of mentioned) {
-    const user = byId.get(uid);
-    if (user) labels[`@${uid}`] = personName(user, user.raw);
-  }
-  const channelIds = new Set<string>();
-  for (const d of docs) for (const [, cid] of (d.raw.content ?? "").matchAll(/<#(\d+)>/g)) channelIds.add(cid);
-  if (channelIds.size) {
-    const named = await db
-      .collection<Doc>("channels")
-      .find({ _id: { $in: [...channelIds] } }, { projection: { name: 1 } })
-      .toArray();
-    for (const c of named) labels[`#${c._id}`] = c.name;
-  }
+  const summary = (tid: string, skip = 0) => {
+    const t = threadStats.get(tid);
+    return t && t.count > skip ? { id: tid, name: threadNames.get(tid) ?? "", count: t.count - skip, authors: t.authors.slice(0, 3), skip } : undefined;
+  };
 
-  const threadNames = new Map(threads.map((t) => [t._id as string, t.name as string]));
-  const byChannel = new Map<string, Doc[]>();
-  for (const d of docs) byChannel.set(d.channel_id, [...(byChannel.get(d.channel_id) ?? []), d]);
-  const threadMessages = (tid: string) =>
-    (byChannel.get(tid) ?? [])
-      .filter((d) => SHOWN_TYPES.has(d.raw.type))
-      .map((d) => toMessage(d, people))
-      .filter(hasSomething);
-
-  const placed = new Set<string>();
   const messages: ArchiveMessage[] = [];
-  for (const d of byChannel.get(id) ?? []) {
+  const used = new Set<string>();
+  for (const d of docs) {
     const type = d.raw.type;
     let message: ArchiveMessage | null = null;
-    let threadId: string | undefined;
+    let tid: string | undefined;
     if (SHOWN_TYPES.has(type)) {
       message = toMessage(d, people);
-      if (threadNames.has(d._id)) threadId = d._id;
-    } else if (type === 18) {
-      threadId = d.raw.message_reference?.channel_id;
-      if (threadId && threadNames.has(threadId)) {
-        message = { ...toMessage(d, people), content: "", files: [], embeds: [], reactions: [] };
-      }
+      if (threadStats.has(d._id)) tid = d._id;
+    } else if (type === 18 && threadStats.has(d.raw.message_reference?.channel_id)) {
+      tid = d.raw.message_reference.channel_id;
+      message = { ...toMessage(d, people), content: "", files: [], embeds: [], reactions: [] };
     }
     if (!message) continue;
-    if (threadId && threadNames.has(threadId) && !placed.has(threadId)) {
-      placed.add(threadId);
-      const replies = threadMessages(threadId);
-      if (replies.length) message.thread = { name: threadNames.get(threadId)!, messages: replies };
+    if (tid && !used.has(tid)) {
+      used.add(tid);
+      message.thread = summary(tid);
     }
     if (hasSomething(message)) messages.push(message);
   }
-  for (const [tid, name] of threadNames) {
-    if (placed.has(tid)) continue;
-    const replies = threadMessages(tid);
-    if (!replies.length) continue;
-    const [first, ...rest] = replies;
-    messages.push({ ...first, thread: rest.length ? { name, messages: rest } : undefined });
+  for (const first of orphanFirsts) {
+    const message = toMessage(first, people);
+    message.thread = summary(first.channel_id, 1);
+    messages.push(message);
   }
   messages.sort((a, b) => a.at.localeCompare(b.at));
 
-  const human = docs.filter((d) => !d.raw.author.bot && !d.raw.webhook_id);
-  const span = human.length ? { first_message_at: human[0].created_at, last_message_at: human.at(-1)!.created_at } : {};
-  return { company: companyOf({ ...channel, ...span }), threads: threads.length, people, labels, messages };
+  const human = await db
+    .collection<Doc>("messages")
+    .aggregate<{ first: Date; last: Date }>([
+      { $match: { root_channel_id: id, "raw.author.bot": { $ne: true }, "raw.webhook_id": { $exists: false } } },
+      { $group: { _id: null, first: { $min: "$created_at" }, last: { $max: "$created_at" } } },
+    ])
+    .toArray();
+  const span = human[0] ? { first_message_at: human[0].first, last_message_at: human[0].last } : {};
+  return { company: companyOf({ ...channel, ...span }), people, labels, messages };
+}
+
+/** A thread's replies, when its company page asks for them. */
+export async function getThread(id: string, threadId: string): Promise<ArchiveThread | null> {
+  const db = await archiveDb();
+  const thread = await db.collection<Doc>("channels").findOne({ _id: threadId, kind: "thread", parent_id: id });
+  if (!thread) return null;
+  const docs = (
+    await db.collection<Doc>("messages").find({ channel_id: threadId }, { projection: MESSAGE_FIELDS }).sort({ created_at: 1 }).toArray()
+  ).filter((d) => SHOWN_TYPES.has(d.raw.type));
+  const { people, labels } = await peopleFor(db, docs);
+  return { people, labels, messages: docs.map((d) => toMessage(d, people)).filter(hasSomething) };
 }

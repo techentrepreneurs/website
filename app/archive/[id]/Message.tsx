@@ -6,8 +6,10 @@ import company from "@/app/company/[slug]/company.module.css";
 import type { ArchiveMessage, ArchivePerson } from "@/lib/archive/data";
 import styles from "../archive.module.css";
 import { dayLabel, fileUrl, keepLineBreaks, size } from "../format";
+import { ThreadReplies } from "./ThreadReplies";
 
 interface Props {
+  channelId: string;
   message: ArchiveMessage;
   people: Record<string, ArchivePerson>;
   labels: Record<string, string>;
@@ -110,7 +112,7 @@ function Body({ message, labels }: { message: ArchiveMessage; labels: Record<str
   );
 }
 
-export function Message({ message, people, labels, reply = false }: Props) {
+export function Message({ channelId, message, people, labels, reply = false }: Props) {
   const author = people[message.author];
   const avatar = author?.avatar ?? null;
   const name = author?.name ?? "Former member";
@@ -145,24 +147,18 @@ export function Message({ message, people, labels, reply = false }: Props) {
       {header}
       <Body message={message} labels={labels} />
       {thread && (
-        <details className={styles.thread}>
-          <summary>
-            <span className={styles.faces} aria-hidden="true">
-              {[...new Set(thread.messages.map((m) => m.author))].slice(0, 3).map((id) => (
-                <AuthorAvatar key={id} src={people[id]?.avatar ?? null} name={people[id]?.name ?? "?"} />
-              ))}
-            </span>
-            {thread.messages.length} {thread.messages.length === 1 ? "reply" : "replies"}
-            <svg className={styles.chevron} width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </summary>
-          <div className={styles.replies}>
-            {thread.messages.map((m) => (
-              <Message key={m.id} message={m} people={people} labels={labels} reply />
+        <ThreadReplies
+          channelId={channelId}
+          threadId={thread.id}
+          skip={thread.skip}
+          label={`${thread.count} ${thread.count === 1 ? "reply" : "replies"}`}
+        >
+          <span className={styles.faces} aria-hidden="true">
+            {thread.authors.map((id) => (
+              <AuthorAvatar key={id} src={people[id]?.avatar ?? null} name={people[id]?.name ?? "?"} />
             ))}
-          </div>
-        </details>
+          </span>
+        </ThreadReplies>
       )}
     </article>
   );

@@ -7,8 +7,9 @@ import company from "@/app/company/[slug]/company.module.css";
 import { getCompany } from "@/lib/archive/data";
 import { canRead } from "@/lib/archive/access";
 import styles from "../archive.module.css";
-import { monthLabel, period } from "../format";
-import { Message } from "./Message";
+import { period } from "../format";
+import { MorePosts } from "./MorePosts";
+import { PAGE, Posts } from "./Posts";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -24,12 +25,7 @@ export default async function ArchivedCompanyPage({ params }: Props) {
   const { company: info, messages, people, labels } = detail;
   const logo = info.websiteUrl ? await companyLogo(info.websiteUrl) : null;
 
-  const months: { label: string; messages: typeof messages }[] = [];
-  for (const message of messages) {
-    const label = monthLabel(message.at);
-    if (months.at(-1)?.label !== label) months.push({ label, messages: [] });
-    months.at(-1)!.messages.push(message);
-  }
+  const first = messages.slice(0, PAGE);
 
   return (
     <div className={company.layout}>
@@ -62,14 +58,10 @@ export default async function ArchivedCompanyPage({ params }: Props) {
       </div>
 
       <div className={styles.timeline}>
-        {months.map((group) => (
-          <section key={group.label} aria-label={group.label}>
-            <h2 className={styles.month}>{group.label}</h2>
-            {group.messages.map((message) => (
-              <Message key={message.id} message={message} people={people} labels={labels} />
-            ))}
-          </section>
-        ))}
+        <Posts channelId={info.id} messages={first} people={people} labels={labels} prevMonth={null} />
+        {messages.length > PAGE && (
+          <MorePosts channelId={info.id} offset={PAGE} prevMonth={first.at(-1)!.at} total={messages.length} />
+        )}
       </div>
     </div>
   );

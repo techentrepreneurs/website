@@ -306,6 +306,28 @@
 .reactions img { width: 16px; height: 16px; object-fit: contain; }
 .reactions span { color: var(--ts-text-2); font-variant-numeric: tabular-nums; }
 
+.more {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  margin-top: 16px;
+  border-radius: var(--ts-radius-pill);
+  background: var(--ts-card);
+  box-shadow: inset 0 0 0 1px var(--ts-line-strong);
+  color: var(--ts-text);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.more:hover { background: rgb(255 255 255 / 7%); }
+.more:disabled { color: var(--ts-text-2); cursor: progress; }
+
+.loading {
+  padding: 16px 0 4px;
+  color: var(--ts-text-3);
+  font-size: 14px;
+}
+
 /* Threads */
 .thread {
   margin-top: 18px;
