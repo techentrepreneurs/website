@@ -1,5 +1,5 @@
 .section {
-  padding-inline: 20px;
+  padding-inline: max(20px, 5%);
   scroll-margin-top: 48px;
   color: #e8e8e8;
 }
@@ -215,7 +215,7 @@
   backdrop-filter: blur(7.48px);
 }
 
-.channel span { font-size: 11.53px; color: var(--ts-text-3); }
+.channel span { font-size: 11.53px; color: rgb(255 255 255 / 56%); }
 .channel b { font-weight: 500; font-size: 13px; }
 
 .message {
@@ -290,7 +290,7 @@
   left: 149.66px;
   top: 37.85px;
   z-index: 3;
-  --author: #ac362d;
+  --author: #e5655a;
 }
 
 .thread:nth-child(2) {
@@ -313,7 +313,7 @@
   left: 51.99px;
   top: 170.04px;
   color: rgb(255 255 255 / 19%);
-  --author: #ac362d;
+  --author: #e5655a;
   box-shadow: inset 0 0 0 .87px rgb(255 255 255 / 8%);
 }
 

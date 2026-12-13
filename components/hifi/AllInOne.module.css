@@ -2,7 +2,7 @@
   position: relative;
   isolation: isolate;
   --gap-before: 122px;
-  padding: var(--gap-before) 20px 0;
+  padding: var(--gap-before) max(20px, 5%) 0;
   overflow-x: clip;
 }
 
@@ -112,12 +112,16 @@
   .frame { backdrop-filter: none; }
 }
 
-@media (max-width: 659px) {
-  .section { --gap-before: 153px; }
-  .lines { height: 198px; top: -8px; clip-path: inset(8px 0 0); }
-  .section h2 { margin-bottom: 33px; }
+/* Below 940px the desktop screenshot's text drops under ~6px, so the phone one takes over. */
+@media (max-width: 939px) {
   .frame { max-width: 400px; border-radius: 40px; }
   .frame picture { aspect-ratio: 320 / 688; border-radius: 25px; }
   .frame picture::after, .desktopCount { display: none; }
   .phoneCount { display: block; }
+}
+
+@media (max-width: 659px) {
+  .section { --gap-before: 153px; }
+  .lines { height: 198px; top: -8px; clip-path: inset(8px 0 0); }
+  .section h2 { margin-bottom: 33px; }
 }

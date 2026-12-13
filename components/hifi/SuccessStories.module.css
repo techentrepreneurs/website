@@ -4,7 +4,7 @@
   --edge: linear-gradient(to right, black calc(100% - 132px), transparent calc(100% - 58.5px));
   --track-end: 60px;
   --arrow-gap: 0px;
-  margin-left: max(20px, (100% - 1106px) / 2);
+  margin-left: max(20px, 5%, (100% - 1106px) / 2);
   max-width: 1273px;
   display: grid;
   gap: 36px;

@@ -1,5 +1,5 @@
 .events {
-  width: min(1049px, 100% - 40px);
+  width: min(1049px, 90%, 100% - 40px);
   margin-inline: auto;
 }
 
