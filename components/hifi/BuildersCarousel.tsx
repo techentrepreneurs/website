@@ -22,6 +22,7 @@ export function BuildersCarousel({ label, children }: CarouselProps) {
     };
     const observer = new ResizeObserver(measure);
     observer.observe(row);
+    for (const card of row.children) observer.observe(card);
     row.addEventListener("scroll", measure);
     return () => {
       row.removeEventListener("scroll", measure);
@@ -31,7 +32,8 @@ export function BuildersCarousel({ label, children }: CarouselProps) {
 
   function advance(direction: number) {
     const row = track.current!;
-    const card = row.querySelector(":scope > :not([aria-hidden])")!;
+    const card = Array.from(row.children).find((item) => item.clientWidth > 0);
+    if (!card) return;
     const pitch = card.getBoundingClientRect().width + parseFloat(getComputedStyle(row).columnGap);
     const current = row.scrollLeft / pitch;
     const next = direction > 0 ? Math.floor(current + 0.01) + 1 : Math.ceil(current - 0.01) - 1;
@@ -57,6 +59,7 @@ export function BuildersCarousel({ label, children }: CarouselProps) {
         onPointerMove={(event) => {
           if (event.pointerType !== "mouse" || event.buttons !== 1) return;
           const row = event.currentTarget;
+          if (row.scrollWidth <= row.clientWidth) return;
           const delta = drag.current.start - event.clientX;
           if (!drag.current.moved) {
             if (Math.abs(delta) < 5) return;
@@ -88,7 +91,7 @@ export function BuildersCarousel({ label, children }: CarouselProps) {
             onClick={() => advance(direction)}
           >
             <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="m9.25 6.5 5.5 5.5-5.5 5.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              <path fill="currentColor" d="m13.586 12l-4.95-4.95c-.574-.654-.22-1.707.707-1.707c.278 0 .503.114.707.293l5.657 5.657c.179.204.293.429.293.707s-.114.503-.293.707l-5.657 5.657c-.339.298-.8.394-1.207.159c-.588-.34-.629-1.092-.207-1.573Z"/>
             </svg>
           </button>
         ))}
@@ -97,17 +100,28 @@ export function BuildersCarousel({ label, children }: CarouselProps) {
   );
 }
 
-export function BuilderAvatar({ name, src }: { name: string; src: string | null }) {
+type ImageProps = { src: string; alt: string; width: number; height: number };
+
+// Failed cards leave the row rather than displaying a placeholder. Check images
+// that finished loading before React attached the error handler as well.
+export function BuilderImage(props: ImageProps) {
   const [failed, setFailed] = useState(false);
+  const image = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    const img = image.current;
+    if (img?.complete && !img.naturalWidth) setFailed(true);
+  }, []);
+
   return (
-    <span className={styles.avatar} aria-hidden="true">
-      {src && !failed ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} alt="" loading="lazy" width="50" height="51"
-          ref={(img) => { if (img?.complete && !img.naturalWidth) setFailed(true); }}
-          onError={() => setFailed(true)}
-        />
-      ) : (name.match(/[\p{L}\d]/u)?.[0] ?? Array.from(name)[0])?.toUpperCase()}
+    // eslint-disable-next-line @next/next/no-img-element
+    <img {...props} alt={props.alt} ref={image} loading="lazy" hidden={failed} onError={() => setFailed(true)} />
+  );
+}
+
+export function BuilderAvatar({ src }: { src: string }) {
+  return (
+    <span className={styles.avatar}>
+      <BuilderImage src={src} alt="" width={50} height={51} />
     </span>
   );
 }

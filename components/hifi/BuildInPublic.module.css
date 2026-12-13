@@ -49,6 +49,7 @@
 }
 
 .window {
+  --stroke: .09337cqw;
   position: relative;
   display: grid;
   grid-template-columns: 5.2em 61em 29.7em;
@@ -58,7 +59,7 @@
   height: 42.7em;
   border-radius: 2.614em;
   background: linear-gradient(210deg, #ffffff05 0%, #ffffff05 17%, #ffffff0c 24%, #ffffff05 31%, #ffffff05 64%, #ffffff0a 72%, #ffffff05 80%);
-  box-shadow: inset 0 0 0 1px var(--ts-card);
+  box-shadow: inset 0 0 0 var(--stroke) var(--ts-card);
   user-select: none;
 }
 
@@ -67,30 +68,91 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  padding: 1px;
+  padding: var(--stroke);
   background: linear-gradient(219deg, transparent 13%, #fff2 19%, transparent 25%, transparent 68%, #fff2 75%, transparent 81%);
   mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
   mask-composite: exclude;
 }
 
-.window > img {
-  width: 5.2em;
-  height: 26.4em;
-  object-fit: cover;
-  object-position: top;
-  mix-blend-mode: screen;
+.rail {
+  place-content: start center;
+  padding-top: .1em;
+  display: grid;
+  gap: 0.96em;
 }
 
-.bubble, .members, .channels > div {
+.rail > div {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 4.90em;
+  height: 4.90em;
+  border-radius: 1.36em;
+  background-color: white;
+}
+
+.rail .discord {
+  background: #232325 url(/hifi/builders/discord.svg) center / 2.60em auto no-repeat;
+  margin-bottom: 1.13em;
+}
+
+.discord::after {
+  content: "";
+  position: absolute;
+  bottom: -1.13em;
+  width: 3.85em;
+  height: 0.11em;
+  background: #292929;
+}
+
+.rail span {
+  position: absolute;
+  right: -0.23em;
+  display: grid;
+  place-items: center;
+  width: 1.92em;
+  height: 1.92em;
+  border-radius: 50%;
+  box-shadow: 0 0 0 0.23em var(--ts-bg);
+}
+
+.discord span {
+  bottom: 0;
+  background: #d65555;
+  font: inherit;
+  font-weight: 800;
+}
+
+.globe::before {
+  content: "";
+  width: 3.28em;
+  height: 3.28em;
+  background: linear-gradient(#111, #dadada);
+  mask: url(/hifi/builders/globe.svg) center / contain no-repeat;
+}
+
+.globe span {
+  top: 0;
+  background: #333438;
+}
+
+.rail .phi { background: linear-gradient(#673bf9, #3d41f2); }
+
+.conversation, .members, .channels > div {
   background: var(--ts-card);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 5%);
+  box-shadow: inset 0 0 0 var(--stroke) rgb(255 255 255 / 5%);
   border-radius: 2.614em;
 }
 
 .bubble {
   display: flex;
-  gap: .7em;
+  gap: .77em;
   position: relative;
+}
+
+.bubble + .bubble { display: none; }
+
+.conversation {
   padding: 2.75em 2.3em;
   height: 22.8em;
   backdrop-filter: blur(16px);
@@ -99,8 +161,8 @@
 .bubble::before {
   content: "";
   position: absolute;
-  top: 7.35em;
-  left: 4.15em;
+  top: 4.6em;
+  left: 1.85em;
   height: 9.6em;
   width: 1.9em;
   border: solid rgb(255 255 255 / 8%);
@@ -125,7 +187,7 @@
   letter-spacing: -.01em;
 }
 
-.bubble p { margin-block: .33em; }
+.bubble p { margin-block: .39em .32em; }
 
 .reaction {
   display: flex;
@@ -136,7 +198,7 @@
   height: 1.59em;
   color: var(--ts-mention);
   background: var(--ts-reaction-bg);
-  box-shadow: inset 0 0 0 1px var(--ts-reaction-line);
+  box-shadow: inset 0 0 0 var(--stroke) var(--ts-reaction-line);
   border-radius: .556em;
   font-size: 1.762em;
   font-weight: 500;
@@ -145,11 +207,11 @@
 
 .reaction img { width: 1.135em; }
 .thread {
-  margin-top: 1.15em;
+  margin-top: 1.18em;
   width: 25.02em;
   padding: .61em 1em;
   background: rgb(255 255 255 / 3%);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 8%);
+  box-shadow: inset 0 0 0 var(--stroke) rgb(255 255 255 / 8%);
   border-radius: .533em;
 }
 
@@ -171,13 +233,18 @@
   color: var(--ts-text-3);
 }
 
-.channels svg { width: 2.8em; color: rgb(255 255 255 / 20%); }
+.channels i {
+  width: 2.8em;
+  height: 2.8em;
+  background: rgb(255 255 255 / 20%);
+  mask-size: contain;
+}
 .channels span { font-size: 1.394em; }
 .channels > div:first-child {
   background: rgb(255 255 255 / 15%);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 25%);
+  box-shadow: inset 0 0 0 var(--stroke) rgb(255 255 255 / 25%);
 }
-.channels > div:first-child svg { color: white; }
+.channels > div:first-child i { background: white; }
 
 .members { position: relative; padding: 2.05em 2.15em; height: 36.2em; }
 .online {
@@ -189,7 +256,7 @@
   margin-bottom: 1.6em;
   border-radius: var(--ts-radius-pill);
   background: radial-gradient(circle at 12% 50%, rgb(4 255 34 / 9%), transparent 46%), var(--ts-card);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 7%);
+  box-shadow: inset 0 0 0 var(--stroke) rgb(255 255 255 / 7%);
   color: var(--ts-text-2);
   white-space: nowrap;
 }
@@ -245,27 +312,27 @@
   .heading { padding: 0 0 25px; align-items: center; flex-direction: column; gap: 27px; }
   .heading h2 {
     font-size: min(11.835cqw, 44px);
-    max-width: 8.15em;
+    max-width: 7.925em;
     text-align: center;
-    margin-block: -.24em;
-    line-height: 1.2;
+    margin-block: -.2275em -.2775em;
   }
 
-  .heading a { width: 146px; height: 44px; }
+  .heading a { width: 146px; height: 43px; position: relative; }
+  .heading a::after { content: ""; position: absolute; inset: -1px 0; }
   .heading::before, .window::before { display: none; }
-  .window { height: 39.35cqw; }
-  .window > img { height: auto; }
+  .window {
+    --stroke: .0984cqw;
+    font-size: .984cqw;
+    height: 39.35cqw;
+    border-radius: 2.614em 2.614em 0 0;
+    grid-template-columns: 5.2em 56.2em 29.5em;
+  }
   .channels { display: none; }
-  .bubble { height: 37em; gap: 1em; }
-  .bubble > img { width: 5em; height: 5em; }
-  .bubble p { font-size: 2.2em; }
-  .bubble > div > strong { font-size: 2.45em; }
-  .bubble::before { top: 9em; left: 4.8em; height: 19em; }
-  .reaction { font-size: 2.3em; }
-  .thread { font-size: 2em; }
-  .online { height: 5.6em; gap: 1.1em; }
-  .online > span { font-size: 3.1em; }
-  .online span span { display: none; }
-  .member span:last-child { font-size: 2.4em; }
-  .member + .member { margin-top: 2.2em; }
+  .conversation { height: 59.25em; padding: 2.746em 2.353em; }
+  .bubble { font-size: 1.235em; gap: .7em; }
+  .bubble > div { width: 36.8em; }
+  .bubble::before { height: 11.6em; }
+  .bubble + .bubble { display: flex; margin-top: 2.68em; }
+  .members { height: 78.8em; }
+  .member + .member { margin-top: 2.53em; }
 }

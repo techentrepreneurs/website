@@ -45,18 +45,56 @@ function MessageBubble() {
   );
 }
 
+function ServerRail() {
+  return (
+    <div className={styles.rail} aria-hidden="true">
+      <div className={styles.discord}><span>1</span></div>
+      <div>
+        <svg width="2.38em" height="2.38em" viewBox="0 0 21 21" fill="#5865ff">
+          <path d="M0 21 9 2Q10 0 12 0h7l-1 15h-5l.5-10-3.9 9H13l-1 2H8.7l-2 5Z" />
+          <circle cx="16" cy="18.5" r="2.5" />
+        </svg>
+      </div>
+      <div className={styles.globe}>
+        <span>
+          <svg width="1.24em" height="1.02em" viewBox="0 0 11 9" fill="white">
+            <rect width="11" height="7" rx="1" />
+            <path d="M4 7h3v1h1v1H3V8h1Z" />
+          </svg>
+        </span>
+      </div>
+      <div>
+        <svg width="2.83em" height="2.60em" viewBox="0 0 25 23" fill="#f34d40">
+          <path d="M9.5 0h6C16 4 20 8 25 11l-3.5 5L15 10v12H9.5V10l-6 6L0 11C5 8 9 4 9.5 0Z" />
+        </svg>
+      </div>
+      <div>
+        <svg width="1.70em" height="2.60em" viewBox="0 0 15 23" fill="none" strokeWidth="2.6" stroke="#343972">
+          <path d="M11 7V4a2.6 2.6 0 0 0-5.2 0v7a2.6 2.6 0 0 0 5.2 0V9M2 9v2q0 8 9 7M9 18v3M6 21h6" />
+        </svg>
+      </div>
+      <div className={styles.phi}>
+        <svg width="2.49em" height="3.51em" viewBox="0 0 22 31" fill="white">
+          <path fillRule="evenodd" d="M11 5a10 10 0 1 0 0 20 10 10 0 1 0 0-20M11 6q6 0 6 9t-6 9-6-9 6-9" />
+          <path fill="#89dcff" d="M10 0h2v31h-2z" />
+        </svg>
+      </div>
+    </div>
+  );
+}
+
 function ChannelTiles() {
   const channels = [
-    ["main-chat", "M12 3a9 9 0 1 1-4.1 17L3 21l1-4.9A9 9 0 0 1 12 3Z"],
-    ["tech-startups", "M23 1c0 7-1 12-7 15v5l-5 3-1-6-4-4-6-1 3-5h5C11 2 16 1 23 1ZM15 6a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5ZM2 17l5 5-6 1Z"],
-    ["hackathon", "M3 3h18v18H3zM6 8l4 4-4 4h3l4-4-4-4zm7 7v2h5v-2z"],
-    ["useful-resources", "M4 4a2 2 0 0 1 2-2h7v6a1 1 0 0 0 1 1h6v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2ZM15 2l5 5h-5Z"],
+    ["main-chat", "majesticons--chat"],
+    ["tech-startups", "streamline--startup-solid"],
+    ["hackathon", "ant-design--code-filled"],
+    ["useful-resources", "tabler--file-filled"],
   ];
   return (
     <div className={styles.channels}>
-      {channels.map(([name, path]) => (
+      {channels.map(([name, icon]) => (
         <div key={name}>
-          <svg viewBox="0 0 24 24" fill="currentColor" fillRule="evenodd"><path d={path} /></svg>
+          <i style={{ maskImage: "url(/hifi/builders/" + icon + ".svg)" }} />
           <span># {name}</span>
         </div>
       ))}
@@ -67,16 +105,16 @@ function ChannelTiles() {
 function OnlinePill({ count }: { count: number | null }) {
   return (
     <div className={styles.online}>
-      <span>{count === null ? "Online members" : <><strong>{count.toLocaleString("en-US")}</strong> online<span> members</span></>}</span>
+      <span>{count === null ? "Online members" : <><strong>{count.toLocaleString("en-US")}</strong> online members</>}</span>
     </div>
   );
 }
 
-function MemberRow({ avatar, name }: { avatar: string; name: string }) {
+function MemberRow({ avatar }: { avatar: string }) {
   return (
     <div className={styles.member}>
       <span><Art file={"member-avatar-" + avatar} width={44} /></span>
-      <span>{name}</span>
+      <span>User</span>
     </div>
   );
 }
@@ -92,19 +130,22 @@ export async function BuildInPublic() {
           <a href={invite} className={shared.button} target="_blank" rel="noopener noreferrer">Join now</a>
         </div>
         <div className={styles.window}>
-          <Art file="discord-sidebar" width={52} height={356} />
+          <ServerRail />
           <div aria-hidden="true">
-            <MessageBubble />
+            <div className={styles.conversation}>
+              <MessageBubble />
+              <MessageBubble />
+            </div>
             <ChannelTiles />
           </div>
           <div className={styles.members}>
             <OnlinePill count={count} />
             <div aria-hidden="true">
-              {/* Names from the designer's Discord illustrations, not a live roster. */}
-              <MemberRow avatar="main" name="Mark" />
-              <MemberRow avatar="variant1" name="Ivan" />
-              <MemberRow avatar="variant2" name="Igor" />
-              <MemberRow avatar="variant3" name="Paul" />
+              <MemberRow avatar="main" />
+              <MemberRow avatar="variant1" />
+              <MemberRow avatar="variant2" />
+              <MemberRow avatar="variant3" />
+              <MemberRow avatar="main" />
             </div>
           </div>
         </div>

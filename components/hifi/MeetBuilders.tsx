@@ -20,16 +20,15 @@ export async function MeetBuilders() {
         {builders.map((builder) => (
           <Link className={styles.card} key={builder.href} href={builder.href} draggable={false}>
             <div className={styles.byline}>
-              <BuilderAvatar name={builder.name} src={builder.avatar} />
+              <BuilderAvatar src={builder.avatar} />
               <h3 className={`ts-card-title ${styles.author}`} data-long={builder.name.length > 12}>{builder.name}</h3>
             </div>
             <p className="ts-body">{builder.description}</p>
             <div className={styles.since}>
               <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="12" cy="12" r="10" fill="currentColor" />
-                <path d="M12 7v5l2.5 2.5" fill="none" stroke="#111" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                <path fill="currentColor" d="M17 3.34a10 10 0 1 1-14.995 8.984L2 12l.005-.324A10 10 0 0 1 17 3.34M12 6a1 1 0 0 0-.993.883L11 7v5l.009.131a1 1 0 0 0 .197.477l.087.1l3 3l.094.082a1 1 0 0 0 1.226 0l.094-.083l.083-.094a1 1 0 0 0 0-1.226l-.083-.094L13 11.585V7l-.007-.117A1 1 0 0 0 12 6"/>
               </svg>
-              <div>Channel opened<span>{builder.opened}</span></div>
+              <div>Member since<span>{builder.opened}</span></div>
             </div>
           </Link>
         ))}

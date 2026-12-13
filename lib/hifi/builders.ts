@@ -4,12 +4,13 @@ import { unstable_cache } from "next/cache";
 import type { mongo } from "mongoose";
 import type { ICompanyMetadata } from "@/lib/models/CompanyMetadata";
 import type { ICompanyChannel } from "@/lib/models/CompanyChannel";
-import type { ICompanyUpdate } from "@/lib/models/CompanyUpdate";
+import type { IAttachment, ICompanyUpdate } from "@/lib/models/CompanyUpdate";
+import { isMedia, refreshMedia } from "./updateImages";
 import { createSlug } from "@/lib/utils";
 
 type Builder = {
   name: string;
-  avatar: string | null;
+  avatar: string;
   href: string;
   description: string;
   opened: string;
@@ -17,12 +18,11 @@ type Builder = {
 
 type Update = {
   name: string;
-  avatar: string | null;
+  avatar: string;
   company: string | null;
   date: string;
   title: string;
-  excerpt: string;
-  image: string | null;
+  image: string;
 };
 
 let warned = false;
@@ -68,24 +68,24 @@ function plainText(line: string) {
 }
 
 function avatarURL(src: string | null) {
-  if (!src || !src.startsWith("https://cdn.discordapp.com/")) return null;
-  if (src.includes("/embed/avatars/")) return src;
+  if (!src || !/^https:\/\/cdn\.discordapp\.com\/(?:avatars|guilds)\//.test(src)) return null;
   return src.replace(/\.(gif|png)(\?|$)/, ".webp$2").replace(/size=\d+/, "size=128");
 }
 
-// Several directory portraits have expired. Use the same author's latest public
-// post in that channel before falling back to initials, never a different builder.
+async function available(url: string | null) {
+  if (!url) return false;
+  try {
+    const response = await fetch(url, { method: "HEAD", signal: AbortSignal.timeout(3000) });
+    return response.ok && response.headers.get("content-type")?.startsWith("image/");
+  } catch {
+    return false;
+  }
+}
+
+// Some directory portraits have expired. Only use a replacement published by
+// the same display name in that company's channel.
 async function portrait(db: mongo.Db, owner: ICompanyChannel) {
   const primary = avatarURL(owner.owner_avatar_url);
-  async function available(url: string | null) {
-    if (!url) return false;
-    try {
-      const response = await fetch(url, { method: "HEAD", signal: AbortSignal.timeout(2000) });
-      return response.ok;
-    } catch {
-      return false;
-    }
-  }
   if (await available(primary)) return primary;
   const post = await db.collection<ICompanyUpdate>("company_updates").findOne(
     { original_channel_id: owner.channel_id, "author.display_name": owner.owner_display_name,
@@ -103,13 +103,15 @@ function projectLine({ name, description }: ICompanyMetadata) {
     : text;
   const [what] = summary
     .replace(/^(?:an? |the )/i, "")
-    .replace(/AI-powered |^(?:dynamic|comprehensive) |\(TTS\) /gi, "")
+    .replace(/^(?:AI-powered|dynamic|comprehensive) |\(TTS\) /gi, "")
     .split(/\s+(?:that|which|designed|offering|for people|to help)\b|[.!]\s|, /);
-  return shorten(what ? name + ": " + what : name, 70);
+  const [project] = name.split(" | ");
+  const activity = summary.split(" by streamlining ")[1]?.split(/[.!]/)[0];
+  return shorten(what ? project + ": " + (activity || what) : project, 70);
 }
 
 // Keep Discord snowflakes as BSON Longs until indexing them by their exact decimal strings.
-export const getBuilders = cachedFeed<Builder>("hifi-builder-directory", async (db) => {
+export const getBuilders = cachedFeed<Builder>("hifi-builder-projects-v3", async (db) => {
   const companies = await db.collection<ICompanyMetadata>("company_metadata")
     .find({ website_url: { $ne: "" } }, { projection: { channel_id: 1, name: 1, description: 1 } })
     .toArray();
@@ -134,7 +136,7 @@ export const getBuilders = cachedFeed<Builder>("hifi-builder-directory", async (
       return [{ company, owner }];
     })
     .slice(0, 12);
-  return Promise.all(ranked.map(async ({ company, owner }) => ({
+  const cards = await Promise.all(ranked.map(async ({ company, owner }) => ({
     name: owner.owner_display_name,
     avatar: await portrait(db, owner),
     description: projectLine(company),
@@ -143,77 +145,81 @@ export const getBuilders = cachedFeed<Builder>("hifi-builder-directory", async (
       month: "short", year: "numeric", timeZone: "UTC",
     }),
   })));
+  return cards.filter((card): card is Builder => !!card.avatar);
 });
 
-async function refreshMedia(urls: string[]) {
-  const images = new Map<string, string>();
-  const token = process.env.DISCORD_BOT_TOKEN;
-  if (!token || !urls.length) return images;
-  try {
-    const response = await fetch("https://discord.com/api/v10/attachments/refresh-urls", {
-      method: "POST",
-      headers: { Authorization: "Bot " + token, "Content-Type": "application/json" },
-      body: JSON.stringify({ attachment_urls: urls }),
-      signal: AbortSignal.timeout(4000),
-      cache: "no-store",
-    });
-    if (!response.ok) return images;
-    const { refreshed_urls } = await response.json();
-    for (const { original, refreshed } of refreshed_urls) {
-      const url = new URL(refreshed);
-      url.hostname = "media.discordapp.net";
-      url.searchParams.set("format", "webp");
-      url.searchParams.set("width", "884");
-      images.set(original, url.href);
+// Prefer the attachment that loses the least to cover cropping across
+// both panel shapes (442 × 210 on desktop, 244 × 187 on mobile).
+function bestAttachment(attachments: IAttachment[]) {
+  let best = -1;
+  let score = -1;
+  attachments.forEach((file, index) => {
+    if (!isMedia(file)) return;
+    const ratio = file.width && file.height ? file.width / file.height : 0;
+    const fit = Math.min(ratio / (442 / 210), (244 / 187) / ratio);
+    if (fit > score) {
+      best = index;
+      score = fit;
     }
-  } catch {
-    // A post's text stands on its own when Discord is unavailable.
-  }
-  return images;
+  });
+  return best;
 }
 
-export const getLiveUpdates = cachedFeed<Update>("hifi-public-updates", async (db) => {
+const readUpdates = cachedFeed<Update>("hifi-image-updates-v3", async (db) => {
   const [posts, companies] = await Promise.all([
     db.collection<ICompanyUpdate>("company_updates").find(
-      { deleted_at: null, "author.bot": false },
+      {
+        deleted_at: null,
+        "author.bot": false,
+        "author.avatar_url": /^https:\/\/cdn\.discordapp\.com\/(avatars|guilds)\//,
+        "attachments.content_type": /^(image|video)\//,
+      },
       { projection: {
         original_channel_id: 1, content: 1, created_at: 1, "author.display_name": 1,
         "author.avatar_url": 1, "attachments.content_type": 1, "attachments.url": 1,
+        "attachments.width": 1, "attachments.height": 1,
       } },
-    ).sort({ created_at: -1 }).limit(60).toArray(),
+    ).sort({ created_at: -1 }).limit(80).toArray(),
     db.collection<ICompanyMetadata>("company_metadata")
       .find({}, { projection: { name: 1, channel_id: 1 } }).toArray(),
   ]);
+
   const links = new Map(companies.map((c) => [String(c.channel_id), "/company/" + createSlug(c.name)]));
-  const seen = new Map<string, number>();
-  const updates: Update[] = [];
+  const seen = new Set<string>();
+  const candidates: (Update & { original: string })[] = [];
   for (const post of posts) {
     const name = post.author.display_name;
-    if (!name || (seen.get(name) ?? 0) >= 2) continue;
-    const [first, ...rest] = post.content.split(/\r?\n/).map(plainText).filter(Boolean);
-    if (!first || /^(?:test(?:ing)?(?: post| message)?|hello world)[\s\d!.]*$/i.test(first)) continue;
-    const title = shorten(first, 85);
-    const paragraphs = [first.slice(title.replace(/…$/, "").length).trim(), ...rest];
-    let body = "";
-    for (const paragraph of paragraphs) {
-      if (!paragraph) continue;
-      body = body ? body + " " + paragraph : paragraph;
-      if (body.length >= 48) break;
-    }
-    if (body.length < 24) continue;
-    const media = post.attachments?.find((a) => /^(image|video)\//.test(a.content_type ?? ""));
-    updates.push({
-      name,
-      avatar: avatarURL(post.author.avatar_url),
+    const avatar = avatarURL(post.author.avatar_url);
+    const index = bestAttachment(post.attachments);
+    if (!name || !avatar || index < 0 || seen.has(name)) continue;
+
+    const lines = post.content.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+    const heading = lines.find((line) => /^(?:#{1,6} |\*\*)/.test(line));
+    const title = plainText(heading || lines[0] || "");
+    if (title.length < 6 || /^(?:test(?:ing)?(?: post| message)?|hello world)[\s\d!.]*$/i.test(title)) continue;
+    candidates.push({
+      name, avatar,
       company: links.get(String(post.original_channel_id)) ?? null,
       date: post.created_at.toISOString(),
-      title,
-      excerpt: shorten(body, 220),
-      image: media?.url ?? null,
+      title: shorten(title.replace(/^(.{30,49}), .{10,}$/, "$1"), 54),
+      image: "/api/hifi/update-image/" + post._id + "/" + index,
+      original: post.attachments[index].url,
     });
-    seen.set(name, (seen.get(name) ?? 0) + 1);
-    if (updates.length === 10) break;
+    seen.add(name);
+    if (candidates.length === 16) break;
   }
-  const images = await refreshMedia(updates.flatMap(({ image }) => image ? [image] : []));
-  return updates.map((post) => ({ ...post, image: post.image ? images.get(post.image) ?? null : null }));
+
+  // Check a few extra candidates: Discord can retire old avatars or attachments.
+  const portraits = await Promise.all(candidates.map((post) => available(post.avatar)));
+  const selected = candidates.filter((_, i) => portraits[i]).slice(0, 9);
+  const media = await refreshMedia(selected.map((post) => post.original));
+  const cards = await Promise.all(selected.map(async ({ original, ...card }) => {
+    const url = media.get(original);
+    return url && await available(url) ? card : null;
+  }));
+  return cards.filter((card): card is Update => !!card);
 });
+
+export async function getLiveUpdates() {
+  return process.env.DISCORD_BOT_TOKEN ? readUpdates() : [];
+}

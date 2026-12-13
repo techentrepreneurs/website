@@ -1,7 +1,7 @@
 import { getLiveUpdates } from "@/lib/hifi/builders";
 import { getInvite } from "@/lib/hifi/buildersDiscord";
-import { BuilderAvatar, BuildersCarousel } from "./BuildersCarousel";
-import { UpdatePanel, UpdateTime } from "./LiveUpdatesCard";
+import { BuilderAvatar, BuilderImage, BuildersCarousel } from "./BuildersCarousel";
+import { UpdateTime } from "./LiveUpdatesCard";
 import styles from "./Builders.module.css";
 
 export async function LiveUpdates() {
@@ -12,7 +12,7 @@ export async function LiveUpdates() {
   function card(post: (typeof updates)[number], preview = false) {
     return (
       <article
-        key={post.date + (preview ? "-preview" : "")}
+        key={post.image + (preview ? "-preview" : "")}
         className={styles.post}
         aria-hidden={preview || undefined}
       >
@@ -25,12 +25,14 @@ export async function LiveUpdates() {
           draggable={false}
         >
           <div className={styles.byline}>
-            <BuilderAvatar name={post.name} src={post.avatar} />
+            <BuilderAvatar src={post.avatar} />
             <span className={`ts-card-title ${styles.author}`} data-long={post.name.length > 20}>{post.name}</span>
             <UpdateTime date={post.date} />
           </div>
           <h3 className="ts-body">{post.title}</h3>
-          <UpdatePanel image={post.image} title={post.title} excerpt={post.excerpt} />
+          <div className={styles.panel}>
+            <BuilderImage src={post.image} alt={post.title} width={442} height={210} />
+          </div>
         </a>
       </article>
     );
