@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { type RefObject, useEffect, useRef, useState } from "react";
 import styles from "./Site.module.css";
 
@@ -14,6 +16,23 @@ const links = [
 // Root-relative so the links work from every route (/directory, /privacy, ...). Overview
 // is the top of the page, so it opens there, with the header over the hero as drawn.
 const href = (id: string) => `/#${id === "overview" ? "top" : id}`;
+
+/** The directory is the site's one destination page beyond the home sections; it and every
+    company page under it light up the Directory link. */
+function useInDirectory() {
+  const path = usePathname();
+  return path === "/directory" || path.startsWith("/company/");
+}
+
+/** A quiet page link beside Join now (as Linear and Vercel set "Log in" beside "Sign up"). */
+export function DirectoryLink() {
+  const here = useInDirectory();
+  return (
+    <Link href="/directory" className={styles.directory} aria-current={here ? "page" : undefined}>
+      Directory
+    </Link>
+  );
+}
 
 // How far the page scrolls before the header's bar becomes the floating island.
 const STICK_AFTER = 24;
@@ -51,6 +70,7 @@ function useCurrentSection(inHeader: RefObject<HTMLElement | null>) {
 }
 
 export function SiteNavigation({ hasEvents, hasStories }: { hasEvents: boolean; hasStories: boolean }) {
+  const inDirectory = useInDirectory();
   const wrap = useRef<HTMLDivElement>(null);
   const current = useCurrentSection(wrap);
   const [open, setOpen] = useState(false);
@@ -112,6 +132,14 @@ export function SiteNavigation({ hasEvents, hasStories }: { hasEvents: boolean; 
         </button>
         <nav id="site-menu" className={styles.menu} aria-label="Menu" hidden={!open}>
           {items(() => setOpen(false))}
+          <Link
+            href="/directory"
+            className={styles.menuPage}
+            aria-current={inDirectory ? "page" : undefined}
+            onClick={() => setOpen(false)}
+          >
+            Directory
+          </Link>
         </nav>
       </div>
     </>
