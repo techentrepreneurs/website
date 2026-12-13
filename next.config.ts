@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  poweredByHeader: false,
   images: {
     domains: ["i.imgur.com", "images.unsplash.com", "www.google.com"],
   },

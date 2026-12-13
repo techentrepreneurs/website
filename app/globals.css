@@ -5,13 +5,13 @@
 
 @custom-variant dark (&:is(.dark *));
 
-@theme {
+@theme inline {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
 }
 
 :root {
-  --background: #111111;
+  --background: #0a0a0a;
   --foreground: #ffffff;
   --card: #121212;
   --card-foreground: #ffffff;
@@ -107,7 +107,7 @@
  * Owned by the lead: section builders use these and do not change them.
  */
 :root {
-  --ts-bg: #111111;
+  --ts-bg: #0a0a0a;                      /* Figma page fill */
   --ts-text: #ffffff;
   --ts-text-2: rgb(255 255 255 / 0.5);   /* body and secondary lines */
   --ts-text-3: rgb(255 255 255 / 0.31);  /* tertiary, timestamps */
