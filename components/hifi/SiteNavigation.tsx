@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { type RefObject, useEffect, useRef, useState } from "react";
 import styles from "./Site.module.css";
 
 const links = [
@@ -11,20 +11,28 @@ const links = [
   ["community", "Community"],
 ] as const;
 
-// Root-relative so the links work from every route (/directory, /privacy, ...).
-const href = (id: string) => `/#${id}`;
+// Root-relative so the links work from every route (/directory, /privacy, ...). Overview
+// is the top of the page, so it opens there, with the header over the hero as drawn.
+const href = (id: string) => `/#${id === "overview" ? "top" : id}`;
 
-/** Track the same positions the browser targets for fragment navigation. */
-function useCurrentSection() {
+// How far the page scrolls before the header's bar becomes the floating island.
+const STICK_AFTER = 24;
+
+/** Track the same positions the browser (and Lenis) targets for fragment navigation:
+    the page's scroll-padding-top (the floating bar) plus each section's scroll-margin-top.
+    Also tells the header when the page has scrolled, so its bar can float. */
+function useCurrentSection(inHeader: RefObject<HTMLElement | null>) {
   const [current, setCurrent] = useState<string>();
 
   useEffect(() => {
     function sync() {
+      inHeader.current?.closest("header")?.toggleAttribute("data-stuck", window.scrollY > STICK_AFTER);
+      const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
       let active = document.getElementById("overview") ? "overview" : undefined;
       for (const [id] of links) {
         const section = document.getElementById(id);
         if (!section) continue;
-        const offset = parseFloat(getComputedStyle(section).scrollMarginTop);
+        const offset = padding + (parseFloat(getComputedStyle(section).scrollMarginTop) || 0);
         if (section.getBoundingClientRect().top <= offset + 1) active = id;
       }
       setCurrent(active);
@@ -37,15 +45,15 @@ function useCurrentSection() {
       window.removeEventListener("scroll", sync);
       window.removeEventListener("resize", sync);
     };
-  }, []);
+  }, [inHeader]);
 
   return current;
 }
 
 export function SiteNavigation({ hasEvents, hasStories }: { hasEvents: boolean; hasStories: boolean }) {
-  const current = useCurrentSection();
-  const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
+  const current = useCurrentSection(wrap);
+  const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
