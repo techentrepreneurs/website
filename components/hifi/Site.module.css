@@ -97,7 +97,7 @@
 .header[data-stuck] .links { translate: calc((var(--pad-start) - var(--pad-end)) / 2) var(--dy); }
 .header[data-stuck] :is(.actions, .menuButton) { translate: calc(-1 * (var(--dx) + var(--pad-end))) var(--dy); }
 /* Over moving content the quiet links lift a little, so they stay easy to read. */
-.header[data-stuck] :is(.links a, .directory, .menuButton):not([aria-current], [aria-expanded="true"], :hover) { color: rgb(255 255 255 / 62%); }
+.header[data-stuck] :is(.links a, .directory):not([aria-current], :hover) { color: rgb(255 255 255 / 62%); }
 /* The first-paint drop-in belongs to the page's opening; a bar that is already floating
    (a reload or a link into the middle of the page) just appears, settled. */
 .header[data-stuck] .bar { animation: none; }
@@ -231,44 +231,55 @@
 }
 
 
-/* Phone menu: a compact labelled disclosure between the logo and Join now. */
+/* Phone menu (below the width where the five links fit): the bar holds the wordmark and one
+   three-bar button; the menu drops from the island as a glass panel of section links, the
+   Directory page, and Join now full width at its foot (Linear, Vercel and Framer phone navs). */
 .menuWrap { display: none; }
 .menuButton {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding-inline: 4px;
-  font-size: 14px;
-  min-width: 44px;
+  position: relative;
+  width: 44px;
   height: 44px;
-  color: var(--ts-text-2);
+  border-radius: 12px;
+  color: rgb(255 255 255 / 85%);
   cursor: pointer;
-  transition: color 180ms;
+  transition: color 180ms, background-color 180ms;
 }
 .menuButton:hover, .menuButton[aria-expanded="true"] { color: white; }
-/* Keep the wordmark and the Join action intact on the 390px frame. */
 .menuButton span {
-  width: 7px;
-  height: 7px;
-  border: solid currentColor;
-  border-width: 0 1.5px 1.5px 0;
-  transform: translateY(-2px) rotate(45deg);
-  transition: transform 180ms ease;
+  position: absolute;
+  left: 13px;
+  width: 18px;
+  height: 1.5px;
+  border-radius: 1px;
+  background: currentColor;
+  top: calc(50% - 0.75px);
 }
-.menuButton[aria-expanded="true"] span { transform: translateY(2px) rotate(225deg); }
+.menuButton span:nth-child(1) { translate: 0 -6px; }
+.menuButton span:nth-child(3) { translate: 0 6px; }
+/* Open: the outer bars cross into an X and the middle one fades out. */
+.menuButton[aria-expanded="true"] span:nth-child(1) { translate: 0; rotate: 45deg; }
+.menuButton[aria-expanded="true"] span:nth-child(2) { opacity: 0; scale: 0.4 1; }
+.menuButton[aria-expanded="true"] span:nth-child(3) { translate: 0; rotate: -45deg; }
 .header .menuButton:focus-visible { outline-offset: 0; }
+
 .menu {
   position: absolute;
   top: calc(100% - 16px);
   left: 0;
   right: 0;
   display: grid;
-  padding: 6px;
-  background: #141414;
-  border: 1px solid var(--ts-line-strong);
-  border-radius: 16px;
-  box-shadow: 0 24px 48px rgb(0 0 0 / 55%);
+  max-height: calc(100dvh - 90px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px;
+  background: rgb(18 18 18 / 90%);
+  backdrop-filter: blur(18px) saturate(140%);
+  border-radius: 18px;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 8%),
+    inset 0 1px rgb(255 255 255 / 6%),
+    0 24px 48px -12px rgb(0 0 0 / 70%);
+  transform-origin: top center;
 }
 .header[data-stuck] .menu {
   top: calc(var(--island-top) + 56px + 8px);
@@ -277,31 +288,56 @@
   right: var(--dx);
 }
 .menu[hidden] { display: none; }
-.menu a {
+.menu > a {
   display: flex;
   align-items: center;
-  min-height: 44px;
+  min-height: 48px;
   padding: 0 14px;
   border-radius: 10px;
-  color: var(--ts-text-2);
-  font-size: 16px;
+  color: rgb(255 255 255 / 62%);
+  font-size: 17px;
   letter-spacing: -0.01em;
   transition: color 180ms, background-color 180ms;
 }
-.menu a:hover, .menu a[aria-current] { color: white; background: var(--ts-card); }
+.menu > a:hover, .menu > a[aria-current] { color: white; background: rgb(255 255 255 / 5%); }
 /* The one page in the list, set apart from the home sections above it. */
-.menu .menuPage { position: relative; margin-top: 7px; }
+.menu .menuPage { position: relative; margin-top: 9px; }
 .menu .menuPage::before {
   content: "";
   position: absolute;
-  top: -4px;
+  top: -5px;
   left: 14px;
   right: 14px;
-  border-top: 1px solid var(--ts-line);
+  border-top: 1px solid rgb(255 255 255 / 8%);
 }
+.menuJoin { display: grid; padding-top: 8px; }
+/* Tablet widths: a panel the size of a phone's, under the button, not the island's full span. */
+@media (min-width: 600px) and (max-width: 860px) {
+  .header[data-stuck] .menu { left: auto; width: 340px; }
+}
+.menuJoin .wide { width: 100%; height: 48px; border-radius: 12px; }
+
+/* The page behind the open menu dims; a tap on it closes the menu. */
+.dock::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: -2;
+  height: 100lvh;
+  background: rgb(0 0 0 / 50%);
+  opacity: 0;
+  visibility: hidden;
+}
+.header[data-menu-open] .dock::after { opacity: 1; visibility: visible; pointer-events: auto; }
+
 @media (prefers-reduced-motion: no-preference) {
-  .menu:not([hidden]) { animation: menuIn 180ms cubic-bezier(.2,.7,.3,1); }
-  @keyframes menuIn { from { opacity: 0; transform: translateY(-4px); } }
+  .menuButton span { transition: translate 260ms cubic-bezier(.2, .7, .3, 1), rotate 260ms cubic-bezier(.2, .7, .3, 1), opacity 160ms, scale 160ms; }
+  .dock::after { transition: opacity 240ms ease, visibility 0s linear 240ms; }
+  .header[data-menu-open] .dock::after { transition: opacity 240ms ease; }
+  .menu:not([hidden]) { animation: menuIn 260ms cubic-bezier(.16, 1, .3, 1); }
+  @keyframes menuIn { from { opacity: 0; translate: 0 -6px; scale: 0.98; } }
 }
 
 
@@ -323,18 +359,18 @@
 
 @media (max-width: 860px) {
   .header, .dock { height: 95px; }
-  .dock { --w2: calc(100cqw - 24px); --island-top: 10px; --pad-start: 16px; --pad-end: 7px; --dy: -10px; }
+  .dock { --w2: calc(100cqw - 24px); --island-top: 10px; --pad-start: 18px; --pad-end: 14px; --dy: -10px; }
+  /* --pad-end: the button sits 10px past the bar's edge (margin-right -10px), so 14px here
+     leaves it 5px inside the island, its bars level with the wordmark's inset. */
   .bar {
     --w1: min(90cqw, 100cqw - 58px);
     padding-top: 1px;
     padding-right: 1px;
   }
-  .bar .links { display: none; }
-  /* Room between the wordmark, Menu and Join now: 16px and 12px at every phone width; the
-     wordmark gives way first on the narrowest screens. */
-  .bar { column-gap: 12px; }
-  .bar .logo { flex: 0 1 auto; min-width: 0; margin-right: 4px; }
-  .menuWrap { display: block; margin-left: auto; }
+  /* Phone: the wordmark and the menu button only; Join now lives at the menu's foot. */
+  .bar .links, .bar .actions { display: none; }
+  .bar .logo { flex: 0 1 auto; min-width: 0; }
+  .menuWrap { display: block; margin-left: auto; margin-right: -10px; }
   .logo img { height: auto; max-width: 100%; }
   .header::before {
     top: 0;
@@ -376,9 +412,7 @@
 
 @media (max-width: 389px) {
   .bar { --w1: calc(100cqw - 36px); }
-  .dock { --w2: calc(100cqw - 16px); --pad-start: 12px; }
+  .dock { --w2: calc(100cqw - 16px); --pad-start: 16px; }
   .row { width: calc(100% - 36px); }
-  .bar .join { width: 90px; }
-  .menuButton { gap: 5px; }
   .footer .logo { max-width: 48%; }
 }

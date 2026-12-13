@@ -12,7 +12,7 @@ export async function SiteHeader() {
       <div className={styles.dock}>
         <div className={styles.bar} data-intro="rise" style={{ "--from-y": "-10px" } as React.CSSProperties}>
           <SiteLogo priority />
-          <SiteNavigation hasEvents={events.length > 0} hasStories={STORIES.length > 0} />
+          <SiteNavigation hasEvents={events.length > 0} hasStories={STORIES.length > 0} join={<JoinLink wide />} />
           <div className={styles.actions}>
             <DirectoryLink />
             <JoinLink />

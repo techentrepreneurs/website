@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { type RefObject, useEffect, useRef, useState } from "react";
+import { type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
+import { smoothScroller } from "./motion/Motion";
 import styles from "./Site.module.css";
 
 const links = [
@@ -45,7 +46,9 @@ function useCurrentSection(inHeader: RefObject<HTMLElement | null>) {
 
   useEffect(() => {
     function sync() {
-      inHeader.current?.closest("header")?.toggleAttribute("data-stuck", window.scrollY > STICK_AFTER);
+      // The open phone menu keeps the bar floating, so the island and its panel read as one.
+      const header = inHeader.current?.closest("header");
+      header?.toggleAttribute("data-stuck", window.scrollY > STICK_AFTER || !!header?.hasAttribute("data-menu-open"));
       const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
       let active = document.getElementById("overview") ? "overview" : undefined;
       for (const [id] of links) {
@@ -60,16 +63,29 @@ function useCurrentSection(inHeader: RefObject<HTMLElement | null>) {
     sync();
     window.addEventListener("scroll", sync, { passive: true });
     window.addEventListener("resize", sync);
+    window.addEventListener("ts-menu", sync);
     return () => {
       window.removeEventListener("scroll", sync);
       window.removeEventListener("resize", sync);
+      window.removeEventListener("ts-menu", sync);
     };
   }, [inHeader]);
 
   return current;
 }
 
-export function SiteNavigation({ hasEvents, hasStories }: { hasEvents: boolean; hasStories: boolean }) {
+/** Hold the page still while the phone menu is open: Lenis stops, and the root stops
+    scrolling (keeping its scrollbar gutter, so nothing shifts sideways). */
+function lockPage(locked: boolean) {
+  const root = document.documentElement;
+  root.style.overflow = locked ? "hidden" : "";
+  root.style.scrollbarGutter = locked ? "stable" : "";
+  const lenis = smoothScroller();
+  if (locked) lenis?.stop();
+  else lenis?.start();
+}
+
+export function SiteNavigation({ hasEvents, hasStories, join }: { hasEvents: boolean; hasStories: boolean; join: ReactNode }) {
   const inDirectory = useInDirectory();
   const wrap = useRef<HTMLDivElement>(null);
   const current = useCurrentSection(wrap);
@@ -77,11 +93,29 @@ export function SiteNavigation({ hasEvents, hasStories }: { hasEvents: boolean; 
   const toggle = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
+    const header = wrap.current?.closest("header");
+    header?.toggleAttribute("data-menu-open", open);
+    window.dispatchEvent(new Event("ts-menu"));
     if (!open) return;
+    lockPage(true);
     function onKey(event: KeyboardEvent) {
-      if (event.key !== "Escape") return;
-      setOpen(false);
-      toggle.current?.focus();
+      if (event.key === "Escape") {
+        setOpen(false);
+        toggle.current?.focus();
+        return;
+      }
+      // Keep Tab inside the open menu: the toggle, its links and Join now.
+      if (event.key !== "Tab" || !wrap.current) return;
+      const stops = [...wrap.current.querySelectorAll<HTMLElement>("button, a[href]")];
+      const first = stops[0], last = stops[stops.length - 1];
+      const at = document.activeElement;
+      if (event.shiftKey && (at === first || !wrap.current.contains(at))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (at === last || !wrap.current.contains(at))) {
+        event.preventDefault();
+        first.focus();
+      }
     }
     function onPointer(event: PointerEvent) {
       if (!wrap.current?.contains(event.target as Node)) setOpen(false);
@@ -95,6 +129,7 @@ export function SiteNavigation({ hasEvents, hasStories }: { hasEvents: boolean; 
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("pointerdown", onPointer);
       wide.removeEventListener("change", onWide);
+      lockPage(false);
     };
   }, [open]);
 
@@ -125,10 +160,12 @@ export function SiteNavigation({ hasEvents, hasStories }: { hasEvents: boolean; 
           className={styles.menuButton}
           aria-expanded={open}
           aria-controls="site-menu"
-          aria-label={open ? "Close menu" : "Menu"}
+          aria-label={open ? "Close menu" : "Open menu"}
           onClick={() => setOpen((value) => !value)}
         >
-          Menu <span aria-hidden="true" />
+          <span aria-hidden="true" />
+          <span aria-hidden="true" />
+          <span aria-hidden="true" />
         </button>
         <nav id="site-menu" className={styles.menu} aria-label="Menu" hidden={!open}>
           {items(() => setOpen(false))}
@@ -140,6 +177,10 @@ export function SiteNavigation({ hasEvents, hasStories }: { hasEvents: boolean; 
           >
             Directory
           </Link>
+          {/* The primary action closes the menu as the Discord invite opens in a new tab. */}
+          <div className={styles.menuJoin} onClick={() => setOpen(false)}>
+            {join}
+          </div>
         </nav>
       </div>
     </>
