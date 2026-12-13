@@ -6,12 +6,12 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
 }
 
 :root {
-  --background: #121212;
+  --background: #111111;
   --foreground: #ffffff;
   --card: #121212;
   --card-foreground: #ffffff;
@@ -98,6 +98,41 @@
   --color-sidebar-ring: var(--sidebar-ring);
   --color-brand-foreground: var(--brand-foreground);
   --color-brand: var(--brand);
+}
+
+
+/*
+ * Hi-fi tokens, measured from the designer's Figma file (Tech Startups Design).
+ * Type is Inter Medium (500) throughout, with tracking that tightens as size grows.
+ * Owned by the lead: section builders use these and do not change them.
+ */
+:root {
+  --ts-bg: #111111;
+  --ts-text: #ffffff;
+  --ts-text-2: rgb(255 255 255 / 0.5);   /* body and secondary lines */
+  --ts-text-3: rgb(255 255 255 / 0.31);  /* tertiary, timestamps */
+  --ts-card: rgb(255 255 255 / 0.04);    /* card fill */
+  --ts-card-2: rgb(255 255 255 / 0.02);
+  --ts-line: rgb(255 255 255 / 0.06);    /* card and divider strokes, 5-8% in Figma */
+  --ts-line-strong: rgb(255 255 255 / 0.1);
+  --ts-online: #43cd53;                  /* presence dot, online counts */
+  --ts-mention: #a8b3f6;                 /* Discord mention/reaction blue text */
+  --ts-reaction-bg: #1d1e3f;             /* Discord reaction pill */
+  --ts-reaction-line: #6367e9;
+  --ts-radius-card: 24px;
+  --ts-radius-pill: 999px;
+  --ts-radius-inner: 15px;
+  --ts-max: 1200px;                      /* content width in the 1440 frame */
+}
+
+@layer utilities {
+  /* Type scale from Figma (size / weight 500 / tracking / line height) */
+  .ts-display { font-size: clamp(2.6rem, 1.6rem + 3.4vw, 3.75rem); font-weight: 500; letter-spacing: -0.06em; line-height: 1.1; }
+  .ts-h2 { font-size: clamp(2.1rem, 1.5rem + 2vw, 3rem); font-weight: 500; letter-spacing: -0.06em; line-height: 1.09; }
+  .ts-h3 { font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.5rem); font-weight: 500; letter-spacing: -0.06em; line-height: 1.09; }
+  .ts-card-title { font-size: 1.5625rem; font-weight: 500; letter-spacing: -0.05em; line-height: 1.21; }
+  .ts-body { font-size: 1.0625rem; font-weight: 500; letter-spacing: -0.01em; line-height: 1.34; }
+  .ts-small { font-size: 1rem; font-weight: 400; letter-spacing: -0.01em; line-height: 1.21; }
 }
 
 @layer base {
