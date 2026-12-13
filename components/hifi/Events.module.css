@@ -52,6 +52,9 @@
   color: var(--ts-text);
 }
 
+/* Same tile, a shorter word for an event happening today. */
+.calendar[data-today] span { font-size: 34px; letter-spacing: -0.04em; }
+
 .details {
   position: relative;
   display: grid;
@@ -69,6 +72,15 @@
 }
 
 .details .date, .details h3 { padding-right: 146px; }
+
+/* Real Discord events can run long: titles stop at two lines, descriptions at three. */
+.details h3, .details p:not(.date) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.details h3 { -webkit-line-clamp: 2; }
+.details p:not(.date) { -webkit-line-clamp: 3; }
 
 .details a {
   position: absolute;
