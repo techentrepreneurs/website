@@ -199,7 +199,8 @@
 .online::before {
   width: 4.88px;
   height: 4.88px;
-  box-shadow: 0 0 0 3px rgb(67 205 83 / 25%), 0 0 14px 2px rgb(5 255 34 / 20%);
+  /* Figma: a bright #05ff22 ellipse behind the pill's 53.7 backdrop blur reads as a soft spill. */
+  box-shadow: 0 0 0 3px rgb(67 205 83 / 32%), 0 0 24px 12px rgb(5 255 34 / 24%);
 }
 
 .online strong { color: var(--ts-online); font-weight: 600; }
