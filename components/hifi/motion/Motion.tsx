@@ -69,13 +69,21 @@ function startSmoothScroll() {
     if (!target) return;
     event.preventDefault();
     if (location.hash !== link.hash) history.pushState(null, "", link.hash);
-    // Start from where the page really is: a native scroll in this same frame (focus moving
-    // the page, the keyboard) has not reached Lenis yet.
-    lenis.scrollTo(window.scrollY, { immediate: true, force: true });
-    const distance = Math.abs(target.getBoundingClientRect().top);
-    lenis.scrollTo(target, { duration: Math.min(1.6, 0.9 + distance / 8000), force: true });
-    // A native jump would move focus to a focusable target (the skip link's <main tabindex=-1>).
-    if (target.hasAttribute("tabindex")) target.focus({ preventScroll: true });
+    // A link picked from the open phone menu arrives while Lenis is still stopped: the menu has
+    // just unlocked the page, and Lenis restarts a frame or two later (autoToggle waits for the
+    // root's overflow transition). Its restart resets any glide already under way, so wait for it.
+    let frames = 0;
+    const glide = () => {
+      if (lenis.isStopped && frames++ < 30) return void requestAnimationFrame(glide);
+      // Start from where the page really is: a native scroll in this same frame (focus moving
+      // the page, the keyboard) has not reached Lenis yet.
+      lenis.scrollTo(window.scrollY, { immediate: true, force: true });
+      const distance = Math.abs(target.getBoundingClientRect().top);
+      lenis.scrollTo(target, { duration: Math.min(1.6, 0.9 + distance / 8000), force: true });
+      // A native jump would move focus to a focusable target (the skip link's <main tabindex=-1>).
+      if (target.hasAttribute("tabindex")) target.focus({ preventScroll: true });
+    };
+    glide();
   }
   document.addEventListener("click", onClick);
 

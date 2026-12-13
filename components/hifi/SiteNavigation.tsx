@@ -133,6 +133,15 @@ export function SiteNavigation({ hasEvents, hasStories, join }: { hasEvents: boo
     };
   }, [open]);
 
+  // Picking from the open menu unlocks the page in the click's capture phase, before the
+  // smooth scroller's anchor glide (Motion.tsx, a bubbling document listener) starts. Restarting
+  // a stopped Lenis after the glide began resets it, which stranded the page a few hundred
+  // pixels along instead of at the section.
+  const pick = () => {
+    lockPage(false);
+    setOpen(false);
+  };
+
   const visible = links.filter(([id]) =>
     (id !== "events" || hasEvents) && (id !== "success-stories" || hasStories),
   );
@@ -142,7 +151,7 @@ export function SiteNavigation({ hasEvents, hasStories, join }: { hasEvents: boo
         key={id}
         href={href(id)}
         aria-current={current === id ? "location" : undefined}
-        onClick={onPick}
+        onClickCapture={onPick}
       >
         {label}
       </a>
@@ -168,17 +177,17 @@ export function SiteNavigation({ hasEvents, hasStories, join }: { hasEvents: boo
           <span aria-hidden="true" />
         </button>
         <nav id="site-menu" className={styles.menu} aria-label="Menu" hidden={!open}>
-          {items(() => setOpen(false))}
+          {items(pick)}
           <Link
             href="/directory"
             className={styles.menuPage}
             aria-current={inDirectory ? "page" : undefined}
-            onClick={() => setOpen(false)}
+            onClickCapture={pick}
           >
             Directory
           </Link>
           {/* The primary action closes the menu as the Discord invite opens in a new tab. */}
-          <div className={styles.menuJoin} onClick={() => setOpen(false)}>
+          <div className={styles.menuJoin} onClickCapture={pick}>
             {join}
           </div>
         </nav>
