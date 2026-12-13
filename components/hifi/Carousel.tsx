@@ -5,10 +5,11 @@ import styles from "./Builders.module.css";
 
 type CarouselProps = {
   label: string;
+  focusable?: boolean;
   children: ReactNode;
 };
 
-export function BuildersCarousel({ label, children }: CarouselProps) {
+export function Carousel({ label, children, focusable }: CarouselProps) {
   const track = useRef<HTMLDivElement>(null);
   const drag = useRef({ start: 0, left: 0, moved: false });
   const [atStart, setAtStart] = useState(true);
@@ -31,6 +32,7 @@ export function BuildersCarousel({ label, children }: CarouselProps) {
   }, []);
 
   function advance(direction: number) {
+    if (direction < 0 ? atStart : atEnd) return;
     const row = track.current!;
     const card = Array.from(row.children).find((item) => item.clientWidth > 0);
     if (!card) return;
@@ -40,10 +42,15 @@ export function BuildersCarousel({ label, children }: CarouselProps) {
     row.scrollTo({ left: next * pitch });
   }
 
+  const scrollable = !(atStart && atEnd);
   return (
-    <div role="region" aria-roledescription="carousel" aria-label={label}>
+    <>
       <div
         ref={track}
+        role="group"
+        aria-label={label}
+        aria-roledescription={scrollable ? "carousel" : undefined}
+        tabIndex={focusable && scrollable ? 0 : undefined}
         className={styles.track}
         data-end={atEnd}
         onKeyDown={(event) => {
@@ -81,13 +88,13 @@ export function BuildersCarousel({ label, children }: CarouselProps) {
       >
         {children}
       </div>
-      <div className={styles.arrows}>
+      {scrollable && <div className={styles.arrows}>
         {[-1, 1].map((direction) => (
           <button
             type="button"
             key={direction}
             aria-label={(direction < 0 ? "Previous " : "Next ") + label}
-            disabled={direction < 0 ? atStart : atEnd}
+            aria-disabled={direction < 0 ? atStart : atEnd}
             onClick={() => advance(direction)}
           >
             <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
@@ -95,33 +102,7 @@ export function BuildersCarousel({ label, children }: CarouselProps) {
             </svg>
           </button>
         ))}
-      </div>
-    </div>
-  );
-}
-
-type ImageProps = { src: string; alt: string; width: number; height: number };
-
-// Failed cards leave the row rather than displaying a placeholder. Check images
-// that finished loading before React attached the error handler as well.
-export function BuilderImage(props: ImageProps) {
-  const [failed, setFailed] = useState(false);
-  const image = useRef<HTMLImageElement>(null);
-  useEffect(() => {
-    const img = image.current;
-    if (img?.complete && !img.naturalWidth) setFailed(true);
-  }, []);
-
-  return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img {...props} alt={props.alt} ref={image} loading="lazy" hidden={failed} onError={() => setFailed(true)} />
-  );
-}
-
-export function BuilderAvatar({ src }: { src: string }) {
-  return (
-    <span className={styles.avatar}>
-      <BuilderImage src={src} alt="" width={50} height={51} />
-    </span>
+      </div>}
+    </>
   );
 }

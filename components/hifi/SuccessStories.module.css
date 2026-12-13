@@ -1,6 +1,10 @@
 .stories {
-  --gutter: max(20px, (100% - 1106px) / 2);
-  margin-left: var(--gutter);
+  --gutter: 0px;
+  --pitch-gap: 8px;
+  --edge: linear-gradient(to right, black calc(100% - 132px), transparent calc(100% - 58.5px));
+  --track-end: 60px;
+  --arrow-gap: 0px;
+  margin-left: max(20px, (100% - 1106px) / 2);
   max-width: 1273px;
   display: grid;
   gap: 36px;
@@ -18,23 +22,6 @@
   opacity: .5;
   line-height: calc(23 / 17);
 }
-
-.track {
-  position: relative;
-  display: flex;
-  overflow-x: auto;
-  gap: 8px;
-  scroll-snap-type: x mandatory;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-  padding-right: 60px;
-}
-
-.track[data-end="false"] {
-  mask-image: linear-gradient(to right, black calc(100% - 132px), transparent calc(100% - 58.5px));
-}
-
-.track:focus-visible { outline-offset: -2px; }
 
 .stories figure {
   scroll-snap-align: start;
@@ -71,38 +58,11 @@
 
 .stories blockquote { margin-top: 22px; color: var(--ts-text-2); }
 
-.controls { display: flex; gap: 7px; }
-
-.controls button {
-  display: grid;
-  place-items: center;
-  width: 43px;
-  height: 43px;
-  border-radius: 50%;
-  background: var(--ts-line-strong);
-  box-shadow: inset 0 0 0 1px var(--ts-line-strong);
-  cursor: pointer;
-}
-
-.controls button:first-child svg { transform: rotate(180deg); }
-.controls button:enabled:hover { background: rgb(255 255 255 / 17%); }
-.controls button:disabled {
-  color: rgb(255 255 255 / 20%);
-  background: var(--ts-card-2);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 5%);
-  cursor: default;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .track { scroll-behavior: smooth; }
-}
-
 @media (max-width: 720px) {
   /* Figma phone: the card row runs to the screen edge, no fade. */
-  .stories { margin-right: 0; }
+  .stories { --edge: none; --track-end: 0px; }
   .stories header { padding-right: 20px; }
   .stories header { margin-inline: auto; text-align: center; }
-  .track { padding-right: 0; }
-  .track[data-end="false"] { mask-image: none; }
+
   .stories figure { flex-basis: min(298px, 100%); }
 }

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { showSamples } from "@/lib/hifi/samples";
-import { StoryCarousel } from "./stories-carousel";
+import { Carousel } from "./Carousel";
 import styles from "./SuccessStories.module.css";
 
 export type Story = {
@@ -33,7 +33,7 @@ export function SuccessStories({ items = STORIES }: { items?: Story[] }) {
         </h2>
         <p className="ts-body">They built. It worked.</p>
       </header>
-      <StoryCarousel>
+      <Carousel label="story" focusable>
         {items.map(({ id, name, role, quote, avatarSrc }) => (
           <figure key={id}>
             <figcaption>
@@ -46,7 +46,7 @@ export function SuccessStories({ items = STORIES }: { items?: Story[] }) {
             <blockquote className="ts-body">“{quote}”</blockquote>
           </figure>
         ))}
-      </StoryCarousel>
+      </Carousel>
     </section>
   );
 }

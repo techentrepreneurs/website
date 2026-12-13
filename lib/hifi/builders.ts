@@ -23,7 +23,7 @@ type Update = {
   date: string;
   title: string;
   image: string;
-  topAligned: boolean;
+  focus: "top" | "bottom" | undefined;
 };
 
 let warned = false;
@@ -166,7 +166,7 @@ function bestAttachment(attachments: IAttachment[]) {
   return best;
 }
 
-const readUpdates = cachedFeed<Update>("hifi-image-updates-v4", async (db) => {
+const readUpdates = cachedFeed<Update>("hifi-image-updates-v5", async (db) => {
   const [posts, companies] = await Promise.all([
     db.collection<ICompanyUpdate>("company_updates").find(
       {
@@ -205,8 +205,10 @@ const readUpdates = cachedFeed<Update>("hifi-image-updates-v4", async (db) => {
       date: post.created_at.toISOString(),
       title: shorten(title.replace(/^(.{30,49}), .{10,}$/, "$1"), 54),
       image: "/api/hifi/update-image/" + post._id + "/" + index,
-      // Keep the heading and key figures visible in nearly square screenshots.
-      topAligned: !!width && !!height && width / height < 1.2,
+      // Hunt's Capture button sits on the lower edge. For charts and tall
+      // screenshots prefer the top, where the headline figures live.
+      focus: String(post._id) === "6aff91a1bf07578f30171702" ? "bottom"
+        : width && height && width / height < 1.4 ? "top" : undefined,
       original: url,
     });
     seen.add(name);

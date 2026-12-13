@@ -1,6 +1,7 @@
+import { Carousel } from "./Carousel";
 import { getLiveUpdates } from "@/lib/hifi/builders";
 import { env } from "@/lib/env";
-import { BuilderAvatar, BuilderImage, BuildersCarousel } from "./BuildersCarousel";
+import { BuilderAvatar, BuilderImage } from "./BuilderImage";
 import { UpdateTime } from "./LiveUpdatesCard";
 import styles from "./Builders.module.css";
 
@@ -29,7 +30,7 @@ export async function LiveUpdates() {
             <UpdateTime date={post.date} />
           </div>
           <h3 className="ts-body">{post.title}</h3>
-          <div className={styles.panel} data-top={post.topAligned || undefined}>
+          <div className={styles.panel} data-focus={post.focus}>
             <BuilderImage src={post.image} alt={post.title} width={442} height={210} />
           </div>
         </a>
@@ -43,11 +44,11 @@ export async function LiveUpdates() {
         <h2 id="updates-title" className="ts-h2"><span>Live Builders Updates</span></h2>
         <p className="ts-body">Real posts. Live progress.</p>
       </div>
-      <BuildersCarousel label="builder updates">
+      <Carousel label="builder updates">
         {/* A leading preview keeps the newest post centered, with a bleed on both sides. */}
         {updates.length > 2 && card(updates[updates.length - 1], true)}
         {updates.map((post) => card(post))}
-      </BuildersCarousel>
+      </Carousel>
     </section>
   );
 }

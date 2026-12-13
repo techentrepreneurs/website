@@ -1,6 +1,7 @@
+import { Carousel } from "./Carousel";
 import Link from "next/link";
 import { getBuilders } from "@/lib/hifi/builders";
-import { BuilderAvatar, BuildersCarousel } from "./BuildersCarousel";
+import { BuilderAvatar } from "./BuilderImage";
 import styles from "./Builders.module.css";
 
 export async function MeetBuilders() {
@@ -16,7 +17,7 @@ export async function MeetBuilders() {
         </div>
         <Link className={styles.button} href="/directory">Explore Directory</Link>
       </div>
-      <BuildersCarousel label="builders">
+      <Carousel label="builders">
         {builders.map((builder) => (
           <Link className={styles.card} key={builder.href} href={builder.href} draggable={false}>
             <div className={styles.byline}>
@@ -32,7 +33,7 @@ export async function MeetBuilders() {
             </div>
           </Link>
         ))}
-      </BuildersCarousel>
+      </Carousel>
     </section>
   );
 }
