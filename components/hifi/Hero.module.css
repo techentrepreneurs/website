@@ -25,11 +25,9 @@
 .copy h1 {
   font-size: var(--display-size);
   line-height: 1.09;
-  font-weight: 600;
+  /* Node 1:136's base style says 600, but every character overrides to 500. */
+  font-weight: 500;
   white-space: pre;
-  /* Keep the 600 face inside the width of the exported text run. */
-  transform: scaleX(.98);
-  transform-origin: left;
 }
 
 .copy p {
@@ -360,7 +358,7 @@
     gap: 32px;
   }
   .copy { width: 100%; text-align: center; }
-  .copy h1 { font-size: 60px; transform-origin: center; }
+  .copy h1 { font-size: 60px; }
   .copy p { margin-inline: auto; max-width: 471px; }
   .scene {
     position: relative;

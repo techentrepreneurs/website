@@ -6,6 +6,7 @@
 
 .header {
   position: relative;
+  z-index: 20;
   isolation: isolate;
   box-shadow: inset 0 -1px rgb(255 255 255 / 5%);
 }
@@ -31,6 +32,7 @@
 }
 
 .bar {
+  position: relative;
   width: min(86.1%, 1239px);
   height: 105px;
   margin: auto;
@@ -132,8 +134,6 @@
 .cta h2 {
   font-size: 60px;
   line-height: 73px;
-  transform: scaleX(.987);
-  transform-origin: left;
 }
 .cta p { margin-top: 4px; position: relative; top: 1px; line-height: 23px; color: rgb(232 232 232 / 60%); }
 
@@ -144,6 +144,75 @@
   font-size: 14px;
   color: var(--ts-text-2);
 }
+
+
+/* Phone menu: a compact labelled disclosure between the logo and Join now. */
+.menuWrap { display: none; }
+.menuButton {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--ts-text-2);
+  cursor: pointer;
+  transition: color 180ms;
+}
+.menuButton:hover, .menuButton[aria-expanded="true"] { color: white; }
+/* Two 18px lines that fold into an X when open. */
+.menuButton span, .menuButton span::before {
+  display: block;
+  width: 18px;
+  height: 1.5px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform 200ms ease;
+}
+.menuButton span { position: relative; transform: translateY(-3px); }
+.menuButton span::before { content: ""; position: absolute; top: 6px; }
+.menuButton[aria-expanded="true"] span { transform: rotate(45deg); }
+.menuButton[aria-expanded="true"] span::before { transform: translateY(-6px) rotate(-90deg); }
+.header .menuButton:focus-visible { outline-offset: 0; }
+.menu {
+  position: absolute;
+  top: calc(100% - 6px);
+  left: 0;
+  right: 0;
+  display: grid;
+  padding: 6px;
+  background: rgb(20 20 20 / 96%);
+  border: 1px solid var(--ts-line-strong);
+  border-radius: 16px;
+  box-shadow: 0 24px 48px rgb(0 0 0 / 55%);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+.menu[hidden] { display: none; }
+.menu a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 10px;
+  color: var(--ts-text-2);
+  font-size: 16px;
+  letter-spacing: -0.01em;
+  transition: color 180ms, background-color 180ms;
+}
+.menu a:hover, .menu a[aria-current] { color: white; background: var(--ts-card); }
+@media (prefers-reduced-motion: no-preference) {
+  .menu:not([hidden]) { animation: menuIn 180ms cubic-bezier(.2,.7,.3,1); }
+  @keyframes menuIn { from { opacity: 0; transform: translateY(-4px); } }
+}
+
+
+.footerLinks { display: flex; align-items: center; gap: 28px; }
+.credit {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ts-text-2);
+  text-align: center;
+}
+.footer .credit a { display: inline-flex; min-height: 0; color: rgb(232 232 232 / 80%); }
 
 @media (max-width: 960px) {
   .wide { width: 225px; }
@@ -159,6 +228,7 @@
     padding-right: 1px;
   }
   .bar .links { display: none; }
+  .menuWrap { display: block; margin-left: auto; margin-right: 6px; }
   .header::before {
     top: 0;
     width: 100%;
@@ -178,6 +248,10 @@
   .cta .row { flex-direction: column; align-items: stretch; gap: 31px; }
   .row { width: min(calc(100% - 80px), 360px); left: auto; }
   .wide { width: 100%; }
+  .footer .row { flex-wrap: wrap; row-gap: 14px; }
+  .footer .credit { order: 3; width: 100%; text-align: left; font-size: 13px; }
+  .footer .credit a { min-height: 44px; align-items: center; }
+  .footerLinks { gap: 18px; }
   .footer {
     --y: -271px;
     --line: linear-gradient(var(--ts-line), var(--ts-line));

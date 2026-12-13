@@ -53,7 +53,7 @@ function Message() {
       <Image className={styles.avatar} src="/hifi/hero/alper.webp" width={33} height={33} priority unoptimized alt="" />
       <div className={styles.conversation}>
         <strong>Alper</strong>
-        <p>If I would start a Youtube channel to talk about technical challenges, database benchmarks etc.- would you be interested to check it out?</p>
+        <p>If I would start a YouTube channel to talk about technical challenges, database benchmarks etc., would you be interested to check it out?</p>
         <div className={styles.reaction}>
           <Image src="/hifi/hero/eyes.webp" width={18} height={13} priority unoptimized alt="" />
           3
