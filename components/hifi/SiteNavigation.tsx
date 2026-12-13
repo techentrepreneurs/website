@@ -45,28 +45,48 @@ function useCurrentSection(inHeader: RefObject<HTMLElement | null>) {
   const [current, setCurrent] = useState<string>();
 
   useEffect(() => {
+    // Layout is read at most once per frame, and each section's landing offset (the page's
+    // scroll-padding plus its scroll-margin) only when the layout can change, not per scroll event.
+    let offsets: [string, number][] = [];
+    function measure() {
+      const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      offsets = links.flatMap(([id]) => {
+        const section = document.getElementById(id);
+        return section ? [[id, padding + (parseFloat(getComputedStyle(section).scrollMarginTop) || 0)] as [string, number]] : [];
+      });
+    }
     function sync() {
       // The open phone menu keeps the bar floating, so the island and its panel read as one.
       const header = inHeader.current?.closest("header");
       header?.toggleAttribute("data-stuck", window.scrollY > STICK_AFTER || !!header?.hasAttribute("data-menu-open"));
-      const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
       let active = document.getElementById("overview") ? "overview" : undefined;
-      for (const [id] of links) {
+      for (const [id, offset] of offsets) {
         const section = document.getElementById(id);
-        if (!section) continue;
-        const offset = padding + (parseFloat(getComputedStyle(section).scrollMarginTop) || 0);
-        if (section.getBoundingClientRect().top <= offset + 1) active = id;
+        if (section && section.getBoundingClientRect().top <= offset + 1) active = id;
       }
       setCurrent(active);
     }
+    let frame = 0;
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(() => {
+        frame = 0;
+        sync();
+      });
+    };
+    const onResize = () => {
+      measure();
+      onScroll();
+    };
 
+    measure();
     sync();
-    window.addEventListener("scroll", sync, { passive: true });
-    window.addEventListener("resize", sync);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onResize);
     window.addEventListener("ts-menu", sync);
     return () => {
-      window.removeEventListener("scroll", sync);
-      window.removeEventListener("resize", sync);
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
       window.removeEventListener("ts-menu", sync);
     };
   }, [inHeader]);

@@ -16,8 +16,14 @@ export function HeroMotion({ children }: { children: ReactNode }) {
       element.style.setProperty("--pitch", `${1 - event.clientY / innerHeight * 2}deg`);
     }
 
+    // Write only when the whole-pixel drift changes: past the hero it stays at 30px, so a
+    // scroll further down the page no longer restyles the panel on every event.
+    let drift = -1;
     function scroll() {
-      element.style.setProperty("--drift", `${Math.min(1, scrollY / innerHeight) * 30}px`);
+      const next = Math.round(Math.min(1, scrollY / innerHeight) * 30);
+      if (next === drift) return;
+      drift = next;
+      element.style.setProperty("--drift", `${next}px`);
     }
 
     function reset() {

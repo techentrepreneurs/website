@@ -47,8 +47,12 @@ function scrollsOnItsOwn(node: HTMLElement) {
   return overflow === "auto" || overflow === "scroll";
 }
 
+// Phones and tablets scroll natively (Lenis leaves touch alone), so they skip Lenis and its
+// per-frame loop and listeners entirely; their anchor links still glide.
+const touchFirst = () => matchMedia("(hover: none) and (pointer: coarse)").matches;
+
 function startSmoothScroll() {
-  const lenis = new Lenis({
+  const lenis = touchFirst() ? undefined : new Lenis({
     lerp: 0.1,
     smoothWheel: true,
     syncTouch: false,
@@ -59,7 +63,7 @@ function startSmoothScroll() {
   });
   current = lenis;
   // Capture runs before Lenis hears the wheel, so prevent() knows the gesture's direction.
-  window.addEventListener("wheel", noteWheel, { capture: true, passive: true });
+  if (lenis) window.addEventListener("wheel", noteWheel, { capture: true, passive: true });
 
   function onClick(event: MouseEvent) {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -69,6 +73,13 @@ function startSmoothScroll() {
     if (!target) return;
     event.preventDefault();
     if (location.hash !== link.hash) history.pushState(null, "", link.hash);
+    // A native jump would move focus to a focusable target (the skip link's <main tabindex=-1>).
+    const focus = () => target.hasAttribute("tabindex") && target.focus({ preventScroll: true });
+    if (!lenis) {
+      target.scrollIntoView({ behavior: "smooth" });
+      focus();
+      return;
+    }
     // A link picked from the open phone menu arrives while Lenis is still stopped: the menu has
     // just unlocked the page, and Lenis restarts a frame or two later (autoToggle waits for the
     // root's overflow transition). Its restart resets any glide already under way, so wait for it.
@@ -80,8 +91,7 @@ function startSmoothScroll() {
       lenis.scrollTo(window.scrollY, { immediate: true, force: true });
       const distance = Math.abs(target.getBoundingClientRect().top);
       lenis.scrollTo(target, { duration: Math.min(1.6, 0.9 + distance / 8000), force: true });
-      // A native jump would move focus to a focusable target (the skip link's <main tabindex=-1>).
-      if (target.hasAttribute("tabindex")) target.focus({ preventScroll: true });
+      focus();
     };
     glide();
   }
@@ -90,7 +100,7 @@ function startSmoothScroll() {
   return () => {
     document.removeEventListener("click", onClick);
     window.removeEventListener("wheel", noteWheel, { capture: true });
-    lenis.destroy();
+    lenis?.destroy();
     if (current === lenis) current = undefined;
   };
 }

@@ -393,8 +393,10 @@
 }
 
 /* Depth as you leave the hero: the case drifts back (HeroMotion), while the raised message and
-   the selected channel lift towards you a little faster. Scroll-driven where supported. */
-@media (prefers-reduced-motion: no-preference) {
+   the selected channel lift towards you a little faster. Scroll-driven where supported.
+   Mouse and trackpad screens only: on phones these scroll-linked layers ran on the main thread
+   every frame (measured), so there they rest in their designed place. */
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
   @supports (animation-timeline: scroll()) {
     :global(.ts-motion) .bubble { --travel: -34px; }
     :global(.ts-motion) .channel:first-child { --travel: -44px; }
