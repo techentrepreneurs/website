@@ -147,7 +147,7 @@
 .content ol { list-style: decimal; }
 .content :is(ul, ol) { padding-left: 1.3em; }
 .content li::marker { color: var(--ts-text-2); }
-.content li + li { margin-top: 0.45em; }
+.content li + li { margin-top: 20px; }
 .content blockquote { border-left: 2px solid var(--ts-text-3); padding-left: 1em; }
 .content code { font-size: 0.9em; }
 .content pre {

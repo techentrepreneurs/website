@@ -152,7 +152,7 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding-inline: 6px;
+  padding-inline: 4px;
   font-size: 14px;
   min-width: 44px;
   height: 44px;
@@ -161,39 +161,34 @@
   transition: color 180ms;
 }
 .menuButton:hover, .menuButton[aria-expanded="true"] { color: white; }
-/* Two 18px lines that fold into an X when open. */
-.menuButton span, .menuButton span::before {
-  display: block;
-  width: 18px;
-  height: 1.5px;
-  border-radius: 2px;
-  background: currentColor;
-  transition: transform 200ms ease;
+/* Keep the wordmark and the Join action intact on the 390px frame. */
+.menuButton span {
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 180ms ease;
 }
-.menuButton span { position: relative; transform: translateY(-3px); }
-.menuButton span::before { content: ""; position: absolute; top: 6px; }
-.menuButton[aria-expanded="true"] span { transform: rotate(45deg); }
-.menuButton[aria-expanded="true"] span::before { transform: translateY(-6px) rotate(-90deg); }
+.menuButton[aria-expanded="true"] span { transform: translateY(2px) rotate(225deg); }
 .header .menuButton:focus-visible { outline-offset: 0; }
 .menu {
   position: absolute;
-  top: calc(100% - 6px);
+  top: calc(100% - 16px);
   left: 0;
   right: 0;
   display: grid;
   padding: 6px;
-  background: rgb(20 20 20 / 96%);
+  background: #141414;
   border: 1px solid var(--ts-line-strong);
   border-radius: 16px;
   box-shadow: 0 24px 48px rgb(0 0 0 / 55%);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
 }
 .menu[hidden] { display: none; }
 .menu a {
   display: flex;
   align-items: center;
-  min-height: 48px;
+  min-height: 44px;
   padding: 0 14px;
   border-radius: 10px;
   color: var(--ts-text-2);
@@ -231,7 +226,7 @@
     padding-right: 1px;
   }
   .bar .links { display: none; }
-  .menuWrap { display: block; margin-left: auto; margin-right: 6px; }
+  .menuWrap { display: block; margin-left: auto; margin-right: 4px; }
   .logo img { height: auto; }
   .header::before {
     top: 0;
@@ -269,7 +264,7 @@
 
 @media (max-width: 389px) {
   .bar, .row { width: calc(100% - 36px); }
-  .bar .logo { max-width: calc(100% - 188px); }
+  .bar .logo { max-width: calc(100% - 166px); }
   .bar .join { width: 90px; }
   .menuButton { gap: 5px; }
   .footer .logo { max-width: 48%; }

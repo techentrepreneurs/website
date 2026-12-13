@@ -100,8 +100,7 @@ export function SiteNavigation({ hasEvents, hasStories }: { hasEvents: boolean; 
           aria-label={open ? "Close menu" : "Menu"}
           onClick={() => setOpen((value) => !value)}
         >
-          <span aria-hidden="true" />
-          Menu
+          Menu <span aria-hidden="true" />
         </button>
         <nav id="site-menu" className={styles.menu} aria-label="Menu" hidden={!open}>
           {items(() => setOpen(false))}

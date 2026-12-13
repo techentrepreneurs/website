@@ -353,5 +353,5 @@
   .member { padding-inline: 10px; padding-bottom: 23px; }
   .member h3 { font-size: 15px; }
   .member[data-status="rejected"] .badge { right: 0; top: -26px; }
-  .steps li { padding-left: 12px; }
+  .steps li { padding-left: 8px; gap: 8px; }
 }

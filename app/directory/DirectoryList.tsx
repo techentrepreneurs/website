@@ -31,7 +31,7 @@ export function DirectoryList({ companies }: { companies: Company[] }) {
         <div className={`${inner.frame} ${styles.heading}`}>
           <div>
             <h1 className="ts-display">Company Directory</h1>
-            <p className="ts-body">Discover companies building on TechStartups</p>
+            <p className="ts-body">Discover companies building on Tech Startups</p>
           </div>
           <div role="search" className={styles.search}>
             <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">

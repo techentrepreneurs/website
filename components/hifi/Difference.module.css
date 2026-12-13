@@ -255,13 +255,13 @@
   letter-spacing: -0.04em;
 }
 
-.applicant span { color: rgb(255 255 255 / 18%); }
+.applicant span { color: var(--ts-text-2); }
 
 .intro {
   margin-block: 6.24px;
   font-size: 10.4px;
   letter-spacing: -0.02em;
-  color: rgb(255 255 255 / 20%);
+  color: var(--ts-text-2);
 }
 
 .votes {

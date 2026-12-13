@@ -387,3 +387,7 @@
   /* Anchor the presence dot to 59:30's inset regardless of the live digit count. */
   .online { justify-content: flex-start; padding-left: 26.07px; }
 }
+
+@media (max-width: 340px) {
+  .copy p { text-wrap: balance; }
+}

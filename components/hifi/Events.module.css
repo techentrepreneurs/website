@@ -29,9 +29,9 @@
 .calendar {
   flex: none;
   position: relative;
-  width: 119px;
-  min-height: 119px;
-  padding-top: 29.44px;
+  width: max(119px, 6em);
+  min-height: max(119px, 6em);
+  padding-block: max(29.44px, 1.7em) 7px;
   text-align: center;
   line-height: 1;
   overflow-wrap: anywhere;
