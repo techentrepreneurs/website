@@ -2,9 +2,9 @@ import { MetadataRoute } from "next";
 import { CompanyMetadata } from "@/lib/models/CompanyMetadata";
 import { connectDB } from "@/lib/db";
 import { createSlug } from "@/lib/utils";
+import { siteOrigin as baseUrl } from "./metadata";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = "https://techstartups.gg";
   const staticUrls: MetadataRoute.Sitemap = [
     {
       url: baseUrl,

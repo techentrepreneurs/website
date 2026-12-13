@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { SiteHeader } from "@/components/hifi/SiteHeader";
+import { JoinCta } from "@/components/hifi/JoinCta";
 import { SiteFooter } from "@/components/hifi/SiteFooter";
 import inner from "@/app/inner.module.css";
 import { CompanyMetadata } from "@/lib/models/CompanyMetadata";
@@ -152,6 +153,7 @@ export default async function CompanyPage({ params }: CompanyPageProps) {
             </section>
           </div>
         </main>
+        <JoinCta />
         <SiteFooter />
       </div>
     );

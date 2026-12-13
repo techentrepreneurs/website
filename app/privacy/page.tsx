@@ -3,6 +3,7 @@ import styles from "./privacy.module.css";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteHeader } from "@/components/hifi/SiteHeader";
+import { JoinCta } from "@/components/hifi/JoinCta";
 import { SiteFooter } from "@/components/hifi/SiteFooter";
 import inner from "@/app/inner.module.css";
 import { env } from "@/lib/env";
@@ -305,6 +306,7 @@ export default function PrivacyPage() {
           </div>
         </article>
       </main>
+      <JoinCta />
       <SiteFooter />
     </div>
   );

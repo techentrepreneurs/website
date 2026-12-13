@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { JoinCta } from "@/components/hifi/JoinCta";
 import { companyLogo } from "../profile-images";
 import { SiteHeader } from "@/components/hifi/SiteHeader";
 import { SiteFooter } from "@/components/hifi/SiteFooter";
@@ -7,6 +9,12 @@ import { connectDB } from "@/lib/db";
 import { CompanyMetadata } from "@/lib/models/CompanyMetadata";
 import { ChannelSubscription } from "@/lib/models/ChannelSubscription";
 import { longToNumber } from "@/lib/utils";
+
+export const metadata: Metadata = {
+  title: "Company Directory | Tech Startups",
+  description:
+    "Search companies in the Tech Startups community, read their latest updates and visit their websites.",
+};
 
 // Revalidate every 1 hour (3600 seconds)
 export const revalidate = 3600;
@@ -92,6 +100,7 @@ export default async function DirectoryPage() {
       <main className={inner.main}>
         <DirectoryList companies={entries} />
       </main>
+      <JoinCta />
       <SiteFooter />
     </div>
   );
