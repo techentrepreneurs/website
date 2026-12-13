@@ -120,7 +120,7 @@ function Discussion() {
 function Channels() {
   return (
     <>
-      <Message className={styles.demo} name="Ivan" text="Finished this design for a client. Should I deliveri it?" fire />
+      <Message className={styles.demo} name="Ivan" text="Finished this design for a client. Should I deliver it?" fire />
       <Message className={styles.praise} name="Paul" text="Looks amazing!" />
     </>
   );
