@@ -3,7 +3,6 @@
   width: min(1094px, 100% - 40px);
   margin-inline: auto;
   padding-top: clamp(63px, 12vw, 170px);
-  font-family: var(--font-inter), sans-serif;
   font-optical-sizing: none;
 }
 
@@ -405,6 +404,35 @@
   .message.hiring { backdrop-filter: blur(8px); }
   .thread { backdrop-filter: blur(31.5px); }
   .channel { backdrop-filter: blur(7.5px); }
+}
+
+/* Only the observer adds .entered. Without it the artwork is already complete. */
+@media (prefers-reduced-motion: no-preference) {
+  .entered .scene > *, .entered .member, .entered .votes {
+    animation: settle 560ms cubic-bezier(.22,.68,.24,1) backwards;
+  }
+
+  .entered .scene > :nth-child(2), .entered .member, .entered .votes {
+    animation-delay: 65ms;
+  }
+
+  .entered .scene > :nth-child(3), .entered .member + .member {
+    animation-delay: 130ms;
+  }
+
+  .entered .fire, .entered .votes span:first-child,
+  .entered .member:nth-child(2) span::after {
+    animation: react 360ms 260ms cubic-bezier(.22,.68,.24,1) backwards;
+  }
+}
+
+@keyframes settle {
+  from { opacity: .42; translate: 0 12px; }
+}
+
+@keyframes react {
+  from { opacity: .3; scale: .78; }
+  70% { scale: 1.04; }
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {

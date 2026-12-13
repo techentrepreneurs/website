@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { DifferenceGrid } from "./difference/DifferenceGrid";
 import styles from "./Difference.module.css";
 
 const cards = [
@@ -183,7 +184,7 @@ export async function Difference() {
   return (
     <section id="difference" aria-labelledby="difference-title" className={styles.section}>
       <h2 id="difference-title" className="ts-h2">What Makes Us Different</h2>
-      <div className={styles.grid}>
+      <DifferenceGrid>
         {cards.map(({ title, description, Illustration }) => (
           <article className={styles.card} key={title}>
             <div className={styles.vignette} aria-hidden="true">
@@ -193,7 +194,7 @@ export async function Difference() {
             <p className="ts-body">{description}</p>
           </article>
         ))}
-      </div>
+      </DifferenceGrid>
     </section>
   );
 }
