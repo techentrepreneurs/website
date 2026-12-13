@@ -29,8 +29,8 @@
   gap: 30px;
   padding: 30px;
   background: var(--ts-card);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 5%);
-  border-radius: var(--ts-radius-card);
+  border-radius: 15px;
+  backdrop-filter: blur(26.85px);
 }
 
 .card > div:last-child { position: relative; top: 1px; }
@@ -148,11 +148,11 @@
   font-size: 27px;
   letter-spacing: -.01em;
   border-radius: 40px;
-  /* Diffuse the wall's colours even on renderers without backdrop blur. */
+  /* Keep the diffuse colours where masking limits the backdrop blur. */
   background:
     radial-gradient(42px 48px at 6% 110%, #97b54a80, transparent),
     radial-gradient(35px 44px at 81% 105%, #a4c45480, transparent),
-    linear-gradient(100deg, #2c3433e8, #202020e8 24%, #393733e8 42%, #1d1d1ee8 64%, #2b302ee8 82%, #222e);
+    linear-gradient(100deg, #2c3433fa, #202020fa 24%, #393733fa 42%, #1d1d1efa 64%, #2b302efa 82%, #222222fa);
   backdrop-filter: blur(13.55px);
   box-shadow: 0 0 30.6px #141414;
 }
@@ -308,21 +308,17 @@
 .thread:nth-child(3) {
   left: 86.66px;
   top: 129.04px;
+  z-index: 1;
   color: rgb(255 255 255 / 4%);
   --author: #d15cff;
 }
 
-/* Only the line of the fourth thread clears the fade. */
-.thread:nth-child(3)::after {
-  content: "";
-  position: absolute;
-  width: 20px;
-  height: 190px;
-  right: calc(100% + 53px);
-  bottom: -11px;
-  border: solid rgb(255 255 255 / 8%);
-  border-width: 0 0 1px 1px;
-  border-bottom-left-radius: 13px;
+.thread:nth-child(4) {
+  left: 51.99px;
+  top: 170.04px;
+  color: rgb(255 255 255 / 19%);
+  --author: #ac362d;
+  box-shadow: inset 0 0 0 .87px rgb(255 255 255 / 8%);
 }
 
 .thread strong { font-weight: 600; }
@@ -339,6 +335,12 @@
   font-weight: 500;
   letter-spacing: -.03em;
   color: var(--author);
+}
+
+.thread small {
+  margin-left: 3.48px;
+  font-size: inherit;
+  color: var(--ts-text-3);
 }
 
 .thread img,

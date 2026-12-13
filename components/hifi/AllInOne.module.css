@@ -56,6 +56,7 @@
 }
 
 .frame {
+  position: relative;
   max-width: 981.44px;
   margin-inline: auto;
   padding: 15px;
@@ -83,16 +84,17 @@
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 12%);
 }
 
-/* The archived captures include old totals. Omit those labels, not the live counts above. */
-.frame picture::before {
-  content: "";
+.desktopCount,
+.phoneCount {
   position: absolute;
-  background: #070709;
-  left: 89.94%;
-  top: 87%;
-  width: 2%;
-  height: 1.6%;
+  inset: 15px;
+  width: calc(100% - 30px);
+  height: calc(100% - 30px);
+  text-rendering: geometricPrecision;
+  pointer-events: none;
 }
+
+.phoneCount { display: none; }
 
 .frame img {
   width: 100%;
@@ -100,25 +102,23 @@
 }
 
 @media (min-width: 1024px) {
-  .frame { position: relative; left: .72px; }
+  .frame { left: .72px; }
   .lines { left: calc(50% + .5px); }
 }
 
 @media (max-width: 939px) {
+  /* Keep Line 2 at its native 1px stroke once the side branches disappear. */
+  .lines { width: 1093px; left: calc(50% - .5px); }
   .lines g { display: none; }
   .light { display: none; }
 }
 
 @media (max-width: 659px) {
   .section { padding-top: 153px; }
+  .lines { height: 198px; top: -8px; clip-path: inset(8px 0 0); }
   .section h2 { margin-bottom: 33px; }
   .frame { max-width: 400px; border-radius: 40px; }
   .frame picture { aspect-ratio: 320 / 688; border-radius: 25px; }
-  .frame picture::before {
-    background: #0f1014;
-    left: 20%;
-    top: 10.3%;
-    width: 38%;
-    height: 1.9%;
-  }
+  .frame picture::after, .desktopCount { display: none; }
+  .phoneCount { display: block; }
 }

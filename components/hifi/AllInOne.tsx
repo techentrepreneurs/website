@@ -1,4 +1,5 @@
-import Image, { getImageProps } from "next/image";
+import Image from "next/image";
+import { getDiscordStats } from "./InsideStats";
 import styles from "./AllInOne.module.css";
 
 function Connections() {
@@ -25,15 +26,9 @@ function Connections() {
   );
 }
 
-export function AllInOne() {
+export async function AllInOne() {
+  const stats = await getDiscordStats();
   const alt = "Tech Startups on Discord, with channels for main chat, design, hiring and voice calls";
-  const { props: mobile } = getImageProps({
-    src: "/hifi/inside/discord-mobile.webp",
-    width: 640,
-    height: 1376,
-    sizes: "(max-width: 440px) calc(100vw - 70px), 370px",
-    alt,
-  });
 
   return (
     <section className={styles.section}>
@@ -42,7 +37,11 @@ export function AllInOne() {
       <h2 className="ts-h2">All in One Place.</h2>
       <div className={styles.frame}>
         <picture>
-          <source media="(max-width: 659px)" srcSet={mobile.srcSet ?? mobile.src} sizes={mobile.sizes} />
+          <source
+            media="(max-width: 659px)"
+            srcSet="/hifi/inside/discord-mobile-640.webp 640w, /hifi/inside/discord-mobile.webp 1290w"
+            sizes="(max-width: 440px) calc(100vw - 70px), 370px"
+          />
           <Image
             src="/hifi/inside/discord.webp"
             width={2010}
@@ -52,6 +51,23 @@ export function AllInOne() {
             alt={alt}
           />
         </picture>
+        {/* Replace only the digits, in the original screenshots' coordinate systems. */}
+        {stats && (
+          <>
+            <svg className={styles.desktopCount} viewBox="0 0 2010 1242" aria-hidden="true">
+              <rect x="1821" y="1083" width="32" height="17" fill="#070709" />
+              <text x="1822" y="1096" fill="#7b7c83" fontSize="13.2" fontWeight="430">
+                {stats.online.toLocaleString("en-US")}
+              </text>
+            </svg>
+            <svg className={styles.phoneCount} viewBox="0 0 640 1376" aria-hidden="true">
+              <rect x="128" y="144" width="46" height="22" fill="#0f1014" />
+              <text x="171" y="160" fill="#85858f" fontSize="16.5" letterSpacing="-.5" textAnchor="end">
+                {stats.members.toLocaleString("en-US")}
+              </text>
+            </svg>
+          </>
+        )}
       </div>
     </section>
   );
