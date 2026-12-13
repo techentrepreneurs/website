@@ -73,6 +73,13 @@ function Avatar({ name, size }: { name: Person; size: number }) {
   );
 }
 
+// The Figma's own emoji images, so reactions look the same on every OS.
+function Emoji({ file, width, height }: { file: string; width: number; height: number }) {
+  return (
+    <Image src={`/hifi/difference/${file}`} width={width} height={height} loading="lazy" unoptimized alt="" />
+  );
+}
+
 function Message({ name, text, className, fire }: {
   name: "James" | "Ivan" | "Paul" | "Mark";
   text: string;
@@ -85,7 +92,11 @@ function Message({ name, text, className, fire }: {
       <div>
         <b className={styles[name]}>{name}</b>
         <div>{text}</div>
-        {fire && <span className={styles.fire}>🔥 8</span>}
+        {fire && (
+          <span className={styles.fire}>
+            <Emoji file="emoji-fire.webp" width={17} height={12} />8
+          </span>
+        )}
       </div>
     </div>
   );
@@ -125,8 +136,8 @@ function Invitation() {
       <div className={styles.intro}>INTRO</div>
       Hi! I’m a software developer and building an AI Application for bank officers.
       <div className={styles.votes}>
-        <span>👍 4</span>
-        <span>👎 1</span>
+        <span><Emoji file="emoji-thumbs-up.webp" width={16} height={17} />4</span>
+        <span><Emoji file="emoji-thumbs-down.webp" width={16} height={17} />1</span>
       </div>
     </div>
   );
