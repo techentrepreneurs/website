@@ -1,7 +1,6 @@
 .hero {
-  font-optical-sizing: none;
   text-rendering: geometricPrecision;
-  overflow: clip;
+  overflow-x: clip;
 }
 
 .stage {
@@ -9,8 +8,8 @@
   position: relative;
   align-items: center;
   width: min(100%, 1440px);
-  min-height: min(45.07vw, 649px);
-  padding: min(5.2vw, 75px) 0 min(8.68vw, 125px) min(122px, max(7%, 20vw - 166px));
+  min-height: min(36.39vw, 524px);
+  padding: min(5.2vw, 75px) 0 0 min(122px, max(7%, 20vw - 166px));
   margin: auto;
 }
 
@@ -31,7 +30,7 @@
 }
 
 .copy p {
-  line-height: 23px;
+  line-height: calc(23 / 17);
   margin: 17px 0 15px;
   color: rgb(232 232 232 / 50%);
 }
@@ -49,7 +48,7 @@
   inset: 0;
   display: flex;
   align-items: center;
-  padding-bottom: min(3.472vw, 50px);
+  padding-top: min(5.2vw, 75px);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -354,7 +353,7 @@
 @media (max-width: 960px) {
   .stage {
     flex-direction: column;
-    padding: 42px 0 48px;
+    padding: 42px 0 0;
     gap: 32px;
   }
   .copy { width: 100%; text-align: center; }
@@ -372,20 +371,16 @@
 }
 
 @media (max-width: 620px) {
-  .stage { padding-bottom: 72px; gap: 32.5px; }
-  .copy h1 { font-size: 48px; height: 104px; }
-  .copy p { max-width: 299px; }
+  .stage { gap: 32.5px; }
+  .copy h1 { font-size: min(12.31vw, 48px); line-height: calc(52 / 48); }
+  .copy p { max-width: min(299px, 100% - 40px); }
   /* Mobile 59:3 uses the very same projection at 536.3 × 230.4. */
   .scene {
     width: 92.31%;
-    height: max(230.4px, 59.077vw);
-    --scale: max(.51355, tan(atan2(100vw, 759.5px)));
+    height: 59.077vw;
+    --scale: tan(atan2(100vw, 759.5px));
     mask: none;
   }
   /* Anchor the presence dot to 59:30's inset regardless of the live digit count. */
   .online { justify-content: flex-start; padding-left: 26.07px; }
-}
-
-@media (max-width: 389px) {
-  .hero { zoom: tan(atan2(100vw, 390px)); }
 }

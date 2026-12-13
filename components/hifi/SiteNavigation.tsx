@@ -101,6 +101,7 @@ export function SiteNavigation({ hasEvents, hasStories }: { hasEvents: boolean; 
           onClick={() => setOpen((value) => !value)}
         >
           <span aria-hidden="true" />
+          Menu
         </button>
         <nav id="site-menu" className={styles.menu} aria-label="Menu" hidden={!open}>
           {items(() => setOpen(false))}

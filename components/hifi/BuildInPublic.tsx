@@ -123,7 +123,7 @@ function MemberRow({ avatar }: { avatar: string }) {
 export async function BuildInPublic() {
   const stats = await getDiscordStats();
   return (
-    <section className={styles.band} aria-labelledby="build-title">
+    <section id="build-in-public" className={styles.band} aria-labelledby="build-title">
       <div className={styles.frame}>
         <div className={styles.heading}>
           <h2 id="build-title" className="ts-display">Build in public.<br />With people who actually get it.</h2>

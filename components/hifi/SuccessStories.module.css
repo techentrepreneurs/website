@@ -1,11 +1,9 @@
 .stories {
-  font-optical-sizing: none;
   --gutter: max(20px, (100% - 1106px) / 2);
   margin-left: var(--gutter);
   max-width: 1273px;
   display: grid;
   gap: 36px;
-  padding-bottom: 111px;
 }
 
 .stories header {
@@ -18,7 +16,7 @@
 .stories header p {
   margin-top: 10px;
   opacity: .5;
-  line-height: 23px;
+  line-height: calc(23 / 17);
 }
 
 .track {
@@ -101,7 +99,7 @@
 
 @media (max-width: 720px) {
   /* Figma phone: the card row runs to the screen edge, no fade. */
-  .stories { margin-right: 0; padding-bottom: 67px; }
+  .stories { margin-right: 0; }
   .stories header { padding-right: 20px; }
   .stories header { margin-inline: auto; text-align: center; }
   .track { padding-right: 0; }

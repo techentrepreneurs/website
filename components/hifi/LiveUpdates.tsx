@@ -29,7 +29,7 @@ export async function LiveUpdates() {
             <UpdateTime date={post.date} />
           </div>
           <h3 className="ts-body">{post.title}</h3>
-          <div className={styles.panel}>
+          <div className={styles.panel} data-top={post.topAligned || undefined}>
             <BuilderImage src={post.image} alt={post.title} width={442} height={210} />
           </div>
         </a>
@@ -38,7 +38,7 @@ export async function LiveUpdates() {
   }
 
   return (
-    <section className={styles.updates} aria-labelledby="updates-title">
+    <section id="updates" className={styles.updates} aria-labelledby="updates-title">
       <div className={styles.heading}>
         <h2 id="updates-title" className="ts-h2"><span>Live Builders Updates</span></h2>
         <p className="ts-body">Real posts. Live progress.</p>

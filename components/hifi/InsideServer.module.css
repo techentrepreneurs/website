@@ -1,12 +1,8 @@
 .section {
   padding-inline: 20px;
   scroll-margin-top: 48px;
-  font-optical-sizing: none;
   color: #e8e8e8;
 }
-
-/* The hero supplies the gap when present. */
-.section:first-child { padding-top: 72px; }
 
 .section h2 {
   text-align: center;
@@ -30,7 +26,6 @@
   padding: 30px;
   background: var(--ts-card);
   border-radius: 15px;
-  backdrop-filter: blur(26.85px);
 }
 
 .card > div:last-child { position: relative; top: 1px; }
@@ -59,7 +54,7 @@
   white-space: nowrap;
   user-select: none;
   mask-image:
-    linear-gradient(to right, transparent 1%, #000 15% 85%, transparent 99%),
+    linear-gradient(to right, transparent 0%, #000 18% 82%, transparent 100%),
     linear-gradient(transparent 2%, #000 23% 77%, transparent 98%);
   mask-composite: intersect;
 }
@@ -154,7 +149,7 @@
     radial-gradient(35px 44px at 81% 105%, #a4c45480, transparent),
     linear-gradient(100deg, #2c3433fa, #202020fa 24%, #393733fa 42%, #1d1d1efa 64%, #2b302efa 82%, #222222fa);
   backdrop-filter: blur(13.55px);
-  box-shadow: 0 0 30.6px #141414;
+  box-shadow: 0 0 30.6px #141414, 0 8px 18px rgb(151 181 74 / 8%);
 }
 
 .count::before {

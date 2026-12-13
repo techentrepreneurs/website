@@ -2,8 +2,6 @@
   --heading: #e8e8e8;
   width: min(1094px, 100% - 40px);
   margin-inline: auto;
-  padding-top: clamp(63px, 12vw, 170px);
-  font-optical-sizing: none;
 }
 
 .section h2 {
@@ -25,7 +23,6 @@
   padding: 30px;
   border-radius: var(--ts-radius-card);
   background: var(--ts-card);
-  backdrop-filter: blur(26.85px);
 }
 
 /* Align Inter's browser baseline with the Figma text boxes. */
@@ -64,7 +61,7 @@
   .section h2 {
     max-width: 350px;
     margin: 0 auto 30px;
-    font-size: 2.5rem;
+    font-size: min(2.5rem, 11.5vw);
     line-height: 1.1;
   }
   .grid { grid-template-columns: 1fr; }
@@ -188,7 +185,7 @@
   left: -30px;
   width: 22px;
   height: 56px;
-  border: solid rgb(255 255 255 / 8%);
+  border: solid rgb(255 255 255 / 12%);
   border-width: 0 0 1px 1px;
   border-bottom-left-radius: 16px;
 }

@@ -3,12 +3,11 @@
   background:
     url("/hifi/builders/light.webp") -435px -232px / 1280px 776px no-repeat,
     linear-gradient(rgb(255 255 255 / 2.6%), transparent 758px);
-  font-optical-sizing: none;
 }
 
 .frame {
   container-type: inline-size;
-  width: min(1071px, 90%);
+  width: var(--ts-rail);
   margin-inline: auto;
   height: min(608px, 51.1vw);
   padding-top: min(73px, 6.14vw);

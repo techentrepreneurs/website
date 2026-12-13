@@ -4,11 +4,10 @@
   --width: 272px;
   --edge: linear-gradient(to left, transparent 58px, black 132px);
   color: #e8e8e8;
-  font-optical-sizing: none;
 }
 
 .builders {
-  padding-top: clamp(75px, 9vw, 129px);
+  padding-top: var(--gap-before);
   background: url("/hifi/builders/light.webp") -472px -128px / 1280px 776px no-repeat;
 }
 
@@ -21,7 +20,7 @@
 
 .heading h2 { font-size: 40px; line-height: 44px; }
 .builders h2 { padding-top: 1px; margin-bottom: -1px; }
-.heading p { color: rgb(232 232 232 / 50%); line-height: 23px; margin-top: 10px; }
+.heading p { color: rgb(232 232 232 / 50%); line-height: calc(23 / 17); margin-top: 10px; }
 
 .button {
   display: inline-flex;
@@ -63,7 +62,7 @@
   display: flex;
   flex-direction: column;
   gap: 22px;
-  height: 292px;
+  min-height: 292px;
   flex: 0 0 var(--width);
   min-width: 0;
   padding: 25px;
@@ -104,7 +103,7 @@
 }
 
 .card > p, .card > h3 {
-  line-height: 23px;
+  line-height: calc(23 / 17);
   color: var(--ts-text-2);
   overflow-wrap: anywhere;
   display: -webkit-box;
@@ -132,7 +131,7 @@
   font-weight: 500;
   line-height: 1.21;
   letter-spacing: -.03em;
-  color: rgb(255 255 255 / 25%);
+  color: var(--ts-text-2);
 }
 
 .since span {
@@ -176,7 +175,6 @@
   --pitch-gap: 15px;
   --width: 512px;
   --gutter: calc((100% - var(--width)) / 2);
-  padding-block: clamp(75px, 10.56vw, 152px) clamp(60px, 8.75vw, 126px);
 }
 
 .updates .heading {
@@ -212,13 +210,13 @@
 }
 
 .post { flex: 0 0 var(--width); min-width: 0; scroll-snap-align: start; }
-.updates .card { height: 401px; gap: 16px; scroll-snap-align: none; }
+.updates .card { min-height: 401px; gap: 16px; scroll-snap-align: none; }
 .author[data-long="true"] { font-size: 20px; }
 .post[aria-hidden] { scroll-snap-align: none; }
 .post[aria-hidden]:first-child { margin-left: calc(-1 * (var(--width) + var(--pitch-gap))); }
 .builders .card:last-child { scroll-snap-align: end; }
 .byline time { margin-left: auto; white-space: nowrap; font-weight: 500; color: var(--ts-text-2); font-size: 17px; letter-spacing: -.01em; }
-.updates .card > h3 { -webkit-line-clamp: 1; height: 23px; }
+.updates .card > h3 { -webkit-line-clamp: 1; min-height: 1lh; }
 
 .panel {
   display: grid;
@@ -232,6 +230,7 @@
 }
 
 .panel img { border-radius: 5px; }
+.panel[data-top] img { object-position: center top; }
 .builders .card:has(img[hidden]), .post:has(img[hidden]) { display: none; }
 
 @media (hover: hover) {
@@ -253,7 +252,6 @@
   .builders {
     --gutter: 20px;
     background: none;
-    padding-top: 75px;
   }
 
   .heading { text-align: center; flex-direction: column; align-items: center; gap: 22px; }
@@ -262,8 +260,6 @@
   .button { position: relative; }
   .button::after { content: ""; position: absolute; inset: -2px 0; }
   .builders .arrows { display: none; }
-  .updates .arrows { margin-top: 24px; }
-  .updates .arrows button { width: 44px; height: 44px; }
   .builders .track {
     display: grid;
     grid-template-columns: minmax(0, 350px);
@@ -272,7 +268,7 @@
     mask-image: none;
     overflow: visible;
   }
-  .builders .card { height: auto; }
+  .builders .card { min-height: auto; }
   .builders .card:nth-child(n+2):nth-child(-n+4) { min-height: 242px; }
   .builders .card:nth-child(n+6 of :not(:has(img[hidden]))) { display: none; }
   .builders .card > p { -webkit-line-clamp: 2; }
@@ -281,7 +277,6 @@
   .updates {
     --width: min(314px, 100vw - 32px);
     --gutter: min(45px, (100% - var(--width)) / 2 + 7px);
-    padding-block: 75px 60px;
   }
   .updates h2 { font-size: 40px; padding: 1px 0 0; margin-bottom: -1px; }
   .updates h2 span { max-width: 217px; }
@@ -293,7 +288,7 @@
     scroll-padding-right: calc(100% - var(--gutter) - var(--width));
   }
   .post[aria-hidden] { display: none; }
-  .updates .card > h3 { height: 46px; -webkit-line-clamp: 2; }
+  .updates .card > h3 { min-height: 2lh; -webkit-line-clamp: 2; }
   .panel { height: 207px; }
 }
 

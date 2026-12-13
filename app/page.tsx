@@ -18,7 +18,7 @@ export default function Home() {
   return (
     <div className="flex min-h-screen flex-col bg-[var(--ts-bg)] text-[var(--ts-text)]">
       <SiteHeader />
-      <main>
+      <main className="ts-home">
         <Hero />
         <InsideServer />
         <AllInOne />

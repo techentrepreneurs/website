@@ -1,5 +1,4 @@
 .header, .cta, .footer {
-  font-optical-sizing: none;
   text-rendering: geometricPrecision;
   color: #e8e8e8;
 }
@@ -109,7 +108,7 @@
 .cta, .footer {
   /* Shared 449px Figma band, split at y=266 between main and footer. */
   background-color: var(--ts-bg);
-  --grid: min(89%, 1071px);
+  --grid: var(--ts-rail);
   --vertical: linear-gradient(var(--ts-line), transparent);
   --line: linear-gradient(var(--ts-line), var(--ts-line));
   --y: 0px;
@@ -135,7 +134,7 @@
   font-size: 60px;
   line-height: 73px;
 }
-.cta p { margin-top: 4px; position: relative; top: 1px; line-height: 23px; color: rgb(232 232 232 / 60%); }
+.cta p { margin-top: 4px; position: relative; top: 1px; line-height: calc(23 / 17); color: rgb(232 232 232 / 60%); }
 
 .footer {
   --rule: 119px;
@@ -149,9 +148,13 @@
 /* Phone menu: a compact labelled disclosure between the logo and Join now. */
 .menuWrap { display: none; }
 .menuButton {
-  display: grid;
-  place-items: center;
-  width: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding-inline: 6px;
+  font-size: 14px;
+  min-width: 44px;
   height: 44px;
   color: var(--ts-text-2);
   cursor: pointer;
@@ -229,6 +232,7 @@
   }
   .bar .links { display: none; }
   .menuWrap { display: block; margin-left: auto; margin-right: 6px; }
+  .logo img { height: auto; }
   .header::before {
     top: 0;
     width: 100%;
@@ -264,9 +268,9 @@
 }
 
 @media (max-width: 389px) {
-  /* Fit the 390px artboard as a unit, preserving 44px tap areas at 320. */
-  .header, .cta, .footer { zoom: tan(atan2(100vw, 390px)); }
-  .join::after, .wide::after { inset-block: -7px; }
-  .logo, .footer a { min-height: 54px; }
-  .footer { padding-block: 118px 37px; }
+  .bar, .row { width: calc(100% - 36px); }
+  .bar .logo { max-width: calc(100% - 188px); }
+  .bar .join { width: 90px; }
+  .menuButton { gap: 5px; }
+  .footer .logo { max-width: 48%; }
 }

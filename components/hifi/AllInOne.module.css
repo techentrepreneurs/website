@@ -1,8 +1,8 @@
 .section {
   position: relative;
   isolation: isolate;
-  padding: 122px 20px 0;
-  font-optical-sizing: none;
+  --gap-before: 122px;
+  padding: var(--gap-before) 20px 0;
   overflow-x: clip;
 }
 
@@ -17,8 +17,6 @@
 }
 
 .section h2 {
-  position: relative;
-  top: 1px;
   color: #e8e8e8;
   text-align: center;
   font-size: 40px;
@@ -111,10 +109,11 @@
   .lines { width: 1093px; left: calc(50% - .5px); }
   .lines g { display: none; }
   .light { display: none; }
+  .frame { backdrop-filter: none; }
 }
 
 @media (max-width: 659px) {
-  .section { padding-top: 153px; }
+  .section { --gap-before: 153px; }
   .lines { height: 198px; top: -8px; clip-path: inset(8px 0 0); }
   .section h2 { margin-bottom: 33px; }
   .frame { max-width: 400px; border-radius: 40px; }

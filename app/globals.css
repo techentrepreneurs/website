@@ -7,7 +7,6 @@
 
 @theme inline {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono);
 }
 
 :root {
@@ -107,6 +106,8 @@
  * Owned by the lead: section builders use these and do not change them.
  */
 :root {
+  font-optical-sizing: none;
+  --ts-rail: min(90vw, 1071px);
   --ts-bg: #0a0a0a;                      /* Figma page fill */
   --ts-text: #ffffff;
   --ts-text-2: rgb(255 255 255 / 0.5);   /* body and secondary lines */
@@ -124,6 +125,23 @@
   --ts-radius-inner: 15px;
   --ts-max: 1200px;                      /* content width in the 1440 frame */
 }
+
+/* Each incoming section owns its gap, even when a feed is empty.
+   Interpolate the two Figma frames; keep the connector inside All in One. */
+.ts-home {
+  --range: clamp(0px, 100vw - 390px, 1050px);
+}
+
+.ts-home > section + section:not(#allinone, #builders) { margin-top: var(--gap-before, 0px); }
+.ts-home > #features { --gap-before: calc(72px + 53 * var(--range) / 1050); }
+.ts-home > #difference { --gap-before: calc(63px + 107 * var(--range) / 1050); }
+.ts-home > #builders { --gap-before: calc(106px + 23 * var(--range) / 1050); }
+.ts-home > #updates { --gap-before: calc(75px + 77 * var(--range) / 1050); }
+.ts-home > #build-in-public { --gap-before: calc(60px + 66 * var(--range) / 1050); }
+.ts-home > #events { --gap-before: calc(104px + 24 * var(--range) / 1050); }
+.ts-home > #success-stories { --gap-before: calc(73px + 57 * var(--range) / 1050); }
+.ts-home > #community { --gap-before: calc(67px + 44 * var(--range) / 1050); }
+.ts-home > #join { --gap-before: calc(31px + 90 * var(--range) / 1050); }
 
 @layer utilities {
   /* Type scale from Figma (size / weight 500 / tracking / line height) */
