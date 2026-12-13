@@ -1,4 +1,5 @@
 .header, .cta, .footer {
+  /* Remove this local family once the shared --font-sans resolves to Inter. */
   font-family: var(--font-inter), sans-serif;
   font-optical-sizing: none;
   background-color: #0a0a0a;
@@ -68,7 +69,9 @@
   background: white;
   border-radius: 10px;
   color: black;
-  font: 400 14px/1.21 var(--font-inter), sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.21;
   letter-spacing: 0.02em;
   box-shadow: inset 0 -5px 23.7px rgb(0 0 0 / 43%), var(--halo, 0 0 transparent);
 }
@@ -174,7 +177,6 @@
   .menu .toggle::after { transform: translateY(-3.75px) rotate(-45deg); }
   :global(html):has(.menu[open]) { overflow: hidden; }
   .menu {
-    font-family: var(--font-inter), sans-serif;
     margin: 0;
     width: 100%;
     max-width: none;
