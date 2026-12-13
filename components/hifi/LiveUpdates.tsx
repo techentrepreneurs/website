@@ -10,20 +10,14 @@ export async function LiveUpdates() {
   const updates = await getLiveUpdates();
   if (!updates.length) return null;
 
-  function card(post: (typeof updates)[number], preview = false) {
+  function card(post: (typeof updates)[number]) {
     return (
-      <article
-        key={post.image + (preview ? "-preview" : "")}
-        className={styles.post}
-        aria-hidden={preview || undefined}
-        data-reveal="rise"
-      >
+      <article key={post.image} className={styles.post} data-reveal="rise">
         <a
           className={styles.card}
           href={post.company ?? env.NEXT_PUBLIC_DISCORD_URL}
           target={post.company ? undefined : "_blank"}
           rel={post.company ? undefined : "noopener noreferrer"}
-          tabIndex={preview ? -1 : undefined}
           draggable={false}
         >
           <div className={styles.byline}>
@@ -46,9 +40,8 @@ export async function LiveUpdates() {
         <h2 id="updates-title" className="ts-h2" data-reveal="words"><span><Words text="Live Builders Updates" /></span></h2>
         <p className="ts-body" data-reveal="lift" data-reveal-delay="200">Real posts. Live progress.</p>
       </div>
+      {/* Newest first: the wheel opens on the latest post, with the oldest peeking on the left. */}
       <Carousel label="builder updates">
-        {/* A leading preview keeps the newest post centered, with a bleed on both sides. */}
-        {updates.length > 2 && card(updates[updates.length - 1], true)}
         {updates.map((post) => card(post))}
       </Carousel>
     </section>
