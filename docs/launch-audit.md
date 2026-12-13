@@ -75,9 +75,35 @@ Production today: Vercel project `techstartups-website` in Marco's team, built f
 | H9 | CAA | Marco, nice | `CAA 0 issue "letsencrypt.org"` |
 | A8 | llms.txt | skipped | Google ignores it |
 
-## Production needs (Marco)
+## Checklist for Marco
 
-Env vars on the Vercel project (Production): `MONGODB_URI` (read-only, `/verification_bot`), `NEXT_PUBLIC_DISCORD_URL=https://discord.gg/startups`, `DISCORD_BOT_TOKEN` (post images and videos, Live Builders Updates, Events), optional `DISCORD_GUILD_ID`. `NEXT_PUBLIC_HIFI_SAMPLES` must stay unset. Domain redirect apex → www as 308. Node 22 or 24. DMARC record. Then Search Console and Bing with the sitemap.
+Production is Marco's Vercel project `techstartups-website` (team `dmarcotrigianos-projects`), built from his fork's `main`; it changes only when he syncs the fork. DNS is at Namecheap.
+
+**Vercel → techstartups-website → Settings → Environment Variables (Production):**
+
+| Variable | Value | Without it |
+|---|---|---|
+| `MONGODB_URI` | the bot database URI with `/verification_bot` before the `?` (read-only use) | build fails (`lib/env.ts` requires it) |
+| `NEXT_PUBLIC_DISCORD_URL` | `https://discord.gg/startups` | every Join button falls back to the old preview invite |
+| `DISCORD_BOT_TOKEN` | a bot token. Best: a separate bot invited with only View Channels (no intents, no other permissions). Verify Tech Bot's own token also works but gives the website host more power than it needs | post images and videos on company pages return 503; Live Builders Updates and Events stay empty |
+| `DISCORD_GUILD_ID` | `1176974285131223091` (optional) | read from the invite instead |
+| `NEXT_PUBLIC_HIFI_SAMPLES` | **leave unset** | if set to 1: sample events and stories show and every page is marked noindex |
+
+**Vercel settings:** Domains → `techstartups.gg` redirect to www as **308 Permanent** (today 307). Build and Development → Node.js 22.x or 24.x (20 is end of life).
+
+**Namecheap DNS:** `TXT _dmarc` = `v=DMARC1; p=reject; rua=mailto:<an inbox you read>` (the domain sends no mail). Optional `CAA 0 issue "letsencrypt.org"`.
+
+**After the deploy:** `/` title reads "Tech Startups: Discord Community for Startup Founders"; Search Console Domain property (DNS TXT), submit `https://www.techstartups.gg/sitemap.xml`, import into Bing.
+
+## Cloudflare Workers build
+
+Pushes to the org repo's `main` also run Cloudflare Workers Builds (worker `website`, serves no traffic). Checked on this branch in Linux (WSL, the same OS Cloudflare builds on):
+
+- **Build:** `npm run worker:build` passes; `wrangler deploy --dry-run` uploads 10.2 MiB, **2.3 MiB gzipped** (free-plan limit 3 MiB, paid 10 MiB). On Windows the dry run fails only because a `resvg.wasm?module` file name is illegal there.
+- **Next 15 is past its support window:** OpenNext refuses every Next 15 release after 2026-10-21 (a date check, not a code problem), so main's next Workers build would fail whatever this branch does. `worker:build` now passes `--dangerouslyUseUnsupportedNextVersion`; if Cloudflare's build command calls `npx opennextjs-cloudflare build` directly rather than `npm run worker:build`, add the same flag there. The real fix is Next 16 (follow-up).
+- **Runtime in local workerd:** home, directory, company, privacy, robots, sitemap (60 URLs), manifest and icons return 200; unknown URLs 404; headers, CSP and the 308 apex redirect all apply. Mongoose connects (nodejs_compat). The first request to each database page took about 45 s locally (cause not traced; later hits 5 ms).
+- **Won't run on Workers:** the company share card (`opengraph-image`) reads its font and art from disk, which Workers lacks: 500 there. Post-media proxy needs `DISCORD_BOT_TOKEN` like on Vercel. Neither matters while Vercel is the host; if Cloudflare ever serves traffic, load the card's assets by import instead of `readFile`.
+- **Fixed for Vercel along the way:** file tracing had left the card's font and SVGs out of its serverless function, so the hourly refresh and any company added after a deploy would have failed there too. `outputFileTracingIncludes` now ships them (verified in the Linux trace).
 
 ## Runs
 
