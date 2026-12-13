@@ -47,7 +47,7 @@ function Thumb({ up = false, decorative = false }: { up?: boolean; decorative?: 
   return (
     <Image
       className={styles.thumb}
-      src={up ? "/hifi/governance/yes.png" : "/hifi/governance/no.png"}
+      src={up ? "/hifi/governance/thumbs-up.webp" : "/hifi/governance/thumbs-down.webp"}
       alt={decorative ? "" : up ? "Yes votes" : "No votes"}
       width={24}
       height={18}
@@ -106,7 +106,7 @@ export function Governance() {
           <article key={name} className={styles.member} data-status={status}>
             <h3>
               <Image
-                src={`/hifi/governance/${avatar}.png`}
+                src={`/hifi/governance/${avatar}.webp`}
                 width={25}
                 height={25}
                 unoptimized

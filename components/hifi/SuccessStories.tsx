@@ -17,7 +17,7 @@ export const STORIES: Story[] = [1, 2, 3].map((n) => ({
   name: "Tariq",
   role: "Founder of Collabify",
   quote: "Launched my beta here, got 70 testers in a weekend.",
-  avatarSrc: "/hifi/stories/tariq.png",
+  avatarSrc: "/hifi/stories/tariq.webp",
 }));
 
 export function SuccessStories({ items = STORIES }: { items?: Story[] }) {
