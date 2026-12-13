@@ -1,0 +1,89 @@
+/* Without the join band, the footer already supplies the bottom spacing. */
+main.center {
+  display: grid;
+  align-content: center;
+  padding-bottom: clamp(32px, 4vw, 60px);
+}
+
+@media (max-width: 640px) {
+  main.center {
+    align-content: start;
+    padding-bottom: 0;
+  }
+}
+
+.message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  text-wrap: balance;
+  padding-block: clamp(48px, 8svh, 96px);
+}
+
+.code {
+  display: flex;
+  align-items: center;
+  gap: 0.03em;
+  margin-bottom: 28px;
+  font-size: clamp(90px, 17vw, 144px);
+  font-weight: 500;
+  line-height: 0.85;
+  color: #e8e8e8;
+}
+
+.code span {
+  width: 0.74em;
+  aspect-ratio: 1;
+  background: center / contain no-repeat url("/hifi/hero/globe.svg");
+}
+
+.message p {
+  margin-top: 14px;
+  color: var(--ts-text-2);
+}
+
+.message p span, .message p a { white-space: nowrap; }
+
+.message p a {
+  color: #e8e8e8;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--ts-text-2);
+}
+
+.message p a:hover { text-decoration-color: currentColor; }
+
+.actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 32px;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  font-weight: 500;
+}
+
+.actions > * {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding-inline: clamp(14px, 4vw, 24px);
+  border-radius: var(--ts-radius-pill);
+  cursor: pointer;
+  background: var(--ts-card);
+  box-shadow: inset 0 0 0 1px var(--ts-line-strong);
+}
+
+.actions > :first-child {
+  color: var(--ts-bg);
+  background: var(--ts-text);
+  box-shadow: inset 0 -5px 23.7px rgb(0 0 0 / 32%), 0 -10px 60px rgb(255 255 255 / 10%);
+}
+
+.actions > :last-child:hover { background: var(--ts-line-strong); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .actions > * { transition: transform 220ms ease, background-color 180ms; }
+  .actions > :hover { transform: translateY(-2px); }
+  .actions > :active { transform: scale(0.98); }
+}

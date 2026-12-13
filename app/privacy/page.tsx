@@ -7,12 +7,14 @@ import { JoinCta } from "@/components/hifi/JoinCta";
 import { SiteFooter } from "@/components/hifi/SiteFooter";
 import inner from "@/app/inner.module.css";
 import { env } from "@/lib/env";
+import { pageMetadata } from "../metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: "/privacy",
   title: "Privacy Policy | Tech Startups",
   description:
     "How Tech Startups and Verify Tech Bot collect, use, share, retain, and protect personal information.",
-};
+});
 
 const sections = {
   scope: "Scope",
@@ -33,8 +35,9 @@ const sections = {
 export default function PrivacyPage() {
   return (
     <div className={inner.page}>
+      <a className={inner.skip} href="#main">Skip to content</a>
       <div className={inner.nav}><SiteHeader /></div>
-      <main className={inner.main}>
+      <main id="main" tabIndex={-1} className={inner.main}>
         <article>
           <div className={inner.band}>
             <div className={`${inner.frame} ${styles.intro}`}>
