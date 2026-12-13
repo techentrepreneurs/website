@@ -1,0 +1,272 @@
+.header, .cta, .footer {
+  font-optical-sizing: none;
+  text-rendering: geometricPrecision;
+  color: #e8e8e8;
+}
+
+.header {
+  position: relative;
+  z-index: 20;
+  isolation: isolate;
+  box-shadow: inset 0 -1px rgb(255 255 255 / 5%);
+}
+
+/* Polygon 1 casts a single light across the header and hero. */
+.header::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  top: -165px;
+  left: 0;
+  width: 690px;
+  height: 480px;
+  z-index: -1;
+  transform: skewY(23deg);
+  transform-origin: left;
+  background: radial-gradient(ellipse 690px 218px at left, rgb(255 255 255 / 7.5%), transparent);
+}
+
+.bar, .links, .row, .logo, .links a, .footer a {
+  display: flex;
+  align-items: center;
+}
+
+.bar {
+  position: relative;
+  width: min(86.1%, 1239px);
+  height: 105px;
+  margin: auto;
+  padding-top: 11px;
+  justify-content: space-between;
+}
+
+.logo, .links a, .footer a {
+  min-height: 44px;
+}
+
+.links {
+  width: min(53vw, 507px);
+  justify-content: space-between;
+  white-space: nowrap;
+  color: var(--ts-text-2);
+  font-size: 16px;
+  letter-spacing: -0.01em;
+}
+
+.header :focus-visible, .footer :focus-visible, .join:focus-visible, .wide:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+.links a, .footer a {
+  transition: color 180ms;
+}
+
+.links a[aria-current], .links a:hover, .footer a:hover {
+  color: white;
+}
+
+.join, .wide {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  flex: none;
+  width: 101px;
+  height: 40px;
+  background: white;
+  border-radius: 10px;
+  color: black;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.21;
+  letter-spacing: 0.02em;
+  box-shadow: inset 0 -5px 23.7px rgb(0 0 0 / 43%), var(--halo, 0 0 transparent);
+}
+
+.wide {
+  position: relative;
+  z-index: 1;
+  width: 289px;
+  height: 43px;
+  color: rgb(0 0 0 / 80%);
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  --halo: 0 -15px 60.5px rgb(255 255 255 / 14%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .join, .wide { transition: transform 220ms ease, filter 220ms ease; }
+  .join:hover, .wide:hover { transform: translateY(-2px); filter: brightness(1.07); }
+  .join:active, .wide:active { transform: scale(0.98); }
+}
+
+/* Extend the tap area without enlarging the Figma buttons. */
+.join { position: relative; }
+.join::after, .wide::after { content: ""; position: absolute; inset: -2px 0; }
+
+.cta, .footer {
+  /* Shared 449px Figma band, split at y=266 between main and footer. */
+  background-color: var(--ts-bg);
+  --grid: min(89%, 1071px);
+  --vertical: linear-gradient(var(--ts-line), transparent);
+  --line: linear-gradient(var(--ts-line), var(--ts-line));
+  --y: 0px;
+  --rule: 72px;
+  background-image: var(--line), var(--vertical), var(--vertical),
+    linear-gradient(204deg, rgb(255 255 255 / 2.7%), transparent 71%);
+  background-position: center var(--rule), calc(50% - var(--grid) / 2) var(--y),
+    calc(50% + var(--grid) / 2) var(--y), center var(--y);
+  background-size: 100% 1px, 1px 449px, 1px 449px, 100% 449px;
+  background-repeat: no-repeat;
+}
+
+.row {
+  width: min(80%, 957px);
+  position: relative;
+  left: -0.5px;
+  margin: auto;
+  justify-content: space-between;
+}
+
+.cta { padding: 118px 0 48px; }
+.cta h2 {
+  font-size: 60px;
+  line-height: 73px;
+}
+.cta p { margin-top: 4px; position: relative; top: 1px; line-height: 23px; color: rgb(232 232 232 / 60%); }
+
+.footer {
+  --rule: 119px;
+  --y: -266px;
+  padding: 35px 0 104px;
+  font-size: 14px;
+  color: var(--ts-text-2);
+}
+
+
+/* Phone menu: a compact labelled disclosure between the logo and Join now. */
+.menuWrap { display: none; }
+.menuButton {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--ts-text-2);
+  cursor: pointer;
+  transition: color 180ms;
+}
+.menuButton:hover, .menuButton[aria-expanded="true"] { color: white; }
+/* Two 18px lines that fold into an X when open. */
+.menuButton span, .menuButton span::before {
+  display: block;
+  width: 18px;
+  height: 1.5px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform 200ms ease;
+}
+.menuButton span { position: relative; transform: translateY(-3px); }
+.menuButton span::before { content: ""; position: absolute; top: 6px; }
+.menuButton[aria-expanded="true"] span { transform: rotate(45deg); }
+.menuButton[aria-expanded="true"] span::before { transform: translateY(-6px) rotate(-90deg); }
+.header .menuButton:focus-visible { outline-offset: 0; }
+.menu {
+  position: absolute;
+  top: calc(100% - 6px);
+  left: 0;
+  right: 0;
+  display: grid;
+  padding: 6px;
+  background: rgb(20 20 20 / 96%);
+  border: 1px solid var(--ts-line-strong);
+  border-radius: 16px;
+  box-shadow: 0 24px 48px rgb(0 0 0 / 55%);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+.menu[hidden] { display: none; }
+.menu a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 10px;
+  color: var(--ts-text-2);
+  font-size: 16px;
+  letter-spacing: -0.01em;
+  transition: color 180ms, background-color 180ms;
+}
+.menu a:hover, .menu a[aria-current] { color: white; background: var(--ts-card); }
+@media (prefers-reduced-motion: no-preference) {
+  .menu:not([hidden]) { animation: menuIn 180ms cubic-bezier(.2,.7,.3,1); }
+  @keyframes menuIn { from { opacity: 0; transform: translateY(-4px); } }
+}
+
+
+.footerLinks { display: flex; align-items: center; gap: 28px; }
+.credit {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ts-text-2);
+  text-align: center;
+}
+.footer .credit a { display: inline-flex; min-height: 0; color: rgb(232 232 232 / 80%); }
+
+@media (max-width: 960px) {
+  .wide { width: 225px; }
+  .bar { width: 92%; }
+  .links { width: 55vw; }
+}
+
+@media (max-width: 860px) {
+  .bar {
+    width: min(90%, calc(100% - 58px));
+    height: 95px;
+    padding-top: 1px;
+    padding-right: 1px;
+  }
+  .bar .links { display: none; }
+  .menuWrap { display: block; margin-left: auto; margin-right: 6px; }
+  .header::before {
+    top: 0;
+    width: 100%;
+    height: 660px;
+    transform: none;
+    background: radial-gradient(ellipse 315px 250px at -10% 50%, rgb(255 255 255 / 5%), transparent);
+  }
+}
+
+@media (max-width: 780px) {
+  .cta, .footer {
+    --vertical: none;
+    --line: none;
+    background-size: 100% 1px, auto, auto, 100% 480px;
+  }
+  .cta { padding: 74px 0 0; }
+  .cta .row { flex-direction: column; align-items: stretch; gap: 31px; }
+  .row { width: min(calc(100% - 80px), 360px); left: auto; }
+  .wide { width: 100%; }
+  /* Keep the Figma row (logo | Privacy Policy); the live additions sit below it. */
+  .footer .row { flex-wrap: wrap; row-gap: 6px; }
+  .footerLinks { display: contents; }
+  .footer .privacy { order: 1; }
+  .footer .directory { order: 2; flex-basis: 100%; margin-top: 22px; }
+  .footer .credit { order: 3; width: 100%; text-align: left; font-size: 13px; }
+  .footer .credit a { min-height: 44px; align-items: center; }
+  .footer {
+    --y: -271px;
+    --line: linear-gradient(var(--ts-line), var(--ts-line));
+    --rule: 88px;
+    padding: 123px 0 42px;
+  }
+}
+
+@media (max-width: 389px) {
+  /* Fit the 390px artboard as a unit, preserving 44px tap areas at 320. */
+  .header, .cta, .footer { zoom: tan(atan2(100vw, 390px)); }
+  .join::after, .wide::after { inset-block: -7px; }
+  .logo, .footer a { min-height: 54px; }
+  .footer { padding-block: 118px 37px; }
+}

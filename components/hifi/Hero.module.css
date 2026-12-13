@@ -1,0 +1,391 @@
+.hero {
+  font-optical-sizing: none;
+  text-rendering: geometricPrecision;
+  overflow: clip;
+}
+
+.stage {
+  display: flex;
+  position: relative;
+  align-items: center;
+  width: min(100%, 1440px);
+  min-height: min(45.07vw, 649px);
+  padding: min(5.2vw, 75px) 0 min(8.68vw, 125px) min(122px, max(7%, 20vw - 166px));
+  margin: auto;
+}
+
+.copy {
+  --display-size: min(66.71px, 4.633vw);
+  width: min(471px, 32.708vw);
+  position: relative;
+  z-index: 1;
+  color: #e8e8e8;
+}
+
+.copy h1 {
+  font-size: var(--display-size);
+  line-height: 1.09;
+  /* Node 1:136's base style says 600, but every character overrides to 500. */
+  font-weight: 500;
+  white-space: pre;
+}
+
+.copy p {
+  line-height: 23px;
+  margin: 17px 0 15px;
+  color: rgb(232 232 232 / 50%);
+}
+
+.scene {
+  position: absolute;
+  inset: 0 0 0 41.18%;
+  pointer-events: none;
+  --scale: min(1, tan(atan2(100vw, 1440px)));
+  mask-image: linear-gradient(to right, black 77.6%, transparent 95.2%);
+}
+
+.motion {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding-bottom: min(3.472vw, 50px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .motion {
+    transform: perspective(1400px) translateY(var(--drift, 0)) rotateX(var(--pitch, 0deg)) rotateY(var(--yaw, 0deg));
+    transition: transform 450ms cubic-bezier(.18,.7,.32,1);
+  }
+}
+
+/* Frame 183 projects its horizontal and vertical axes at -5 and 75 degrees.
+   All coordinates below are in the unprojected 950 x 379 plane. */
+.panel {
+  position: relative;
+  flex: none;
+  width: 949.92px;
+  height: 378.73px;
+  border-radius: 23.19px;
+  background: linear-gradient(210deg, #ffffff05 0%, #ffffff0a 16%, #ffffff05 24% 69%, #ffffff0d 79%, #ffffff05 88%), var(--ts-bg);
+  color: white;
+  font-size: 13.05px;
+  letter-spacing: -0.01em;
+  line-height: 1.36;
+  transform-origin: left center;
+  transform: scale(var(--scale)) translate(49.01px,41.4px) matrix(.996195,-.087156,.258819,.965926,0,0);
+}
+
+.panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(219deg, #ffffff0a 0%, #ffffff33 9%, #ffffff0a 14% 71%, #ffffff33 78%, #ffffff0a 84%);
+  mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+  mask-composite: exclude;
+}
+
+.rail, .message, .members, .channels { position: absolute; }
+.rail {
+  top: 27.83px;
+  left: 29.1px;
+  display: grid;
+  gap: 8.88px;
+}
+
+.rail > div {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 43.3px;
+  height: 43.3px;
+  border-radius: 12px;
+  background-color: white;
+}
+
+.rail .discord {
+  background: #232325 url(/hifi/hero/discord.svg) center / 23px auto no-repeat;
+  margin-bottom: 10px;
+}
+
+.discord::after {
+  content: "";
+  position: absolute;
+  bottom: -10px;
+  width: 34px;
+  height: 1px;
+  background: #292929;
+}
+
+.rail span {
+  position: absolute;
+  right: -2px;
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--ts-bg);
+}
+
+.discord span {
+  bottom: 0;
+  background: #d65555;
+  font-weight: 800;
+}
+
+.globe::before {
+  content: "";
+  width: 29px;
+  height: 29px;
+  background: linear-gradient(#111, #dadada);
+  mask: url(/hifi/hero/globe.svg) center / contain no-repeat;
+}
+
+.globe span {
+  top: 0;
+  background: #333438;
+}
+
+.rail .phi { background: linear-gradient(#673bf9, #3d41f2); }
+
+.message, .members, .channel, .thread, .online {
+  background: var(--ts-card);
+  border-radius: 23.19px;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 5%);
+}
+
+.message {
+  top: -27.13px;
+  left: 118.34px;
+  width: 541.05px;
+  min-height: 202.51px;
+  padding: 24.35px 20.88px;
+  display: flex;
+  align-items: flex-start;
+  gap: 6.08px;
+  /* Paint the blurred falloff behind the text, avoiding a second raster pass on the tilt. */
+  background: linear-gradient(177deg, #151515, #1d1d1d 28%, #191919 66%, #181818);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 5%), -20.4px 52.33px 16.85px rgb(0 0 0 / 21%);
+}
+
+.avatar, .reply img, .member img { border-radius: 50%; }
+.avatar { flex: none; }
+
+.conversation {
+  flex: 1;
+  min-width: 0;
+}
+
+.conversation strong {
+  display: block;
+  color: #6aba73;
+  font-size: 13.92px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 15px;
+}
+
+.conversation > p {
+  margin: 4.35px 0;
+  max-width: 451.39px;
+  min-height: 36px;
+}
+
+.reaction {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 53.05px;
+  height: 25.22px;
+  color: var(--ts-mention);
+  font-size: 15.63px;
+  letter-spacing: -0.04em;
+  font-weight: 500;
+  background: var(--ts-reaction-bg);
+  border: 1px solid var(--ts-reaction-line);
+  border-radius: 8.7px;
+}
+
+.thread {
+  position: relative;
+  background: rgb(255 255 255 / 3%);
+  margin-top: 14.78px;
+  width: 326.14px;
+  line-height: 18px;
+  max-width: 100%;
+  padding: 7.66px 13.05px;
+  border-radius: 7px;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 8%);
+}
+
+.thread::before {
+  content: "";
+  position: absolute;
+  left: -22.6px;
+  bottom: 50%;
+  width: 16.52px;
+  height: 85.23px;
+  border: solid rgb(255 255 255 / 8%);
+  border-width: 0 0 1px 1px;
+  border-bottom-left-radius: 13px;
+}
+
+.thread b { font-weight: 600; }
+.reply {
+  margin-top: 4.35px;
+  display: flex;
+  align-items: center;
+  gap: 6.96px;
+  white-space: nowrap;
+}
+
+.reply img { width: 11.31px; height: 11.31px; }
+.reply span {
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  color: rgb(255 255 255 / 30%);
+}
+
+.reply span:first-of-type { width: 26px; color: #ac362d; margin-left: -3.48px; }
+.reply p { width: 204px; }
+
+.channels {
+  display: flex;
+  gap: 7.73px;
+  left: 93.69px;
+  top: 243.47px;
+}
+
+.channel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 7.73px;
+  width: 129.46px;
+  height: 104.34px;
+  font-size: 12.37px;
+  font-weight: 500;
+  color: var(--ts-text-3);
+  border-radius: 13.14px;
+}
+
+.icon {
+  width: 24.93px;
+  height: 24.93px;
+  mask-size: contain;
+  background: rgb(255 255 255 / 20%);
+}
+
+.channel span { white-space: nowrap; }
+.channel span span { font-size: 13.91px; }
+.channel:first-child {
+  position: relative;
+  z-index: 1;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 25%);
+  background: linear-gradient(150deg, #2d2d2d, #383838);
+  transform: translate(25.53px, -47.8px);
+}
+.channel:first-child .icon { background: white; }
+
+.members {
+  left: 654.83px;
+  top: 27.05px;
+  width: 263.57px;
+  height: 320.76px;
+  padding: 17.78px 19.32px;
+  font-size: 16.23px;
+}
+
+.online {
+  display: flex;
+  align-items: center;
+  height: 40.19px;
+  justify-content: center;
+  color: var(--ts-text-2);
+  border-radius: var(--ts-radius-pill);
+  white-space: pre;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 7%);
+  background: radial-gradient(circle at 15% 50%, rgb(5 255 34 / 12%), transparent 48%), var(--ts-card);
+}
+
+.online::before, .member::after {
+  content: "";
+  flex: none;
+  width: 6.18px;
+  height: 6.18px;
+  margin-right: 11.6px;
+  border-radius: 50%;
+  background: var(--ts-online);
+  box-shadow: 0 0 0 4px rgb(67 205 83 / 25%);
+}
+
+.online strong { color: var(--ts-online); font-weight: 600; }
+
+.people {
+  display: flex;
+  flex-direction: column;
+  gap: 22.41px;
+  margin-top: 14.69px;
+}
+
+.member {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10.82px;
+  font-weight: 500;
+}
+
+.member img { width: 39.42px; height: 39.42px; }
+.member::after {
+  position: absolute;
+  left: 28.6px;
+  bottom: 0;
+  width: 10.82px;
+  height: 10.82px;
+  box-shadow: 0 0 0 3px #181818;
+}
+
+@media (max-width: 960px) {
+  .stage {
+    flex-direction: column;
+    padding: 42px 0 48px;
+    gap: 32px;
+  }
+  .copy { width: 100%; text-align: center; }
+  .copy h1 { font-size: 60px; }
+  .copy p { margin-inline: auto; max-width: 471px; }
+  .scene {
+    position: relative;
+    inset: auto;
+    width: 94%;
+    height: 49vw;
+    --scale: tan(atan2(100vw, 970px));
+    mask-image: linear-gradient(to right, black 94%, transparent);
+  }
+  .motion { padding: 0; }
+}
+
+@media (max-width: 620px) {
+  .stage { padding-bottom: 72px; gap: 32.5px; }
+  .copy h1 { font-size: 48px; height: 104px; }
+  .copy p { max-width: 299px; }
+  /* Mobile 59:3 uses the very same projection at 536.3 × 230.4. */
+  .scene {
+    width: 92.31%;
+    height: max(230.4px, 59.077vw);
+    --scale: max(.51355, tan(atan2(100vw, 759.5px)));
+    mask: none;
+  }
+  /* Anchor the presence dot to 59:30's inset regardless of the live digit count. */
+  .online { justify-content: flex-start; padding-left: 26.07px; }
+}
+
+@media (max-width: 389px) {
+  .hero { zoom: tan(atan2(100vw, 390px)); }
+}
