@@ -2,7 +2,8 @@ import Image from "next/image";
 import { VotePanel } from "./governance-vote";
 import styles from "./Governance.module.css";
 
-const INTRO = "Every member is voted in by the community, not gatekeeping. Just peers.";
+// Figma text, verbatim (one-to-one clone). Change here before production if needed.
+const INTRO = "Every member is voted in by the community — no mods, no gatekeeping. Just peers.";
 const STEPS = [
   ["Submit Intro", "On Discord"],
   ["Auto Posted", "to #introductions"],
@@ -12,7 +13,7 @@ const STEPS = [
       with <Thumb up decorative /> Yes or <Thumb decorative /> No
     </>,
   ],
-  ["Hit enough votes", "To get access"],
+  ["Hit +4 votes", "To get access"],
 ] as const;
 
 const MEMBERS = [

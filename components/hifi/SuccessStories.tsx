@@ -10,13 +10,21 @@ export type Story = {
   avatarSrc: string;
 };
 
-export const STORIES: Story[] = [];
+// Figma sample content, shown in the preview so the whole design is visible.
+// Replace with real stories, or set to [] to hide the section, before production.
+export const STORIES: Story[] = [1, 2, 3].map((n) => ({
+  id: `tariq-${n}`,
+  name: "Tariq",
+  role: "Founder of Collabify",
+  quote: "Launched my beta here, got 70 testers in a weekend.",
+  avatarSrc: "/hifi/stories/tariq.png",
+}));
 
 export function SuccessStories({ items = STORIES }: { items?: Story[] }) {
   if (!items.length) return null;
 
   return (
-    <section className={styles.stories} aria-labelledby="stories-title">
+    <section id="success-stories" className={styles.stories} aria-labelledby="stories-title">
       <header>
         <h2 id="stories-title" className="ts-h3">
           Success Stories

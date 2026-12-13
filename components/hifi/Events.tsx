@@ -1,16 +1,37 @@
-import { connection } from "next/server";
+import { env } from "@/lib/env";
 import styles from "./Events.module.css";
 
 export type EventItem = {
   id: string;
-  startsAt: string;
+  daysUntil: number;
   dateLabel: string;
   title: string;
   description: string;
   registerUrl: string;
 };
 
-export const EVENTS: EventItem[] = [];
+// Figma sample content, shown in the preview so the whole design is visible.
+// Replace with real events, or set to [] to hide the section, before production.
+export const EVENTS: EventItem[] = [
+  {
+    id: "ama-lena",
+    daysUntil: 6,
+    dateLabel: "THU 22 MAY, 5PM CEST",
+    title: "AMA with Lena (Founder of Loomly)",
+    description:
+      "One founder. One thread. All your questions. Learn how Lena grew a bootstrapped B2B tool from $0 to $20K MRR with no paid marketing.",
+    registerUrl: env.NEXT_PUBLIC_DISCORD_URL,
+  },
+  {
+    id: "roast-fridays",
+    daysUntil: 7,
+    dateLabel: "EVERY FRIDAY, 5PM CEST",
+    title: "Roast Fridays",
+    description:
+      "Got a product idea or landing page? Drop it in the thread and get unfiltered, constructive feedback from other founders. Brutal honesty encouraged. Growth guaranteed.",
+    registerUrl: env.NEXT_PUBLIC_DISCORD_URL,
+  },
+];
 
 function Calendar({ days }: { days: number }) {
   return (
@@ -24,23 +45,19 @@ function Calendar({ days }: { days: number }) {
   );
 }
 
-export async function Events({ items = EVENTS }: { items?: EventItem[] }) {
+export function Events({ items = EVENTS }: { items?: EventItem[] }) {
   if (!items.length) return null;
 
-  // Use UTC calendar days, not a rolling 24-hour window or a fixed build date.
-  await connection();
-  const today = Math.floor(Date.now() / 86_400_000);
-
   return (
-    <section className={styles.events} aria-labelledby="events-title">
+    <section id="events" className={styles.events} aria-labelledby="events-title">
       <h2 id="events-title" className="ts-h2">
         Upcoming Events
       </h2>
-      {items.map(({ id, startsAt, dateLabel, title, description, registerUrl }) => (
+      {items.map(({ id, daysUntil, dateLabel, title, description, registerUrl }) => (
         <article key={id} className="ts-body">
-          <Calendar days={Math.max(0, Math.floor(Date.parse(startsAt) / 86_400_000) - today)} />
+          <Calendar days={daysUntil} />
           <div className={styles.details}>
-            <time dateTime={startsAt}>{dateLabel}</time>
+            <p className={styles.date}>{dateLabel}</p>
             <h3>{title}</h3>
             <p>{description}</p>
             <a href={registerUrl} aria-label={`Register for ${title}`}>

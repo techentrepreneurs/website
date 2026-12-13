@@ -105,7 +105,8 @@
   .track { padding-right: 0; }
   .track[data-end="false"] { mask-image: none; }
   .stories figure { flex-basis: min(298px, 100%); }
-  .controls { justify-content: center; }
+  /* Figma phone frame has no arrows; swipe scrolls the track. */
+  .controls { display: none; }
 }
 
 @media (min-width: 346px) and (max-width: 720px) {
