@@ -1,5 +1,5 @@
 import { getLiveUpdates } from "@/lib/hifi/builders";
-import { getInvite } from "@/lib/hifi/buildersDiscord";
+import { env } from "@/lib/env";
 import { BuilderAvatar, BuilderImage, BuildersCarousel } from "./BuildersCarousel";
 import { UpdateTime } from "./LiveUpdatesCard";
 import styles from "./Builders.module.css";
@@ -7,7 +7,6 @@ import styles from "./Builders.module.css";
 export async function LiveUpdates() {
   const updates = await getLiveUpdates();
   if (!updates.length) return null;
-  const invite = await getInvite();
 
   function card(post: (typeof updates)[number], preview = false) {
     return (
@@ -18,7 +17,7 @@ export async function LiveUpdates() {
       >
         <a
           className={styles.card}
-          href={post.company ?? invite}
+          href={post.company ?? env.NEXT_PUBLIC_DISCORD_URL}
           target={post.company ? undefined : "_blank"}
           rel={post.company ? undefined : "noopener noreferrer"}
           tabIndex={preview ? -1 : undefined}

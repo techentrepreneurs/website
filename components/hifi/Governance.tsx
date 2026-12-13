@@ -95,7 +95,7 @@ function Badge({ status }: { status: (typeof MEMBERS)[number]["status"] }) {
 export function Governance() {
   return (
     <section id="community" className={styles.community} aria-labelledby="community-title">
-      <header>
+      <header id="governance">
         <h2 id="community-title" className="ts-display">
           Governance by Community
         </h2>

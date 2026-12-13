@@ -1,5 +1,6 @@
 import Image from "next/image";
-import { getDiscordStats } from "./InsideStats";
+import { showSamples } from "@/lib/hifi/samples";
+import { getDiscordStats } from "./discordStats";
 import styles from "./InsideServer.module.css";
 
 const copy = {
@@ -9,7 +10,7 @@ const copy = {
     user: "User",
   },
   builders: {
-    title: "300+ Active Builders",
+    title: showSamples ? "300+ Active Builders" : "Active Builders",
     line: "Each builder has a channel. Every project, in progress.",
     online: "online members",
     channel: "builders",
@@ -18,7 +19,7 @@ const copy = {
     reaction: "3",
   },
   threads: {
-    title: "1200+ Weekly Threads",
+    title: showSamples ? "1200+ Weekly Threads" : "Weekly Threads",
     line: "Focused convos. Real feedback. Every day.",
     question: "What’s the best way to find inspiration?",
     time: "2h ago",
@@ -30,10 +31,6 @@ const copy = {
     ],
   },
 };
-
-function formatMembers(members: number) {
-  return `${(Math.floor(members / 100) * 100).toLocaleString("en-US")}+`;
-}
 
 function Icon({ name, size }: { name: string; size: number }) {
   return (
@@ -63,7 +60,7 @@ function Members({ count }: { count?: string }) {
           </div>
         ))}
       </div>
-      <div className={styles.count}>{count && <span>{count}</span>}</div>
+      <div className={styles.count}><span>{count ?? "Members"}</span></div>
     </>
   );
 }
@@ -72,7 +69,7 @@ function Builders({ online }: { online?: string }) {
   return (
     <>
       <div className={styles.online}>
-        {online && <span><strong>{online} </strong>{copy.builders.online}</span>}
+        <span>{online && <strong>{online} </strong>}{copy.builders.online}</span>
       </div>
       <div className={styles.message}>
         <Icon name="mark" size={19} />
@@ -111,7 +108,7 @@ function Threads() {
 
 export async function InsideServer() {
   const stats = await getDiscordStats();
-  const members = stats ? formatMembers(stats.members) : undefined;
+  const members = stats?.members;
   const online = stats?.online.toLocaleString("en-US");
   const cards = [
     {
@@ -134,7 +131,7 @@ export async function InsideServer() {
 
   return (
     <section id="features" className={styles.section}>
-      <h2 className="ts-h2">Inside the server</h2>
+      <h2 id="inside" className="ts-h2">Inside the server</h2>
       <div className={styles.cards}>
         {cards.map(({ title, line, art, description }) => (
           <article key={title} className={styles.card}>

@@ -1,4 +1,5 @@
-import { getInvite, getOnlineCount } from "@/lib/hifi/buildersDiscord";
+import { env } from "@/lib/env";
+import { getDiscordStats } from "./discordStats";
 import shared from "./Builders.module.css";
 import styles from "./BuildInPublic.module.css";
 
@@ -120,14 +121,13 @@ function MemberRow({ avatar }: { avatar: string }) {
 }
 
 export async function BuildInPublic() {
-  const invite = await getInvite();
-  const count = await getOnlineCount(invite);
+  const stats = await getDiscordStats();
   return (
     <section className={styles.band} aria-labelledby="build-title">
       <div className={styles.frame}>
         <div className={styles.heading}>
           <h2 id="build-title" className="ts-display">Build in public.<br />With people who actually get it.</h2>
-          <a href={invite} className={shared.button} target="_blank" rel="noopener noreferrer">Join now</a>
+          <a href={env.NEXT_PUBLIC_DISCORD_URL} className={shared.button} target="_blank" rel="noopener noreferrer">Join now</a>
         </div>
         <div className={styles.window}>
           <ServerRail />
@@ -139,7 +139,7 @@ export async function BuildInPublic() {
             <ChannelTiles />
           </div>
           <div className={styles.members}>
-            <OnlinePill count={count} />
+            <OnlinePill count={stats?.online ?? null} />
             <div aria-hidden="true">
               <MemberRow avatar="main" />
               <MemberRow avatar="variant1" />

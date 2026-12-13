@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { getDiscordStats } from "./discordStats";
 import { DifferenceGrid } from "./difference/DifferenceGrid";
 import styles from "./Difference.module.css";
 
@@ -35,26 +36,6 @@ const cards = [
   },
 ];
 
-const fallbackCounts = { online: 1400, members: 21836 };
-
-async function getDiscordCounts() {
-  try {
-    const response = await fetch(
-      "https://discord.com/api/v10/invites/Xrk5m6svGt?with_counts=true",
-      { next: { revalidate: 3600 } },
-    );
-    if (!response.ok) return fallbackCounts;
-    const invite = await response.json();
-    return {
-      online: invite.approximate_presence_count ?? fallbackCounts.online,
-      members: invite.approximate_member_count ?? fallbackCounts.members,
-    };
-  } catch {
-    return fallbackCounts;
-  }
-}
-
-type Counts = typeof fallbackCounts;
 type Person = "James" | "louis" | "Ivan" | "Paul" | "Jamie" | "Mark";
 
 function Avatar({ name, size }: { name: Person; size: number }) {
@@ -152,20 +133,18 @@ function Feedback() {
   );
 }
 
-// Figma format "470 online members". The member list shows the live online count;
-// the Collaboration vignette keeps the Figma's sample "309" as drawn.
-function MemberCount({ count }: { count: number }) {
+function MemberCount({ count }: { count?: number }) {
   return (
     <div className={styles.count}>
-      <b>{count.toLocaleString("en-US")}</b> online members
+      {count !== undefined && <b>{count.toLocaleString("en-US")}</b>} online members
     </div>
   );
 }
 
-function Collaboration() {
+function Collaboration({ online }: { online?: number }) {
   return (
     <>
-      <MemberCount count={309} />
+      <MemberCount count={online} />
       <div className={styles.channel}>
         <svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor">
           <path d="M11.8 3.2c4-1 6.4.5 8.2 2.3l1.6 1.6-.6 1.2 2.1 2.1-3.6 3.6-2.1-2.1-1.3.6-5-5 1.1-1.3C10.8 5 9 4.9 7 5.3c.7-.9 2.9-1.7 4.8-2.1ZM10.6 9l3.6 3.6-9.1 9.5a1.6 1.6 0 0 1-2.2 0L1 20.2a1.6 1.6 0 0 1 0-2.2Z" />
@@ -184,7 +163,7 @@ const memberRows = [
   { key: "member-2", file: "avatar-member-2.webp" },
 ];
 
-function Members({ online }: Counts) {
+function Members({ online }: { online?: number }) {
   return (
     <div className={styles.members}>
       <MemberCount count={online} />
@@ -209,7 +188,7 @@ function Members({ online }: Counts) {
 }
 
 export async function Difference() {
-  const counts = await getDiscordCounts();
+  const stats = await getDiscordStats();
   return (
     <section id="difference" aria-labelledby="difference-title" className={styles.section}>
       <h2 id="difference-title" className="ts-h2">What Makes Us Different</h2>
@@ -217,7 +196,7 @@ export async function Difference() {
         {cards.map(({ title, description, Illustration }) => (
           <article className={styles.card} key={title}>
             <div className={styles.vignette} aria-hidden="true">
-              <div className={styles.scene}><Illustration {...counts} /></div>
+              <div className={styles.scene}><Illustration online={stats?.online} /></div>
             </div>
             <h3 className="ts-card-title">{title}</h3>
             <p className="ts-body">{description}</p>
