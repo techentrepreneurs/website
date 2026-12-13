@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import { Types } from "mongoose";
-import { getUpdateImage, isMedia } from "@/lib/hifi/updateImages";
+import { getUpdateImage, getUpdateVideo, isMedia } from "@/lib/hifi/updateImages";
 
 type Context = { params: Promise<{ id: string; index: string }> };
 
-export async function GET(_request: Request, { params }: Context) {
+// ?video serves a video attachment's playable file; without it, a still image.
+export async function GET(request: Request, { params }: Context) {
   const { id, index } = await params;
   if (!/^[a-f\d]{24}$/i.test(id) || !/^(0|[1-9]\d*)$/.test(index)) {
     return new Response(null, { status: 404 });
@@ -23,7 +24,9 @@ export async function GET(_request: Request, { params }: Context) {
     const attachment = post?.attachments?.[Number(index)];
     if (!attachment || !isMedia(attachment)) return new Response(null, { status: 404 });
 
-    const url = await getUpdateImage(attachment.url);
+    const video = new URL(request.url).searchParams.has("video");
+    if (video && !attachment.content_type?.startsWith("video/")) return new Response(null, { status: 404 });
+    const url = await (video ? getUpdateVideo : getUpdateImage)(attachment.url);
     return NextResponse.redirect(url, {
       status: 307,
       headers: { "Cache-Control": "public, max-age=900, s-maxage=3600" },
