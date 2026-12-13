@@ -6,7 +6,6 @@ import { env } from "./env";
  * This prevents creating multiple connections in development due to hot reloading
  */
 declare global {
-  // eslint-disable-next-line no-var
   var mongoose: {
     conn: mongoose.Connection | null;
     promise: Promise<mongoose.Connection> | null;

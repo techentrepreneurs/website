@@ -1,0 +1,305 @@
+.builders, .updates {
+  --gutter: max(5%, (100% - 1094px) / 2);
+  --pitch-gap: 8px;
+  --width: 272px;
+  color: #e8e8e8;
+}
+
+.builders {
+  padding-top: var(--gap-before);
+  background: url("/hifi/builders/light.webp") -472px -128px / 1280px 776px no-repeat;
+}
+
+.heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  margin: 0 var(--gutter) 35px;
+}
+
+.heading h2 { font-size: 40px; line-height: 44px; }
+.builders h2 { padding-top: 1px; margin-bottom: -1px; }
+.heading p { color: rgb(232 232 232 / 50%); line-height: calc(23 / 17); margin-top: 10px; }
+
+.button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: 159px;
+  height: 40px;
+  border-radius: 10px;
+  background: white;
+  color: black;
+  box-shadow: inset 0 -5px 23.7px rgb(0 0 0 / 43%);
+  font-size: 14px;
+  letter-spacing: .02em;
+  transition: transform .18s ease, filter .18s ease;
+}
+
+.track {
+  display: flex;
+  gap: var(--pitch-gap);
+  padding-inline: var(--gutter) var(--track-end, var(--gutter));
+  scroll-padding-inline: var(--gutter);
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  overscroll-behavior-x: contain;
+  user-select: none;
+  -webkit-user-select: none;
+  /* The wheel turns away at both screen edges. */
+  --fade: clamp(24px, 9vw, 132px);
+  mask-image: var(--edge, linear-gradient(to right, transparent, black var(--fade), black calc(100% - var(--fade)), transparent));
+}
+
+.track::-webkit-scrollbar { display: none; }
+.track:focus-visible { outline-offset: -2px; }
+
+/* Before hydration only the copy just before the first card shows, pulled into the left
+   gutter, so the server's first paint already reads as a wheel (see Carousel.tsx). */
+.track:not([data-loop]) > [data-clone="before"]:not([data-peek]) { display: none; }
+.track:not([data-loop]) > [data-peek] { margin-left: calc(-1 * (var(--width) + var(--pitch-gap))); }
+.track[data-dragging] { scroll-snap-type: none; scroll-behavior: auto; }
+.track[data-dragging] .card { cursor: grabbing; }
+
+.card {
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-height: 292px;
+  flex: 0 0 var(--width);
+  min-width: 0;
+  padding: 25px;
+  border-radius: var(--ts-radius-card);
+  background: rgb(255 255 255 / 1%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 5%);
+  color: white;
+  transition: background-color .2s, box-shadow .2s;
+}
+
+.byline {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
+.author {
+  font-size: min(1.5625rem, 26px);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 50px;
+  height: 51px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--ts-line-strong);
+}
+
+.avatar img, .panel img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+
+.card > p, .card > h3 {
+  line-height: calc(23 / 17);
+  color: var(--ts-text-2);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+.since {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+  height: 51px;
+  padding-inline: 14px;
+  background: var(--ts-card-2);
+  box-shadow: inset 0 0 0 1px var(--ts-line);
+  border-radius: var(--ts-radius-pill);
+}
+
+.heading p, .since div { position: relative; top: 1px; }
+
+.since div {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.21;
+  letter-spacing: -.03em;
+  color: var(--ts-text-2);
+}
+
+.since span {
+  display: block;
+  margin-top: 2px;
+  font-size: 16px;
+  letter-spacing: -.05em;
+  color: rgb(255 255 255 / 50%);
+}
+
+.arrows { display: flex; gap: 7px; margin: var(--arrow-gap, 35px) var(--gutter) 0; }
+.arrows button {
+  display: grid;
+  place-items: center;
+  width: 43px;
+  height: 43px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--ts-line-strong);
+  background: var(--ts-line-strong);
+  color: white;
+  cursor: pointer;
+  transition: background-color .2s, color .2s;
+}
+
+.arrows button:first-child svg { transform: rotate(180deg); }
+
+.button:focus-visible, .arrows button:focus-visible, .card:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 4px;
+}
+
+.card:focus-visible { outline-offset: -3px; }
+
+.updates {
+  --pitch-gap: 15px;
+  --width: 512px;
+  --gutter: calc((100% - var(--width)) / 2);
+}
+
+.updates .heading {
+  display: block;
+  text-align: center;
+  margin: 0 20px 33px;
+}
+
+.updates h2 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.09;
+  gap: 21px;
+  padding-right: 6px;
+  font-size: clamp(40px, 4vw, 48px);
+}
+
+.updates h2::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: var(--ts-online);
+  box-shadow: 0 0 0 5px rgb(67 205 83 / 20%);
+  border-radius: 50%;
+}
+
+.updates .heading p { margin-top: 17px; }
+.updates .arrows { justify-content: center; margin: 29px 0 0; }
+
+.post { flex: 0 0 var(--width); min-width: 0; scroll-snap-align: start; }
+.updates .card { min-height: 401px; gap: 16px; scroll-snap-align: none; }
+.author[data-long="true"] { font-size: 20px; }
+.byline time { margin-left: auto; white-space: nowrap; font-weight: 500; color: var(--ts-text-2); font-size: 17px; letter-spacing: -.01em; }
+.updates .card > h3 { -webkit-line-clamp: 1; min-height: 1lh; }
+
+.panel {
+  --inner: 210px;
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  height: calc(var(--inner) + 20px);
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--ts-card);
+  overflow: hidden;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.panel img { border-radius: 5px; }
+.panel[data-focus="top"] img { object-position: center top; }
+@media (min-width: 741px) {
+  .panel[data-focus="bottom"] img { object-position: 50% 90%; }
+}
+
+/* A screenshot whose shape is far from the frame's sits whole on the frame's dark mat,
+   at its own shape, rather than being cropped to fill it. */
+.panel img { --w: min(100%, var(--inner) * var(--ratio)); }
+@media (min-width: 741px) {
+  .panel[data-wide="whole"] img { width: var(--w); height: auto; aspect-ratio: var(--ratio); }
+}
+@media (max-width: 740px) {
+  .panel[data-narrow="whole"] img { width: var(--w); height: auto; aspect-ratio: var(--ratio); }
+}
+.builders .card:has(img[hidden]), .post:has(img[hidden]) { display: none; }
+
+@media (hover: hover) {
+  .button:hover { transform: translateY(-2px); filter: brightness(1.08); }
+  .arrows button:hover { background: rgb(255 255 255 / 18%); }
+  .card:hover { background: var(--ts-card); box-shadow: inset 0 0 0 1px var(--ts-line-strong); }
+}
+
+@media (max-width: 740px) {
+  .builders {
+    --gutter: 20px;
+    background: none;
+  }
+
+  .heading { text-align: center; flex-direction: column; align-items: center; gap: 22px; }
+  .heading h2 { font-size: min(10.26vw, 40px); line-height: 44px; }
+  .heading p { max-width: 350px; }
+  .button { position: relative; }
+  .button::after { content: ""; position: absolute; inset: -2px 0; }
+  /* Phone: the Figma's stack of five, not a wheel. */
+  .builders .arrows, .builders .track > [data-clone] { display: none; }
+  .builders .track {
+    display: grid;
+    grid-template-columns: minmax(0, 350px);
+    justify-content: center;
+    gap: 15px;
+    mask-image: none;
+    overflow: visible;
+  }
+  .builders .card { min-height: auto; }
+  .builders .card:nth-child(n+2 of :not([data-clone])):nth-child(-n+4 of :not([data-clone])) { min-height: 242px; }
+  .builders .card:nth-child(n+6 of :not([data-clone], :has(img[hidden]))) { display: none; }
+  .builders .card > p { -webkit-line-clamp: 2; }
+  .builders .author { font-size: 25px; }
+
+  .updates {
+    --width: min(314px, 100vw - 32px);
+    --gutter: min(45px, (100% - var(--width)) / 2 + 7px);
+  }
+  .updates h2 { font-size: 40px; padding: 1px 0 0; margin-bottom: -1px; }
+  .updates h2 span { max-width: 217px; }
+  .updates .heading { margin-bottom: 38px; }
+  .updates .heading p { margin-inline: auto; }
+  .track { --edge: none; }
+  .updates .track {
+    padding-right: calc(100% - var(--gutter) - var(--width));
+    scroll-padding-right: calc(100% - var(--gutter) - var(--width));
+  }
+  .updates .card > h3 { min-height: 2lh; -webkit-line-clamp: 2; }
+  .panel { --inner: 187px; }
+}
+
+@media (max-width: 360px) {
+  .updates { --gutter: calc((100% - var(--width)) / 2); }
+  .card { padding-inline: 18px; }
+  .author { font-size: 22px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button, .card, .arrows button { transition: none; }
+  .button:hover { transform: none; }
+  .track { scroll-behavior: auto; }
+}

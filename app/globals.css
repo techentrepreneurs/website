@@ -5,13 +5,12 @@
 
 @custom-variant dark (&:is(.dark *));
 
-@theme {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
-  --background: #121212;
+  --background: #0a0a0a;
   --foreground: #ffffff;
   --card: #121212;
   --card-foreground: #ffffff;
@@ -100,6 +99,60 @@
   --color-brand: var(--brand);
 }
 
+
+/*
+ * Hi-fi tokens, measured from the designer's Figma file (Tech Startups Design).
+ * Type is Inter Medium (500) throughout, with tracking that tightens as size grows.
+ * Owned by the lead: section builders use these and do not change them.
+ */
+:root {
+  font-optical-sizing: none;
+  --ts-rail: min(90vw, 1071px);
+  --ts-bg: #0a0a0a;                      /* Figma page fill */
+  --ts-text: #ffffff;
+  --ts-text-2: rgb(255 255 255 / 0.5);   /* body and secondary lines */
+  --ts-text-3: rgb(255 255 255 / 0.31);  /* tertiary, timestamps */
+  --ts-card: rgb(255 255 255 / 0.04);    /* card fill */
+  --ts-card-2: rgb(255 255 255 / 0.02);
+  --ts-line: rgb(255 255 255 / 0.06);    /* card and divider strokes, 5-8% in Figma */
+  --ts-line-strong: rgb(255 255 255 / 0.1);
+  --ts-online: #43cd53;                  /* presence dot, online counts */
+  --ts-mention: #a8b3f6;                 /* Discord mention/reaction blue text */
+  --ts-reaction-bg: #1d1e3f;             /* Discord reaction pill */
+  --ts-reaction-line: #6367e9;
+  --ts-radius-card: 24px;
+  --ts-radius-pill: 999px;
+  --ts-radius-inner: 15px;
+  --ts-max: 1200px;                      /* content width in the 1440 frame */
+}
+
+/* Each incoming section owns its gap, even when a feed is empty.
+   Interpolate the two Figma frames; keep the connector inside All in One. */
+.ts-home {
+  --range: clamp(0px, 100vw - 390px, 1050px);
+}
+
+.ts-home > section + section:not(#allinone, #builders) { margin-top: var(--gap-before, 0px); }
+.ts-home > #features { --gap-before: calc(72px + 53 * var(--range) / 1050); }
+.ts-home > #difference { --gap-before: calc(63px + 107 * var(--range) / 1050); }
+.ts-home > #builders { --gap-before: calc(106px + 23 * var(--range) / 1050); }
+.ts-home > #updates { --gap-before: calc(75px + 77 * var(--range) / 1050); }
+.ts-home > #build-in-public { --gap-before: calc(60px + 66 * var(--range) / 1050); }
+.ts-home > #events { --gap-before: calc(104px + 24 * var(--range) / 1050); }
+.ts-home > #success-stories { --gap-before: calc(73px + 57 * var(--range) / 1050); }
+.ts-home > #community { --gap-before: calc(67px + 44 * var(--range) / 1050); }
+.ts-home > #join { --gap-before: calc(31px + 90 * var(--range) / 1050); }
+
+@layer utilities {
+  /* Type scale from Figma (size / weight 500 / tracking / line height) */
+  .ts-display { font-size: clamp(2.6rem, 1.6rem + 3.4vw, 3.75rem); font-weight: 500; letter-spacing: -0.06em; line-height: 1.1; }
+  .ts-h2 { font-size: clamp(2.1rem, 1.5rem + 2vw, 3rem); font-weight: 500; letter-spacing: -0.06em; line-height: 1.09; }
+  .ts-h3 { font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.5rem); font-weight: 500; letter-spacing: -0.06em; line-height: 1.09; }
+  .ts-card-title { font-size: 1.5625rem; font-weight: 500; letter-spacing: -0.05em; line-height: 1.21; }
+  .ts-body { font-size: 1.0625rem; font-weight: 500; letter-spacing: -0.01em; line-height: 1.34; }
+  .ts-small { font-size: 1rem; font-weight: 400; letter-spacing: -0.01em; line-height: 1.21; }
+}
+
 @layer base {
   * {
     @apply border-border;
@@ -149,3 +202,12 @@
     animation: appearZoom 0.8s ease-out forwards;
   }
 }
+
+/* The skip link's target takes focus without drawing a ring around the whole page. */
+main[tabindex="-1"]:focus { outline: none; }
+
+/* The site header follows the page as a floating bar (components/hifi/Site.module.css).
+   Anchor jumps, Lenis glides and keyboard focus all stop this far below the top so
+   nothing lands under it: the bar's bottom edge (12px gap + 56px bar) plus 8px of air. */
+:root { --ts-nav-offset: 76px; }
+html { scroll-padding-top: var(--ts-nav-offset); }

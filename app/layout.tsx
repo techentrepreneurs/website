@@ -1,26 +1,17 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import { ThemeProvider } from "next-themes";
+import { Inter } from "next/font/google";
 import "./globals.css";
+import "@/components/hifi/motion/motion.css";
+import { Motion } from "@/components/hifi/motion/Motion";
+import { MOTION_GATE } from "@/components/hifi/motion/gate";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+export { metadata } from "./metadata";
+
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
+  axes: ["opsz"],
+  display: "swap",
 });
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-export const metadata: Metadata = {
-  title: "Tech Startups - techstartups.gg",
-  description:
-    "A community for tech founders, builders, and startups to connect, share progress, and grow together.",
-  icons: {
-    icon: "/favicon.ico",
-  },
-};
 
 export default function RootLayout({
   children,
@@ -28,13 +19,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased overflow-x-hidden`}
-      >
-        <ThemeProvider attribute="class" defaultTheme="dark" forcedTheme="dark">
-          {children}
-        </ThemeProvider>
+    // suppressHydrationWarning: the motion gate adds its class to <html> before React hydrates.
+    <html lang="en" className={`dark ${inter.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: MOTION_GATE }} />
+      </head>
+      <body className="antialiased overflow-x-clip">
+        {children}
+        <Motion />
       </body>
     </html>
   );
