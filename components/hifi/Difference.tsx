@@ -14,7 +14,6 @@ const cards = [
     Illustration: Channels,
   },
   {
-    // Confirm the current intro review process with Marco before publishing.
     title: "Democratic Invite System",
     description: "You join by vote. Your intro gets judged by peers. If you’re a fit, you’re in. If not, you can try again.",
     Illustration: Invitation,
