@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "../metadata";
 import { JoinCta } from "@/components/hifi/JoinCta";
 import { companyLogo } from "../profile-images";
 import { SiteHeader } from "@/components/hifi/SiteHeader";
@@ -9,12 +10,14 @@ import { connectDB } from "@/lib/db";
 import { CompanyMetadata } from "@/lib/models/CompanyMetadata";
 import { ChannelSubscription } from "@/lib/models/ChannelSubscription";
 import { longToNumber } from "@/lib/utils";
+import { isBuildPhase } from "@/lib/companies";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: "/directory",
   title: "Company Directory | Tech Startups",
   description:
-    "Search companies in the Tech Startups community, read their latest updates and visit their websites.",
-};
+    "Explore the startups built by Tech Startups members: see what each team makes, read their latest build-in-public updates and visit their sites.",
+});
 
 // Revalidate every 1 hour (3600 seconds)
 export const revalidate = 3600;
@@ -80,6 +83,9 @@ async function getCompanies(): Promise<Company[]> {
 
     return companiesWithCounts;
   } catch (error) {
+    // At build an empty list beats a failed deploy. At runtime throw, so a
+    // revalidation keeps the last good directory instead of caching an empty one.
+    if (!isBuildPhase) throw error;
     console.error("Error fetching companies:", error);
     return [];
   }
@@ -96,8 +102,9 @@ export default async function DirectoryPage() {
 
   return (
     <div className={inner.page}>
+      <a className={inner.skip} href="#main">Skip to content</a>
       <div className={inner.nav}><SiteHeader /></div>
-      <main className={inner.main}>
+      <main id="main" tabIndex={-1} className={inner.main}>
         <DirectoryList companies={entries} />
       </main>
       <JoinCta />

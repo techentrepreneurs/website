@@ -1,6 +1,6 @@
 .stories {
   /* The rail the heading and the active card share; the wheel runs past it to both edges. */
-  --gutter: max(20px, (100% - 1106px) / 2);
+  --gutter: max(20px, 5%, (100% - 1106px) / 2);
   --pitch-gap: 8px;
   --width: 440px;
   --arrow-gap: 0px;

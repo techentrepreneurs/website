@@ -39,7 +39,7 @@ export async function AllInOne() {
       <div className={styles.frame} data-reveal="window">
         <picture>
           <source
-            media="(max-width: 659px)"
+            media="(max-width: 939px)"
             srcSet="/hifi/inside/discord-mobile-640.webp 640w, /hifi/inside/discord-mobile.webp 1290w"
             sizes="(max-width: 440px) calc(100vw - 70px), 370px"
           />

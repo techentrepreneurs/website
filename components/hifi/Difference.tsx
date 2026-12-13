@@ -90,7 +90,7 @@ function Discussion() {
     <>
       <Message className={styles.question} name="James" text="What’s the best way to find inspiration?" />
       <div className={styles.thread}>
-        <div><span>Thread</span> 10+ messages</div>
+        <div><span aria-hidden="true" /> 10+ messages</div>
         <div className={styles.reply}>
           <Avatar name="louis" size={14} />
           <span>louis</span> What do you think about this

@@ -128,7 +128,7 @@
   object-fit: cover;
 }
 
-.member h3 span { color: var(--ts-text-2); }
+.member h3 span { color: rgb(255 255 255 / 36%); }
 
 .label {
   margin-block: 6.75px;

@@ -1,6 +1,6 @@
 .section {
   --heading: #e8e8e8;
-  width: min(1094px, 100% - 40px);
+  width: min(1094px, 90%, 100% - 40px);
   margin-inline: auto;
 }
 
@@ -190,7 +190,7 @@
   border-bottom-left-radius: 16px;
 }
 
-.thread > :first-child span { color: rgb(255 255 255 / 17%); }
+.thread > :first-child span::before { content: "Thread"; color: rgb(255 255 255 / 17%); }
 
 .reply {
   display: flex;
@@ -201,7 +201,7 @@
 
 .reply span {
   margin: 0 8.67px 0 4.33px;
-  color: #ac362d;
+  color: #e5655a;
   font-weight: 500;
   letter-spacing: -0.03em;
 }
@@ -255,7 +255,7 @@
   letter-spacing: -0.04em;
 }
 
-.applicant span { color: var(--ts-text-2); }
+.applicant span { color: rgb(255 255 255 / 36%); }
 
 .intro {
   margin-block: 6.24px;
@@ -331,7 +331,7 @@
   height: 63px;
   padding-top: 7px;
   border-radius: 12.25px;
-  color: var(--ts-text-3);
+  color: rgb(255 255 255 / 56%);
   font-size: 11.53px;
   background: rgb(255 255 255 / 15%);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 25%);
