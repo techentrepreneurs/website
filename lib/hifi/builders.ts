@@ -23,6 +23,7 @@ type Update = {
   date: string;
   title: string;
   image: string;
+  topAligned: boolean;
 };
 
 let warned = false;
@@ -165,7 +166,7 @@ function bestAttachment(attachments: IAttachment[]) {
   return best;
 }
 
-const readUpdates = cachedFeed<Update>("hifi-image-updates-v3", async (db) => {
+const readUpdates = cachedFeed<Update>("hifi-image-updates-v4", async (db) => {
   const [posts, companies] = await Promise.all([
     db.collection<ICompanyUpdate>("company_updates").find(
       {
@@ -197,13 +198,16 @@ const readUpdates = cachedFeed<Update>("hifi-image-updates-v3", async (db) => {
     const heading = lines.find((line) => /^(?:#{1,6} |\*\*)/.test(line));
     const title = plainText(heading || lines[0] || "");
     if (title.length < 6 || /^(?:test(?:ing)?(?: post| message)?|hello world)[\s\d!.]*$/i.test(title)) continue;
+    const { url, width, height } = post.attachments[index];
     candidates.push({
       name, avatar,
       company: links.get(String(post.original_channel_id)) ?? null,
       date: post.created_at.toISOString(),
       title: shorten(title.replace(/^(.{30,49}), .{10,}$/, "$1"), 54),
       image: "/api/hifi/update-image/" + post._id + "/" + index,
-      original: post.attachments[index].url,
+      // Keep the heading and key figures visible in nearly square screenshots.
+      topAligned: !!width && !!height && width / height < 1.2,
+      original: url,
     });
     seen.add(name);
     if (candidates.length === 16) break;
@@ -217,7 +221,10 @@ const readUpdates = cachedFeed<Update>("hifi-image-updates-v3", async (db) => {
     const url = media.get(original);
     return url && await available(url) ? card : null;
   }));
-  return cards.filter((card): card is Update => !!card);
+  const usable = cards.filter((card): card is Update => !!card);
+  // A failed CDN refresh must not replace the last good feed for an hour.
+  if (selected.length && !usable.length) throw new Error("No update images available");
+  return usable;
 });
 
 export async function getLiveUpdates() {
