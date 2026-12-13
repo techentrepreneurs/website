@@ -85,7 +85,7 @@ export function EventsList({ items }: { items: EventItem[] }) {
             <p className={styles.date}>{dateLabel}</p>
             <h3>{title}</h3>
             {description && <p>{description}</p>}
-            <a href={registerUrl} aria-label={`Register for ${title}`}>
+            <a href={registerUrl} target="_blank" rel="noopener noreferrer" aria-label={`Register for ${title} on Discord, opens in a new tab`}>
               Register
               <svg width="8" height="14" viewBox="0 0 8 14" fill="none" aria-hidden="true">
                 <path
