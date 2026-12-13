@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Geist_Mono, Inter } from "next/font/google";
-import { ThemeProvider } from "next-themes";
 import "./globals.css";
 
 const inter = Inter({
@@ -16,6 +15,13 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://techstartups.gg"),
+  openGraph: {
+    type: "website",
+    siteName: "Tech Startups",
+    images: [{ url: "/banner.png", width: 2298, height: 633 }],
+  },
+  twitter: { card: "summary_large_image", images: ["/banner.png"] },
   title: "Tech Startups - techstartups.gg",
   description:
     "A community for tech founders, builders, and startups to connect, share progress, and grow together.",
@@ -30,13 +36,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={`dark ${inter.variable} ${geistMono.variable}`}>
       <body
-        className={`${inter.variable} ${geistMono.variable} antialiased overflow-x-hidden`}
+        className="antialiased overflow-x-hidden"
       >
-        <ThemeProvider attribute="class" defaultTheme="dark" forcedTheme="dark">
-          {children}
-        </ThemeProvider>
+        {children}
       </body>
     </html>
   );
