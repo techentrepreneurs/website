@@ -49,6 +49,8 @@ export function Carousel({ label, children, focusable }: CarouselProps) {
   const track = useRef<HTMLDivElement>(null);
   const drag = useRef({ start: 0, left: 0, moved: false });
   const target = useRef<number | null>(null);
+  // The real card on the rail, counted from the first.
+  const active = useRef(0);
   const touching = useRef(false);
   const [looping, setLooping] = useState(false);
 
@@ -98,19 +100,36 @@ export function Carousel({ label, children, focusable }: CarouselProps) {
       window.clearTimeout(timer);
       if (touching.current || row.dataset.dragging) return;
       target.current = null;
-      settle(row);
+      const m = settle(row);
+      if (m?.count) {
+        const index = Math.round((row.scrollLeft - m.base) / m.pitch);
+        active.current = ((index % m.count) + m.count) % m.count;
+      }
     };
-    // Safari has no scrollend yet: a quiet moment after the last scroll event stands in.
-    const onScroll = () => {
+    const later = () => {
       window.clearTimeout(timer);
       timer = window.setTimeout(rest, 160);
     };
+    // Where scrollend exists, wait for it: a busy page can pause scroll events mid-glide.
+    // Safari has none yet, so there a quiet moment after the last scroll event stands in.
+    const native = "onscrollend" in window;
+    const onScroll = () => {
+      if (!native) later();
+    };
     const onTouch = (event: TouchEvent) => {
       touching.current = event.type === "touchstart";
-      if (!touching.current) onScroll();
+      if (!touching.current && !native) later();
     };
-    const observer = new ResizeObserver(onScroll);
+    // After any change of size (the window, late styles or fonts), the same card goes back
+    // on the rail. A resize mid-glide or under a finger waits for it to land.
+    const observer = new ResizeObserver(() => {
+      if (target.current !== null || touching.current || row.dataset.dragging) return later();
+      const m = measure(row);
+      if (m) row.scrollTo({ left: m.base + active.current * m.pitch, behavior: "instant" });
+    });
     observer.observe(row);
+    const first = row.querySelector<HTMLElement>(":scope > :not([data-clone])");
+    if (first) observer.observe(first);
     row.addEventListener("scroll", onScroll, { passive: true });
     row.addEventListener("scrollend", rest);
     row.addEventListener("touchstart", onTouch, { passive: true });

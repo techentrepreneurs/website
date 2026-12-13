@@ -213,9 +213,11 @@
 .updates .card > h3 { -webkit-line-clamp: 1; min-height: 1lh; }
 
 .panel {
+  --inner: 210px;
   display: grid;
   align-items: center;
-  height: 230px;
+  justify-items: center;
+  height: calc(var(--inner) + 20px);
   padding: 10px;
   border-radius: 10px;
   background: var(--ts-card);
@@ -227,6 +229,16 @@
 .panel[data-focus="top"] img { object-position: center top; }
 @media (min-width: 741px) {
   .panel[data-focus="bottom"] img { object-position: 50% 90%; }
+}
+
+/* A screenshot whose shape is far from the frame's sits whole on the frame's dark mat,
+   at its own shape, rather than being cropped to fill it. */
+.panel img { --w: min(100%, var(--inner) * var(--ratio)); }
+@media (min-width: 741px) {
+  .panel[data-wide="whole"] img { width: var(--w); height: auto; aspect-ratio: var(--ratio); }
+}
+@media (max-width: 740px) {
+  .panel[data-narrow="whole"] img { width: var(--w); height: auto; aspect-ratio: var(--ratio); }
 }
 .builders .card:has(img[hidden]), .post:has(img[hidden]) { display: none; }
 
@@ -277,7 +289,7 @@
     scroll-padding-right: calc(100% - var(--gutter) - var(--width));
   }
   .updates .card > h3 { min-height: 2lh; -webkit-line-clamp: 2; }
-  .panel { height: 207px; }
+  .panel { --inner: 187px; }
 }
 
 @media (max-width: 360px) {

@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { Carousel } from "./Carousel";
 import { getLiveUpdates } from "@/lib/hifi/builders";
 import { env } from "@/lib/env";
@@ -5,6 +6,15 @@ import { BuilderAvatar, BuilderImage } from "./BuilderImage";
 import { UpdateTime } from "./LiveUpdatesCard";
 import styles from "./Builders.module.css";
 import { Words } from "./motion/Words";
+
+// The image frame's inner shape on wide screens and on phones (Builders.module.css .panel).
+const FRAMES = { wide: 442 / 210, narrow: 244 / 187 };
+
+/** "whole" when filling the frame would cut off more than a tenth of the image. */
+function fit(ratio: number | null, frame: number) {
+  if (!ratio) return undefined;
+  return 1 - Math.min(ratio, frame) / Math.max(ratio, frame) > 0.1 ? "whole" : undefined;
+}
 
 export async function LiveUpdates() {
   const updates = await getLiveUpdates();
@@ -26,7 +36,13 @@ export async function LiveUpdates() {
             <UpdateTime date={post.date} />
           </div>
           <h3 className="ts-body">{post.title}</h3>
-          <div className={styles.panel} data-focus={post.focus}>
+          <div
+            className={styles.panel}
+            data-focus={post.focus}
+            data-wide={fit(post.ratio, FRAMES.wide)}
+            data-narrow={fit(post.ratio, FRAMES.narrow)}
+            style={post.ratio ? { "--ratio": post.ratio } as CSSProperties : undefined}
+          >
             <BuilderImage src={post.image} alt={post.title} width={442} height={210} />
           </div>
         </a>
