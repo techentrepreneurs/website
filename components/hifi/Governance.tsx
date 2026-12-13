@@ -2,7 +2,7 @@ import Image from "next/image";
 import { VotePanel } from "./governance-vote";
 import styles from "./Governance.module.css";
 
-const INTRO = "New members post an intro, and the community votes them in. Just peers.";
+const INTRO = "Every member is voted in by the community, not gatekeeping. Just peers.";
 const STEPS = [
   ["Submit Intro", "On Discord"],
   ["Auto Posted", "to #introductions"],
