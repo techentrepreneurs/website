@@ -34,7 +34,7 @@ export async function AllInOne() {
   return (
     <section id="allinone" className={styles.section} data-reveal-stage>
       <Connections />
-      <div className={styles.light} aria-hidden="true" data-reveal="fade" data-reveal-delay="700" />
+      <div className={styles.light} aria-hidden="true" data-light />
       <h2 className="ts-h2" data-reveal="words"><Words text="All in One Place." /></h2>
       <div className={styles.frame} data-reveal="window">
         <picture>

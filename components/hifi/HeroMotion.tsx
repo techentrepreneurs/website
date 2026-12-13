@@ -17,7 +17,7 @@ export function HeroMotion({ children }: { children: ReactNode }) {
     }
 
     function scroll() {
-      element.style.setProperty("--drift", `${Math.min(1, scrollY / innerHeight) * 14}px`);
+      element.style.setProperty("--drift", `${Math.min(1, scrollY / innerHeight) * 30}px`);
     }
 
     function reset() {

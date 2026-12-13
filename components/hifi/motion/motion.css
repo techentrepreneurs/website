@@ -32,6 +32,10 @@ html.lenis, html.lenis body { height: auto; }
   .ts-motion [data-intro="words"] .tsw {
     animation: ts-intro-word .9s var(--ts-out) calc(var(--at, 0ms) + var(--w) * 60ms) backwards;
   }
+  /* The header's light (Figma "Polygon 1") comes up with the page. */
+  @keyframes ts-dawn { from { opacity: .2; translate: -5% -14%; } }
+  .ts-motion #top::before { animation: ts-dawn 1.6s var(--ts-out) 80ms backwards; }
+
   .ts-motion [data-intro="panel"] {
     animation: ts-intro-panel 1.8s var(--ts-spring) var(--at, 0ms) backwards, ts-intro-fade 1.2s var(--ts-out) var(--at, 0ms) backwards;
   }
@@ -51,7 +55,8 @@ html.lenis, html.lenis body { height: auto; }
   .ts-motion [data-reveal="rise"]:not([data-in]),
   .ts-motion [data-reveal="lift"]:not([data-in]),
   .ts-motion [data-reveal="settle"]:not([data-in]),
-  .ts-motion [data-reveal="window"]:not([data-in]) { opacity: 0; }
+  .ts-motion [data-reveal="window"]:not([data-in]),
+  .ts-motion [data-reveal="step"]:not([data-in]) { opacity: 0; }
 
   /* Parents of the tilting reveals give them real depth. */
   .ts-motion [data-reveal-stage] { perspective: 1100px; }
@@ -65,6 +70,15 @@ html.lenis, html.lenis body { height: auto; }
   /* The big Discord window: rises and tips up to face the reader. */
   .ts-motion [data-reveal="window"]:not([data-in]) { translate: 0 90px; rotate: x 16deg; scale: .92; }
   .ts-motion [data-reveal="window"] { transform-origin: 50% 100%; }
+
+  /* A process, one step after another: each step lifts in, then the line from the
+     previous step draws across to it. */
+  .ts-motion [data-reveal="step"]:not([data-in]) { translate: 0 24px; }
+  .ts-motion [data-reveal="step"]::before {
+    transform-origin: left center;
+    transition: scale .7s cubic-bezier(.45, .05, .25, 1) calc(var(--rd, 0ms) + 260ms);
+  }
+  .ts-motion [data-reveal="step"]:not([data-in])::before { scale: 0 1; }
 
   /* Headings: word by word, out of a soft blur. */
   .ts-motion [data-reveal="words"] .tsw {
@@ -86,5 +100,41 @@ html.lenis, html.lenis body { height: auto; }
 @media print {
   [data-reveal], [data-reveal] .tsw, [data-intro], [data-intro] .tsw {
     opacity: 1 !important; translate: none !important; scale: none !important; rotate: none !important; filter: none !important; animation: none !important;
+  }
+}
+
+/* ---------- Light that travels with you ----------
+   Soft white pools (the Figma's own kind of light, at 5 to 7 percent) sit in the long dark
+   stretches between sections and drift slowly against the scroll, so the page reads as one
+   lit space. The designer's lights wake as their section arrives. Scroll-driven, so they run
+   off the main thread; browsers without scroll timelines keep them still. */
+@media (prefers-reduced-motion: no-preference) {
+  .ts-motion .ts-home { isolation: isolate; overflow-x: clip; }
+  .ts-motion .ts-home > :is(#difference, #updates, #events) { position: relative; }
+  .ts-motion .ts-home > :is(#difference, #updates, #events)::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    width: min(1080px, 120vw);
+    height: clamp(280px, 43vw, 520px);
+    background: radial-gradient(ellipse closest-side, rgb(255 255 255 / 5%), transparent);
+  }
+  .ts-motion .ts-home > #difference::before { left: -38%; top: -170px; rotate: 21deg; }
+  .ts-motion .ts-home > #updates::before { right: -28%; top: -180px; rotate: -18deg; }
+  .ts-motion .ts-home > #events::before { right: -49%; top: -145px; rotate: -18deg; }
+
+  @supports (animation-timeline: view()) {
+    .ts-motion .ts-home > :is(#difference, #updates, #events)::before,
+    .ts-motion #allinone [data-light] {
+      animation: ts-travel linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 90%;
+    }
+    @keyframes ts-travel {
+      0% { opacity: .15; translate: 0 -66px; }
+      45% { opacity: 1; }
+      100% { opacity: .2; translate: 0 120px; }
+    }
   }
 }

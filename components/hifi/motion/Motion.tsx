@@ -27,6 +27,26 @@ function sameDocumentHash(link: HTMLAnchorElement) {
   return document.getElementById(decodeURIComponent(url.hash.slice(1)));
 }
 
+// A panel that scrolls on its own in the wheel's direction keeps that wheel natively: the
+// privacy page's contents for up and down, a carousel or wide table for a sideways trackpad
+// swipe. (Lenis's allowNestedScroll does this too, but it also caught vertical wheels over
+// the carousels, stalling the page and then jumping it in native steps.)
+let sideways = false;
+function noteWheel(event: WheelEvent) {
+  sideways = Math.abs(event.deltaX) > Math.abs(event.deltaY);
+}
+
+const roomAcross = (node: HTMLElement) => node.scrollWidth - node.clientWidth > 1;
+const roomDown = (node: HTMLElement) => node.scrollHeight - node.clientHeight > 1;
+
+function scrollsOnItsOwn(node: HTMLElement) {
+  // A carousel is only ever a sideways scroller, even while its cards rise into place and
+  // briefly overhang its bottom edge (which makes it scrollable downwards for a moment).
+  if (sideways ? !roomAcross(node) : !roomDown(node) || roomAcross(node)) return false;
+  const overflow = getComputedStyle(node)[sideways ? "overflowX" : "overflowY"];
+  return overflow === "auto" || overflow === "scroll";
+}
+
 function startSmoothScroll() {
   const lenis = new Lenis({
     lerp: 0.1,
@@ -34,10 +54,12 @@ function startSmoothScroll() {
     syncTouch: false,
     autoRaf: true,
     autoToggle: true,
-    allowNestedScroll: true,
     stopInertiaOnNavigate: true,
+    prevent: scrollsOnItsOwn,
   });
   current = lenis;
+  // Capture runs before Lenis hears the wheel, so prevent() knows the gesture's direction.
+  window.addEventListener("wheel", noteWheel, { capture: true, passive: true });
 
   function onClick(event: MouseEvent) {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -57,6 +79,7 @@ function startSmoothScroll() {
 
   return () => {
     document.removeEventListener("click", onClick);
+    window.removeEventListener("wheel", noteWheel, { capture: true });
     lenis.destroy();
     if (current === lenis) current = undefined;
   };
@@ -90,7 +113,7 @@ function startReveals() {
         return Math.abs(ra.top - rb.top) > 24 ? ra.top - rb.top : ra.left - rb.left;
       });
 
-    // An element brings the reveals nested inside it along, each after its own delay.
+    // A carousel card brings the reveals nested inside it along, each after its own delay.
     function arrive(element: HTMLElement, delay: number) {
       show(element, delay);
       for (const inner of element.querySelectorAll<HTMLElement>("[data-reveal]")) {
@@ -102,7 +125,7 @@ function startReveals() {
       observer.unobserve(target);
       // Things that come into view together (a row of cards) arrive one after another.
       const base = delayOf(target) + Math.min(order, 4) * 80;
-      if (!target.hasAttribute("data-reveal-group")) return arrive(target, base);
+      if (!target.hasAttribute("data-reveal-group")) return show(target, base);
 
       // A carousel: the cards in view arrive in turn; the ones still off to the side arrive
       // with the last, so a swipe never meets an empty slot.
@@ -120,9 +143,9 @@ function startReveals() {
   const watched = new WeakSet<Element>();
   function watch(scope: ParentNode) {
     for (const element of scope.querySelectorAll<HTMLElement>("[data-reveal-group], [data-reveal]")) {
-      // Children of a group or of another reveal arrive with it.
       if (watched.has(element) || element.hasAttribute("data-in")) continue;
-      if (element.parentElement?.closest("[data-reveal-group], [data-reveal]")) continue;
+      // A carousel's cards arrive with their carousel; everything else on its own cue.
+      if (element.parentElement?.closest("[data-reveal-group]")) continue;
       watched.add(element);
       observer.observe(element);
     }

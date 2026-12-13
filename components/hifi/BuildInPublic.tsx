@@ -21,7 +21,7 @@ function ChannelTiles() {
 export async function BuildInPublic() {
   const stats = await getDiscordStats();
   return (
-    <section id="build-in-public" className={styles.band} aria-labelledby="build-title">
+    <section id="build-in-public" className={styles.band} aria-labelledby="build-title" data-reveal="frame">
       <div className={styles.frame}>
         <div className={styles.heading}>
           <h2 id="build-title" className="ts-display" data-reveal="words"><Words text="Build in public." /><br /><Words text="With people who actually get it." from={3} /></h2>

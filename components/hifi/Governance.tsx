@@ -95,7 +95,7 @@ function Badge({ status }: { status: (typeof MEMBERS)[number]["status"] }) {
 
 export function Governance() {
   return (
-    <section id="community" className={styles.community} aria-labelledby="community-title">
+    <section id="community" className={styles.community} aria-labelledby="community-title" data-reveal="frame">
       <header id="governance">
         <h2 id="community-title" className="ts-display" data-reveal="words">
           <Words text="Governance by Community" />
@@ -127,7 +127,7 @@ export function Governance() {
       </VotePanel>
       <ol className={styles.steps}>
         {STEPS.map(([title, detail], i) => (
-          <li key={title} data-reveal="rise">
+          <li key={title} data-reveal="step" data-reveal-delay={String(i * 140)}>
             <span className={styles.number} aria-hidden="true">
               {i + 1}
             </span>

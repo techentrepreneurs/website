@@ -385,3 +385,21 @@
   .art { aspect-ratio: 290 / 183; }
   .scene { width: 290px; transform: scale(tan(atan2(100cqw, 290px))); }
 }
+
+/* Inside each scene the layers float at their own depths as the card passes. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    :global(.ts-motion) .art { view-timeline-name: --art; }
+    :global(.ts-motion) :is(.column, .online) {
+      animation: depth linear both;
+      animation-timeline: --art;
+    }
+    :global(.ts-motion) .column:nth-child(odd) { --depth: -18px; }
+    :global(.ts-motion) .column:nth-child(even) { --depth: 9px; }
+    :global(.ts-motion) .online { --depth: -11px; }
+    @keyframes depth {
+      from { translate: 0 var(--depth, 12px); }
+      to { translate: 0 calc(-1 * var(--depth, 12px)); }
+    }
+  }
+}

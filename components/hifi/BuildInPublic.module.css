@@ -336,3 +336,25 @@
   .members { height: 78.8em; }
   .member + .member { margin-top: 2.53em; }
 }
+
+/* When the band arrives its two rules draw out from the centre across the page, and the
+   conversation and member list inside the window drift at their own depths. */
+@media (prefers-reduced-motion: no-preference) {
+  :global(.ts-motion) .band[data-reveal] :is(.heading, .window)::before {
+    transition: scale 1.3s cubic-bezier(.45, .05, .25, 1) var(--rd, 0ms);
+  }
+  :global(.ts-motion) .band[data-reveal] .window::before { transition-delay: calc(var(--rd, 0ms) + 280ms); }
+  :global(.ts-motion) .band[data-reveal]:not([data-in]) :is(.heading, .window)::before { scale: 0 1; }
+
+  @supports (animation-timeline: view()) {
+    :global(.ts-motion) :is(.conversation, .members) {
+      animation: drift linear both;
+      animation-timeline: view();
+    }
+    :global(.ts-motion) .members { --offset: .85em; }
+    @keyframes drift {
+      from { translate: 0 var(--offset, 1.1em); }
+      to { translate: 0 calc(-1 * var(--offset, 1.1em)); }
+    }
+  }
+}
