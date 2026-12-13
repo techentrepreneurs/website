@@ -1,5 +1,7 @@
 import { unstable_cache } from "next/cache";
 import { connectDB } from "@/lib/db";
+import { hasFileStore } from "./access";
+import { fileUrl } from "./fileUrl";
 
 /**
  * Reads the retired-company archive: database `discord_archive` on the site's
@@ -87,6 +89,7 @@ export const listCompanies = unstable_cache(
 export interface ArchivePerson {
   id: string;
   name: string;
+  /** A URL, ready to use. */
   avatar: string | null;
   bot: boolean;
 }
@@ -142,6 +145,12 @@ export interface ArchiveDetail {
 
 const SHOWN_TYPES = new Set([0, 19, 20, 23]);
 
+/** The archived avatar, or Discord's own link when no file store is set (it works until they change it). */
+function avatarUrl(user: Doc | undefined, raw: Doc) {
+  if (hasFileStore() && user?.avatar_file?.key && !user.avatar_file.missing) return fileUrl(user.avatar_file.key);
+  return raw.avatar ? `https://cdn.discordapp.com/avatars/${raw.id}/${raw.avatar}.png?size=128` : null;
+}
+
 function personName(user: Doc | undefined, raw: Doc) {
   return user?.member?.nick || raw.global_name || raw.username || "Former member";
 }
@@ -154,7 +163,8 @@ function fileType(contentType: string | undefined, name: string): ArchiveFile["t
 
 function toMessage(doc: Doc, people: Record<string, ArchivePerson>): ArchiveMessage {
   const raw = doc.raw;
-  const files = (doc.files ?? []) as Doc[];
+  // With no file store configured, show text only rather than broken images.
+  const files = (hasFileStore() ? doc.files ?? [] : []) as Doc[];
   const stored = (kind: string, match: (f: Doc) => boolean) =>
     files.find((f) => f.kind === kind && !f.missing && match(f))?.key as string | undefined;
 
@@ -240,7 +250,7 @@ export async function getCompany(id: string): Promise<ArchiveDetail | null> {
     people[raw.id] ??= {
       id: raw.id,
       name: personName(user, raw),
-      avatar: user?.avatar_file && !user.avatar_file.missing ? user.avatar_file.key : null,
+      avatar: avatarUrl(user, raw),
       bot: Boolean(raw.bot || d.raw.webhook_id),
     };
   }

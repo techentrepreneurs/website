@@ -112,7 +112,7 @@ function Body({ message, labels }: { message: ArchiveMessage; labels: Record<str
 
 export function Message({ message, people, labels, reply = false }: Props) {
   const author = people[message.author];
-  const avatar = author?.avatar ? fileUrl(author.avatar) : null;
+  const avatar = author?.avatar ?? null;
   const name = author?.name ?? "Former member";
   const header = (
     <header>
@@ -149,7 +149,7 @@ export function Message({ message, people, labels, reply = false }: Props) {
           <summary>
             <span className={styles.faces} aria-hidden="true">
               {[...new Set(thread.messages.map((m) => m.author))].slice(0, 3).map((id) => (
-                <AuthorAvatar key={id} src={people[id]?.avatar ? fileUrl(people[id].avatar!) : null} name={people[id]?.name ?? "?"} />
+                <AuthorAvatar key={id} src={people[id]?.avatar ?? null} name={people[id]?.name ?? "?"} />
               ))}
             </span>
             {thread.messages.length} {thread.messages.length === 1 ? "reply" : "replies"}

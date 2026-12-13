@@ -12,9 +12,7 @@ export function period(first: string | null, last: string | null) {
 export const dayLabel = (iso: string) => day.format(new Date(iso));
 export const monthLabel = (iso: string) => heading.format(new Date(iso));
 
-export function fileUrl(key: string) {
-  return `/archive/file/${key.split("/").map(encodeURIComponent).join("/")}`;
-}
+export { fileUrl } from "@/lib/archive/fileUrl";
 
 export function size(bytes: number) {
   return bytes >= 1e6 ? `${(bytes / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1e3))} KB`;

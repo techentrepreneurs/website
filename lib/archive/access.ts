@@ -22,6 +22,16 @@ export function memberRoleIds() {
   return (process.env.ARCHIVE_MEMBER_ROLE_IDS ?? "").split(",").map((id) => id.trim()).filter(Boolean);
 }
 
+/** Whether archived files (images, videos, avatars) have somewhere to be served from. */
+export function hasFileStore() {
+  const env = process.env;
+  return Boolean(
+    env.ARCHIVE_FILES_URL ||
+      env.ARCHIVE_FILES_DIR ||
+      (env.ARCHIVE_S3_ENDPOINT && env.ARCHIVE_S3_BUCKET && env.ARCHIVE_S3_KEY_ID && env.ARCHIVE_S3_SECRET)
+  );
+}
+
 const encoder = new TextEncoder();
 
 async function hmac(value: string) {
