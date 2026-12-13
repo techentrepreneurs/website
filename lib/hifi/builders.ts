@@ -24,6 +24,8 @@ type Update = {
   title: string;
   image: string;
   focus: "top" | "bottom" | undefined;
+  /** The image's width over its height, when Discord recorded its size. */
+  ratio: number | null;
 };
 
 let warned = false;
@@ -166,7 +168,7 @@ function bestAttachment(attachments: IAttachment[]) {
   return best;
 }
 
-const readUpdates = cachedFeed<Update>("hifi-image-updates-v5", async (db) => {
+const readUpdates = cachedFeed<Update>("hifi-image-updates-v6", async (db) => {
   const [posts, companies] = await Promise.all([
     db.collection<ICompanyUpdate>("company_updates").find(
       {
@@ -209,6 +211,7 @@ const readUpdates = cachedFeed<Update>("hifi-image-updates-v5", async (db) => {
       // screenshots prefer the top, where the headline figures live.
       focus: String(post._id) === "6aff91a1bf07578f30171702" ? "bottom"
         : width && height && width / height < 1.4 ? "top" : undefined,
+      ratio: width && height ? width / height : null,
       original: url,
     });
     seen.add(name);
