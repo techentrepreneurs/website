@@ -32,6 +32,16 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // The company share card reads its font and brand art from disk at render time;
+  // tracing does not find them, so ship them with the function explicitly.
+  outputFileTracingIncludes: {
+    "/company/**": [
+      "./app/company/[[]slug]/Inter-Medium.ttf",
+      "./public/hifi/hero/logo.svg",
+      "./public/hifi/hero/globe.svg",
+      "./public/tech-startups.png",
+    ],
+  },
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "i.imgur.com" },
