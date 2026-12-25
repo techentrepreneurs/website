@@ -22,6 +22,8 @@ function open(window: HTMLElement, room: string) {
     if (chosen) reveal(tab);
   }
   for (const pane of window.querySelectorAll<HTMLElement>("[role=tabpanel]")) pane.hidden = pane.dataset.pane !== room;
+  const feed = window.querySelector<HTMLElement>("[data-feed]");
+  if (feed) { delete feed.dataset.scrolled; feed.scrollTop = 0; }
 }
 
 function slide(window: HTMLElement, to: "list" | "chat") {
@@ -57,6 +59,20 @@ function key(event: KeyboardEvent<HTMLElement>) {
   next.focus({ preventScroll: true });
 }
 
+/** The feed opens on whole messages; a pointer or a tab into it lets the older ones in,
+    before the browser decides what a scroll there should move. */
+function unroll({ target }: { target: EventTarget }) {
+  const feed = (target as Element).closest<HTMLElement>("[data-feed]");
+  if (!feed || "scrolled" in feed.dataset) return;
+  feed.dataset.scrolled = "";
+  feed.scrollLeft = 0;
+  if (target instanceof HTMLButtonElement) target.scrollIntoView({ block: "nearest" });
+}
+
 export function RoomSwitcher({ className, children }: { className: string; children: ReactNode }) {
-  return <div className={className} onClick={click} onKeyDown={key}>{children}</div>;
+  return (
+    <div className={className} onClick={click} onKeyDown={key} onPointerOver={unroll} onFocus={unroll}>
+      {children}
+    </div>
+  );
 }

@@ -5,6 +5,7 @@ import remarkGfm from "remark-gfm";
 import { getPosts, getRooms, roleColor, shortDate, type Post, type Room } from "@/lib/hifi/rooms";
 import { BuilderImage } from "./BuilderImage";
 import { getDiscordStats } from "./discordStats";
+import { Crowd } from "./DiscordScene";
 import { RoomSwitcher } from "./RoomSwitcher";
 import { JoinLink } from "./SiteBrand";
 import styles from "./DiscordWindow.module.css";
@@ -167,7 +168,7 @@ function Pane({ room, posts, first }: { room: Room; posts: Post[]; first: boolea
     >
       <PaneHeader name={room.name} emoji={room.emoji} />
       {feed ? (
-        <div className={`${styles.log} ${styles.feed}`}>
+        <div className={`${styles.log} ${styles.feed}`} data-feed="">
           {posts.slice(0, 4).map((each) => <Card key={each.id} post={each} />)}
         </div>
       ) : post ? (
@@ -207,13 +208,8 @@ function Members({ stats }: { stats: Stats }) {
         </Fragment>
       ))}
       <div className={styles.role}>Online{stats && <span>{stats.online.toLocaleString("en-US")}</span>}</div>
-      {/* Everyone else stays unnamed, the way people blur a screenshot before sharing it. */}
-      {[72, 104, 58, 88, 120, 66, 96, 80, 110, 62, 90].map((width, i) => (
-        <div key={i} className={styles.member}>
-          <i className={styles.face} style={{ "--n": i } as React.CSSProperties} />
-          <b style={{ "--w": width } as React.CSSProperties} />
-        </div>
-      ))}
+      {/* Everyone else is there without a name: a drawn picture each. */}
+      <Crowd faces={Array.from({ length: 32 }, (_, i) => (i * 11 + 8) % 32)} />
     </div>
   );
 }

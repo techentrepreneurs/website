@@ -1,4 +1,4 @@
-import { BlurredName, Face } from "./DiscordScene";
+import { Face } from "./DiscordScene";
 import { getPosts, getRooms, roleColor, type Post } from "@/lib/hifi/rooms";
 import { getServerFacts } from "@/lib/hifi/serverFacts";
 import styles from "./InsideServer.module.css";
@@ -19,17 +19,16 @@ const copy = {
   },
 };
 
+// The pictures that read best this small, laid out so twins never sit near each other.
+const WALL = [0, 1, 2, 3, 5, 6, 7, 8, 9, 10, 12, 14, 15, 18, 20, 21, 22, 23, 24, 25, 27, 28, 29, 31];
+
 function Members({ count }: { count?: string }) {
   return (
     <>
       <div className={styles.wall}>
-        {["left", "middle", "right", "near", "far"].map((column, c) => (
-          <div key={column} className={styles.column}>
-            {Array.from({ length: 8 }, (_, row) => (
-              <div key={row} className={styles.user}>
-                {[0, 9].map((step) => <span key={step}><Face n={(c * 5 + row * 3 + step) % 16} /></span>)}
-              </div>
-            ))}
+        {Array.from({ length: 8 }, (_, strip) => (
+          <div key={strip} className={styles.strip}>
+            {Array.from({ length: 7 }, (_, row) => <span key={row}><Face n={WALL[(strip * 9 + row * 4) % WALL.length]} /></span>)}
           </div>
         ))}
       </div>
@@ -38,38 +37,41 @@ function Members({ count }: { count?: string }) {
   );
 }
 
-/** Builders' own rooms, by name, around the newest one to post. */
-function Channels({ names }: { names: string[] }) {
-  const [lead, ...rest] = names.length ? names : ["builder-updates", "be-a-builder"];
-  const rows = [[0, 1, 2], [3, null, 4], [5, 6, 7]];
+/** The builder's room that posted last, raised over its newest message, with two more rooms behind. */
+function Channels({ names, post }: { names: string[]; post?: Post }) {
+  const [lead = "builder-updates", next = "be-a-builder", far = "main"] = names;
   return (
-    <div className={styles.tiles}>
-      {rows.map((row, r) => (
-        <div key={r}>
-          {row.map((n, i) => {
-            const name = n === null ? lead : rest[n % rest.length];
-            return <span key={i} data-lead={n === null || undefined}><b>#</b> {name}</span>;
-          })}
+    <>
+      <div className={styles.pill}><b>#</b> {far}</div>
+      <div className={styles.pill}><b>#</b> {next}</div>
+      <div className={styles.tile}>
+        <i />
+        <span><b>#</b> {lead}</span>
+      </div>
+      {post && (
+        <div className={styles.message}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={post.avatar} width={26} height={26} alt="" loading="lazy" />
+          <p><strong style={{ color: roleColor(post.author) }}>{post.author}</strong>{post.title}</p>
         </div>
-      ))}
-    </div>
+      )}
+    </>
   );
 }
 
+/** The newest update whole, with the ones before it threaded behind. */
 function Updates({ posts }: { posts: Post[] }) {
-  return Array.from({ length: 3 }, (_, i) => {
-    const post = posts[i];
-    return (
-      <div className={styles.update} key={i}>
+  return posts.slice(0, 3).map((post, i) => (
+    <div className={styles.update} key={post.id}>
+      {i === 0 && <p>{post.title}</p>}
+      <div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {post ? <img src={post.avatar} width={21} height={21} alt="" loading="lazy" /> : <Face n={i} className={styles.blank} />}
-        <div>
-          <strong style={post && { color: roleColor(post.author) }}>{post?.author ?? <BlurredName n={i} />}</strong>
-          {post?.title ?? <BlurredName n={i + 1} />}
-        </div>
+        <img src={post.avatar} width={18} height={18} alt="" loading="lazy" />
+        <strong style={{ color: roleColor(post.author) }}>{post.author}</strong>
+        <span>#{post.channel}</span>
       </div>
-    );
-  });
+    </div>
+  ));
 }
 
 export async function InsideServer() {
@@ -78,8 +80,8 @@ export async function InsideServer() {
   const names = [...new Set([...posts.map(({ channel }) => channel), ...open])];
   const cards = [
     { ...copy.members, count: facts.inside, art: <Members count={facts.inside} /> },
-    { ...copy.builders, count: facts.channels, art: <Channels names={names} /> },
-    // The hero already shows the newest one.
+    { ...copy.builders, count: facts.channels, art: <Channels names={names} post={posts[0]} /> },
+    // The card beside it already shows the newest one.
     { ...copy.updates, count: facts.updates, art: <Updates posts={posts.slice(1)} /> },
   ];
 

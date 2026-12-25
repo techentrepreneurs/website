@@ -265,7 +265,14 @@
 }
 /* Newest first in the page, drawn from the bottom up: the feed rests on its newest card, like any chat. */
 .feed { flex-direction: column-reverse; }
-.feed > * { flex: none; }
+.feed > * { flex: none; width: 100%; }
+/* Until someone reaches for it, a message that wouldn't fit whole wraps out of view. */
+.feed:not([data-scrolled]) { flex-wrap: wrap; align-content: flex-start; }
+@media (prefers-reduced-motion: no-preference) {
+  .feed[data-scrolled] > * { animation: arrive .3s both; }
+  @keyframes arrive { from { opacity: var(--from, 0); } }
+  .feed[data-scrolled] > :nth-child(-n + 2) { --from: 1; }
+}
 
 .day { display: flex; align-items: center; gap: .6em; font-size: .75em; font-weight: 600; color: #90919a; }
 .day::before, .day::after { content: ""; flex: 1; height: 1px; background: var(--ts-line-strong); }
@@ -280,7 +287,7 @@
 .author time { margin-left: .35em; font-size: .75em; font-weight: 500; color: #90919a; }
 
 .embed {
-  max-width: 33em;
+  max-width: 36em;
   margin-top: .3em;
   padding: .75em 1em .8em;
   border-radius: .5em;
@@ -294,6 +301,8 @@
 .embed li { position: relative; padding-left: 1em; }
 .embed li + li { margin-top: .3em; }
 .embed li::before { content: "•"; position: absolute; left: .1em; }
+/* The third point shows only where the feed has the height for it. */
+.embed li:nth-child(3) { display: none; }
 .embed small { display: block; margin-top: .55em; font-size: .75em; color: #90919a; }
 
 .view {
@@ -356,24 +365,12 @@
 .members { min-height: 0; overflow: hidden; padding: .1em .5em 0; background: #0b0b0e; box-shadow: inset 1px 0 var(--ts-line), inset 0 1px var(--ts-line); }
 .role { display: flex; align-items: center; gap: .4em; padding: 1.5em .55em .35em; font-size: .875em; font-weight: 500; color: #90919a; }
 .member { display: flex; align-items: center; gap: .75em; height: 2.75em; padding: 0 .5em; font-weight: 500; }
-.member :is(img, .face) { flex: none; width: 2em; height: 2em; border-radius: 50%; }
+.member img { flex: none; width: 2em; height: 2em; border-radius: 50%; }
 .member span { line-height: 1.2; }
 .member small { display: block; font-size: .75em; color: #90919a; }
 .member[data-role="Admin"] { color: #f0605d; }
 .member[data-role="Mods"] { color: #5fae87; }
-.face { position: relative; background: url(/hifi/discord/faces.webp) calc(var(--n) * 100% / 15) 0 / auto 100%; }
-.face::after {
-  content: "";
-  position: absolute;
-  right: -.1em;
-  bottom: -.1em;
-  width: .625em;
-  height: .625em;
-  border-radius: 50%;
-  background: var(--ts-online);
-  box-shadow: 0 0 0 .19em #0b0b0e;
-}
-.member b { width: calc(var(--w) / 16 * 1em); height: .8em; border-radius: .4em; background: #8d8e97; opacity: .38; filter: blur(.2em); }
+.members > div:last-child { --across: 4; --gap: 1.35em 1.8em; --behind: #0b0b0e; padding: .5em .55em 0; }
 
 /* ---------- Narrower windows: the member list folds away, as it does in the app ---------- */
 
@@ -382,10 +379,11 @@
   .deck { grid-template-columns: 20em minmax(0, 1fr); }
   .members { display: none; }
   .icons > .glyph:nth-child(4) { color: inherit; }
+  .embed li:nth-child(3) { display: list-item; }
 }
 
 @media (max-width: 899px) {
-  .window { --design: 800; aspect-ratio: 800 / 720; }
+  .window { --design: 800; aspect-ratio: 800 / 740; }
   .deck { grid-template-columns: 18em minmax(0, 1fr); }
   .toolbar { padding-right: 9.5em; }
   .icons span { display: none; }
@@ -468,6 +466,7 @@
   .avatar, .bot { width: 2.25em; height: 2.25em; }
   .words h3 { font-size: 1.3em; }
   .view { height: 2.85em; }
+  .embed li:nth-child(3) { display: none; }
   .composer { margin-bottom: 1.4em; font-size: .875em; }
   .composer span { display: none; }
 }

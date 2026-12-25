@@ -19,7 +19,7 @@ export async function getTiles() {
   return TILES.filter(([name]) => names.includes(name));
 }
 
-/** Which of the drawn pictures (0 to 15) or server icons (0 to 7) to show. */
+/** Which of the drawn pictures (0 to 31) or server icons (0 to 7) to show. */
 const pick = (n: number) => ({ "--n": n }) as CSSProperties;
 
 export function ServerRail({ styles }: SceneProps) {
@@ -40,13 +40,14 @@ export function ServerRail({ styles }: SceneProps) {
   );
 }
 
-/** Members stay unnamed: a drawn picture, and a name blurred the way people blur a screenshot. */
+/** Members stay unnamed, so a drawn picture stands in for each and no name is hinted at. */
 export function Face({ n, className = "" }: { n: number; className?: string }) {
   return <i className={`${scene.face} ${className}`} style={pick(n)} />;
 }
 
-export function BlurredName({ n }: { n: number }) {
-  return <b className={scene.name} style={{ "--w": `${[4.6, 6.2, 3.8, 5.4, 4.2, 5.9][n % 6]}em` } as CSSProperties} />;
+/** A crowd of them, each online. The parent sets the columns and gap. */
+export function Crowd({ faces }: { faces: number[] }) {
+  return <div className={scene.crowd}>{faces.map((n) => <span key={n}><Face n={n} /></span>)}</div>;
 }
 
 /** Alper's own words from his December 15 update, which is public on the site, over the title it
@@ -80,20 +81,15 @@ export function OnlineLabel({ count }: { count?: number }) {
   return <span>{count !== undefined && <strong>{count.toLocaleString("en-US")} </strong>}online members</span>;
 }
 
+const CROWD = [8, 0, 16, 9, 26, 3, 20, 1, 12, 30, 4, 18, 23, 2, 28, 6, 17, 13, 24, 5];
+
 export function OnlineMembers({ styles, count, rows = 4 }: SceneProps & { count?: number; rows?: number }) {
   return (
     <div className={styles.members}>
       <div className={styles.online}>
         <OnlineLabel count={count} />
       </div>
-      <div className={styles.people}>
-        {[8, 0, 9, 3, 2].slice(0, rows).map((face, row) => (
-          <div className={styles.member} key={face}>
-            <span><Face n={face} /></span>
-            <BlurredName n={row} />
-          </div>
-        ))}
-      </div>
+      <Crowd faces={CROWD.slice(0, rows * 4)} />
     </div>
   );
 }

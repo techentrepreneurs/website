@@ -201,13 +201,13 @@
   gap: .87em;
   height: 11.8em;
   border-radius: 1.48em;
-  color: var(--ts-text-3);
+  color: rgb(232 232 232 / 48%);
 }
 
 .channels i {
   width: 2.8em;
   height: 2.8em;
-  background: rgb(255 255 255 / 20%);
+  background: rgb(255 255 255 / 36%);
   mask-size: contain;
 }
 .channels span { font-size: 1.394em; }
@@ -243,33 +243,7 @@
 
 .online > span { font-size: 1.83em; letter-spacing: -.01em; }
 .online strong { font-weight: 600; color: var(--ts-online); }
-.members::after {
-  content: "";
-  position: absolute;
-  top: 8.15em;
-  right: 2.15em;
-  height: 7em;
-  width: .6em;
-  border-radius: 1em;
-  background: var(--ts-line);
-}
-
-.member { display: flex; align-items: center; gap: 1.3em; }
-.member + .member { margin-top: 2.6em; }
-.member > span { width: 4.4em; position: relative; }
-.member > span::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  right: 0;
-  width: 1.2em;
-  height: 1.2em;
-  background: var(--ts-online);
-  box-shadow: 0 0 0 .35em #202020;
-  border-radius: 50%;
-}
-
-.member > b { font-size: 1.83em; }
+.members > div:last-child { --gap: 2em 2.1em; --behind: #202020; }
 
 @media (max-width: 740px) {
   .frame {
@@ -303,7 +277,6 @@
   .conversation p { font-size: 2.5em; }
   .composer { margin-top: 1.4em; font-size: 2.75em; }
   .members { height: 78.8em; }
-  .member + .member { margin-top: 2.53em; }
 }
 
 /* When the band arrives its two rules draw out from the centre across the page, and the
