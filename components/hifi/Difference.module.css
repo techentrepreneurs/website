@@ -108,15 +108,15 @@
 }
 
 /* Grazing top light and a much softer, darker rear plane. */
-.audience, .sidebar, .main, .role,
-.front, .permission > .message, .update, .rules span:first-child {
+.audience, .sidebar, .main,
+.front, .permission > .message, .rules span:first-child {
   position: absolute;
   border-radius: 21px;
   background: linear-gradient(119deg, #ffffff0a, transparent 70%), #191919;
   box-shadow: inset 0 0 0 1px #ffffff0d, -10px 24px 26px #0003;
 }
 
-.front, .update, .rules span:first-child {
+.front, .rules span:first-child {
   background: radial-gradient(ellipse at 18% 0, #ffffff12, transparent 78%), #202020;
   box-shadow: inset 0 1px 0 #ffffff1a, inset 0 0 0 1px #ffffff0a, -12px 24px 20px #0005;
 }
@@ -138,7 +138,7 @@
   font-weight: 600;
 }
 
-.scene strong, .sidebar span, .people, .room, .approved, .thread, .role, .rules span {
+.scene strong, .sidebar span, .people, .room, .approved, .thread, .rules span {
   display: flex;
   align-items: center;
   gap: 9px;
@@ -337,50 +337,49 @@
   width: 278px;
 }
 
-/* The same person wears the role and shares their work. */
-.role {
-  inset: 25px -6px 61px 44px;
-  align-items: flex-start;
-  padding: 18px 24px;
-  gap: 14px;
-  font-size: 19px;
-}
-
-.role span {
-  display: block;
-  width: fit-content;
-  margin-top: 4px;
-  border-radius: 7px;
-  padding: 3px 9px;
+/* The people who run it, each with what they build. */
+.mods > span {
+  position: absolute;
+  top: 12px;
+  left: 58px;
+  border-radius: 9px;
+  padding: 4px 11px;
   color: var(--ts-mention);
   background: var(--ts-reaction-bg);
   box-shadow: inset 0 0 0 1px #6367e975;
-  font-size: 14px;
+  font-size: 14.5px;
 }
 
-.update {
-  top: 113px;
-  left: 8px;
+.mods > div {
+  position: absolute;
+  top: 156px;
+  left: 74px;
   width: 310px;
-  padding: 19px 0 20px 29px;
-  font-size: 17px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  border-radius: 15px;
+  background: radial-gradient(ellipse at 18% 0, #ffffff12, transparent 78%), #202020;
+  box-shadow: inset 0 1px 0 #ffffff1a, inset 0 0 0 1px #ffffff0a, -10px 16px 18px #0004;
 }
 
-.update strong {
-  margin-bottom: 6px;
-  color: #fffa;
+.mods > div:nth-of-type(1) { top: 50px; left: 18px; }
+.mods > div:nth-of-type(2) { top: 103px; left: 46px; }
+
+.scene .mods p {
+  position: static;
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  color: #fffb;
   font-size: 15px;
 }
 
-.timer {
-  position: absolute;
-  right: 19px;
-  top: 8px;
-  color: var(--ts-mention);
-  transform: skewX(-8deg);
-  border-radius: 50%;
-  background: #1d1e3f;
-  box-shadow: 0 6px 12px #0004;
+.mods b {
+  color: #7ad083;
+  font-size: 17px;
+  font-weight: 600;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -391,15 +390,15 @@
     animation: land 1050ms var(--ts-spring) var(--rd) backwards;
   }
 
-  .card[data-in] :where(.people img, .selected, .rules span, .front, .approved, .update, .timer) {
+  .card[data-in] :where(.people img, .selected, .rules span, .front, .approved, .mods > *) {
     animation: floatIn 860ms var(--ts-spring) calc(var(--rd) + 130ms) backwards;
   }
 
-  .card[data-in] :is(.people img:nth-child(2), .front, .rules span:first-child, .update) {
+  .card[data-in] :is(.people img:nth-child(2), .front, .rules span:first-child, .mods > div:nth-of-type(2)) {
     animation-delay: calc(var(--rd) + 220ms);
   }
 
-  .card[data-in] :is(.approved, .timer) {
+  .card[data-in] :is(.approved, .mods > div:nth-of-type(3)) {
     animation-delay: calc(var(--rd) + 340ms);
   }
 }
@@ -413,7 +412,7 @@
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .scene > div, .front, .approved, .people img, .selected, .rules span:first-child, .update, .timer {
+  .scene > div, .front, .approved, .people img, .selected, .rules span:first-child, .mods > div {
     transition: translate 680ms var(--ts-spring), rotate 680ms var(--ts-spring), scale 680ms var(--ts-spring);
   }
   .card:hover .scene > div { translate: 0 -3px; rotate: 1deg; }
@@ -425,6 +424,6 @@
   .card:hover .selected { translate: -9px -2px; }
   .card:hover .front { translate: 5px 4px; rotate: -1deg; }
   .card:hover .rules span:first-child { translate: -8px -2px; scale: 1.045; }
-  .card:hover .update { translate: -7px 5px; }
-  .card:hover .timer { rotate: 32deg; scale: 1.06; }
+  .card:hover .mods > div:nth-of-type(1) { translate: -6px -3px; }
+  .card:hover .mods > div:nth-of-type(3) { translate: 6px 4px; }
 }

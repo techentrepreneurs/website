@@ -16,7 +16,7 @@ const cards = [
   {
     title: "Run by Builders",
     description: "Several of the people who run the server build their own products.",
-    Illustration: Moderator,
+    Illustration: Mods,
   },
   {
     title: "Every Intro Gets Read",
@@ -143,24 +143,23 @@ function Permission() {
   );
 }
 
-function Moderator() {
+// The same people, products and pictures as the Discord window's Mods list.
+const MODS = [
+  { name: "Alper", product: "GoodWatch" },
+  { name: "Will", product: "DoThisTask.AI" },
+  { name: "Lost", product: "Artasaka" },
+];
+
+function Mods() {
   return (
-    <div className={styles.profile}>
-      <div className={styles.role}>
-        <Avatar name="Paul" size={54} />
-        <div><b className={styles.Paul}>Paul</b><span>Moderator</span></div>
-      </div>
-      <div className={styles.update}>
-        <strong>builder-updates</strong>
-        I built a focus timer.
-        <svg className={styles.timer} width="68" height="68" viewBox="0 0 68 68" fill="none">
-          <circle cx="34" cy="34" r="29" stroke="white" strokeOpacity=".12" strokeWidth="5" />
-          <circle cx="34" cy="34" r="29" stroke="currentColor" strokeWidth="5" strokeLinecap="round"
-            strokeDasharray="129 183" transform="rotate(-90 34 34)" />
-          <path d="M34 14v20l-12 7" stroke="white" strokeLinecap="round" strokeWidth="3" />
-          <circle cx="34" cy="34" r="3.5" fill="white" />
-        </svg>
-      </div>
+    <div className={styles.mods}>
+      <span>Moderators</span>
+      {MODS.map(({ name, product }) => (
+        <div key={name}>
+          <Image className={styles.avatar} src={`/hifi/discord/${name.toLowerCase()}.webp`} width={34} height={34} unoptimized alt="" />
+          <p><b>{name}</b>{product}</p>
+        </div>
+      ))}
     </div>
   );
 }
