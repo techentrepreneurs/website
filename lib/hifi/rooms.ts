@@ -5,6 +5,7 @@ import { unstable_cache } from "next/cache";
 import type { ICompanyUpdate } from "@/lib/models/CompanyUpdate";
 import { getDiscordStats } from "@/components/hifi/discordStats";
 import { INSIDE_ROLE } from "./serverFacts";
+import { keepOffHome, saysPaused } from "./postText";
 import { isMedia } from "./updateImages";
 
 /** One room in the server's list. Builder rooms belong to one project each. */
@@ -138,6 +139,7 @@ const readPosts = unstable_cache(async (rooms: { id: string; name: string }[]): 
         "author.id": 1, "author.display_name": 1, "author.avatar_url": 1 } },
     ).sort({ created_at: -1 }).limit(5).toArray();
     const post = recent.find(({ content, ai_summary }) => ai_summary?.title && excerpt(content ?? "") &&
+      !keepOffHome(content) && !saysPaused(content, name) &&
       !PERSONAL.test(`${content} ${ai_summary.summary}`) && !SWEARING.test(`${ai_summary.title} ${ai_summary.summary}`));
     if (!post) return null;
     return {
@@ -156,7 +158,7 @@ const readPosts = unstable_cache(async (rooms: { id: string; name: string }[]): 
   }));
   return posts.filter((post): post is NonNullable<typeof post> => !!post)
     .sort((a, b) => b.date.localeCompare(a.date));
-}, ["hifi-room-posts-v2"], { revalidate: 3600 });
+}, ["hifi-room-posts-v3"], { revalidate: 3600 });
 
 /** The latest update from every builder whose room is open today, newest first. */
 export const getPosts = cache(async (): Promise<Post[]> => {
