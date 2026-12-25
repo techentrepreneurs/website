@@ -10,7 +10,7 @@ interface ImageProps {
 
 function Mark({ src, name, size, className }: ImageProps & { size: number; className: string }) {
   const [failed, setFailed] = useState(false);
-  if (!src || failed) return name.trim().charAt(0).toUpperCase();
+  if (!src || failed) return Array.from(name.trim())[0]?.toUpperCase();
 
   return (
     <Image
@@ -39,13 +39,14 @@ export function CompanyFavicon({ size = 56, ...props }: ImageProps & { size?: nu
   );
 }
 
-export function AuthorAvatar(props: ImageProps) {
+export function AuthorAvatar({ size = 44, ...props }: ImageProps & { size?: number }) {
   return (
     <span
       aria-hidden="true"
-      className="grid size-11 shrink-0 place-items-center rounded-full bg-white/10 text-xl font-medium"
+      className="grid shrink-0 place-items-center rounded-full bg-white/10 font-medium tracking-[-0.04em] text-white/85"
+      style={{ width: size, height: size, fontSize: size * 0.44 }}
     >
-      <Mark {...props} size={44} className="rounded-full object-contain" />
+      <Mark {...props} size={size} className="rounded-full object-cover" />
     </span>
   );
 }

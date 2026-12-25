@@ -1,6 +1,7 @@
 import "server-only";
 
 import { unstable_cache } from "next/cache";
+import { askDiscord } from "./discord";
 import type { IAttachment } from "@/lib/models/CompanyUpdate";
 
 export function isMedia(attachment: Pick<IAttachment, "url" | "content_type">) {
@@ -11,16 +12,9 @@ export function isMedia(attachment: Pick<IAttachment, "url" | "content_type">) {
 // Discord's signed CDN links for these attachments, freshly signed.
 async function refreshURLs(urls: string[]) {
   const fresh = new Map<string, URL>();
-  const token = process.env.DISCORD_BOT_TOKEN;
-  if (!token || !urls.length) return fresh;
+  if (!process.env.DISCORD_BOT_TOKEN || !urls.length) return fresh;
   try {
-    const response = await fetch("https://discord.com/api/v10/attachments/refresh-urls", {
-      method: "POST",
-      headers: { Authorization: "Bot " + token, "Content-Type": "application/json" },
-      body: JSON.stringify({ attachment_urls: urls }),
-      signal: AbortSignal.timeout(4000),
-      cache: "no-store",
-    });
+    const response = await askDiscord("/attachments/refresh-urls", { attachment_urls: urls });
     if (!response.ok) return fresh;
     const { refreshed_urls } = await response.json();
     for (const { original, refreshed } of refreshed_urls) {

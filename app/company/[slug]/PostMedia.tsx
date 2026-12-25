@@ -1,3 +1,4 @@
+import { BuilderImage } from "@/components/hifi/BuilderImage";
 import { isMedia } from "@/lib/hifi/updateImages";
 import type { IAttachment } from "@/lib/models/CompanyUpdate";
 import styles from "./company.module.css";
@@ -26,7 +27,9 @@ export function postMedia(id: string, attachments: IAttachment[] = []): (Media |
         .replace(/\.[a-z\d]+$/i, "")
         .replace(/^\d{4}-\d{2}-\d{2}(?:_\d{2}-\d{2}-\d{2})?_?/, "")
         .replace(/[_]+/g, " ")
-        .trim(),
+        .trim()
+        // Names a phone or Discord gives say nothing about the picture.
+        .replace(/^(image|img|screenshot|screen shot|unknown|untitled|video)?[\s\d().-]*$/i, type.startsWith("video/") ? "Video" : "Picture"),
     };
   });
 }
@@ -43,8 +46,9 @@ export function PostMedia({ media }: { media: Media }) {
           <source src={`${media.src}?video`} {...(media.type === "video/quicktime" ? {} : { type: media.type })} />
         </video>
       ) : (
-        // eslint-disable-next-line @next/next/no-img-element -- a redirecting route, not a static asset
-        <img src={media.src} alt={media.alt} loading="lazy" decoding="async" {...size} />
+        <a href={media.src} target="_blank" rel="noopener noreferrer" aria-label={`Open image: ${media.alt}`}>
+          <BuilderImage src={media.src} alt={media.alt} decoding="async" {...size} />
+        </a>
       )}
     </figure>
   );

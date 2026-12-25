@@ -1,54 +1,29 @@
-import type { CSSProperties } from "react";
+import Link from "next/link";
 import { Carousel } from "./Carousel";
-import { getLiveUpdates } from "@/lib/hifi/builders";
-import { env } from "@/lib/env";
-import { BuilderAvatar, BuilderImage } from "./BuilderImage";
+import { getLiveUpdates, type LiveUpdate } from "@/lib/hifi/builders";
+import { AuthorAvatar } from "../CompanyFavicon";
+import { BuilderImage } from "./BuilderImage";
+import { Byline } from "./Byline";
 import { UpdateTime } from "./LiveUpdatesCard";
 import styles from "./Builders.module.css";
 import { Words } from "./motion/Words";
 
-// The image frame's inner shape on wide screens and on phones (Builders.module.css .panel).
-const FRAMES = { wide: 442 / 210, narrow: 244 / 187 };
-
-/** "whole" when filling the frame would cut off more than a tenth of the image. */
-function fit(ratio: number | null, frame: number) {
-  if (!ratio) return undefined;
-  return 1 - Math.min(ratio, frame) / Math.max(ratio, frame) > 0.1 ? "whole" : undefined;
+/** A post without a picture: the builder's own words take the picture's place. */
+function Post({ title, excerpt }: Pick<LiveUpdate, "title" | "excerpt">) {
+  return (
+    <div className={styles.words}>
+      <h3 className="ts-card-title" data-long={title.length > 85 || undefined}>{title}</h3>
+      <div className={styles.excerpt}>
+        {excerpt.map(({ kind, text }, i) => <p key={i} data-kind={kind}>{text}</p>)}
+      </div>
+      <span className={styles.read}>Read update <span aria-hidden="true">→</span></span>
+    </div>
+  );
 }
 
 export async function LiveUpdates() {
   const updates = await getLiveUpdates();
   if (!updates.length) return null;
-
-  function card(post: (typeof updates)[number]) {
-    return (
-      <article key={post.image} className={styles.post} data-reveal="rise">
-        <a
-          className={styles.card}
-          href={post.company ?? env.NEXT_PUBLIC_DISCORD_URL}
-          target={post.company ? undefined : "_blank"}
-          rel={post.company ? undefined : "noopener noreferrer"}
-          draggable={false}
-        >
-          <div className={styles.byline}>
-            <BuilderAvatar src={post.avatar} />
-            <span className={`ts-card-title ${styles.author}`} data-long={post.name.length > 20}>{post.name}</span>
-            <UpdateTime date={post.date} />
-          </div>
-          <h3 className="ts-body">{post.title}</h3>
-          <div
-            className={styles.panel}
-            data-focus={post.focus}
-            data-wide={fit(post.ratio, FRAMES.wide)}
-            data-narrow={fit(post.ratio, FRAMES.narrow)}
-            style={post.ratio ? { "--ratio": post.ratio } as CSSProperties : undefined}
-          >
-            <BuilderImage src={post.image} alt={post.title} width={442} height={210} />
-          </div>
-        </a>
-      </article>
-    );
-  }
 
   return (
     <section id="updates" className={styles.updates} aria-labelledby="updates-title">
@@ -58,7 +33,34 @@ export async function LiveUpdates() {
       </div>
       {/* Newest first: the wheel opens on the latest post, with the oldest peeking on the left. */}
       <Carousel label="builder updates">
-        {updates.map((post) => card(post))}
+        {updates.map(({ project, date, title, excerpt, picture }) => (
+          <article key={project.slug} className={styles.post} data-reveal="rise">
+            <Link
+              className={styles.card}
+              href={`/company/${project.slug}`}
+              aria-label={`${project.builder.name}, ${project.name}: ${title}`}
+              draggable={false}
+            >
+              <div className={styles.byline}>
+                <AuthorAvatar size={50} src={project.builder.avatar} name={project.builder.name} />
+                <Byline name={project.builder.name} project={project.name} />
+                <UpdateTime date={date} />
+              </div>
+              {picture && (
+                <div className={styles.picture}>
+                  <h3 className={`ts-body ${styles.title}`}>{title}</h3>
+                  {picture.ratio && picture.ratio > 1.5 && excerpt.length > 0 && (
+                    <p>{excerpt[0].text.split(/(?<=[.!?])\s/)[0]}</p>
+                  )}
+                  <div className={styles.panel}>
+                    <BuilderImage src={picture.src} alt="" width={442} height={226} />
+                  </div>
+                </div>
+              )}
+              <Post title={title} excerpt={excerpt} />
+            </Link>
+          </article>
+        ))}
       </Carousel>
     </section>
   );

@@ -2,6 +2,14 @@ import type { Element, ElementContent, Root, Text } from "hast";
 
 const MENTION = /<([@#])!?(\d+)>/g;
 
+/** Discord shows "**bold **" as bold; Markdown wants the space outside the marks. Code stays as written. */
+export function tidyBold(content: string) {
+  return content.split(/(```[\s\S]*?```|`[^`\n]*`)/).map((part, i) => i % 2 ? part : part
+    .replace(/(?<!\*)(\*{2,3})(?!\*)([ \t]*)([^*\n]+?)([ \t]*)\1(?!\*)/g, "$2$1$3$1$4")
+    // "**Waste:**PMs" needs a gap for the marks to close.
+    .replace(/(\*\*[^*\n]*[^\s\w*]\*\*)(?=[\p{L}\p{N}])/gu, "$1 ")).join("");
+}
+
 // Discord stores mentions as IDs. Collect them so the page can look up names.
 export function mentionIds(contents: string[]) {
   const users = new Set<string>();
