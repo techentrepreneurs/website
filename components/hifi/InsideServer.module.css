@@ -94,9 +94,7 @@
 .user {
   display: flex;
   align-items: center;
-  gap: 5.93px;
-  font-size: 8.9px;
-  line-height: 12px;
+  justify-content: space-between;
 }
 
 .user + .user { margin-top: 12.29px; }

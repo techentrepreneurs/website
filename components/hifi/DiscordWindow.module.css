@@ -343,7 +343,7 @@
   height: 3.5em;
   line-height: 3.5em;
   border-radius: .5em;
-  color: #6d6e77;
+  color: #90919a;
   background: #15151a;
   box-shadow: inset 0 0 0 1px var(--ts-line);
   overflow: hidden;
@@ -469,4 +469,5 @@
   .words h3 { font-size: 1.3em; }
   .view { height: 2.85em; }
   .composer { margin-bottom: 1.4em; font-size: .875em; }
+  .composer span { display: none; }
 }

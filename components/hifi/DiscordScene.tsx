@@ -57,7 +57,7 @@ export function MessageBubble({ styles, hearts }: SceneProps & { hearts: number 
       <Image className={styles.avatar} src="/hifi/hero/alper.webp" width={33} height={33} priority unoptimized alt="" />
       <div className={styles.content}>
         <strong>Alper <time>Dec 15, 2026</time></strong>
-        <p>March 2023: I had dozens of failed side projects before I started … Fast forward to today, the website and community are still evolving and growing.</p>
+        <p>You can now find other users that have the most similar taste to yours. <span>It shows you titles that they loved but you haven’t watched yet.</span></p>
         {hearts && (
           <div className={styles.reaction}>
             <svg viewBox="0 0 36 36" aria-hidden="true"><use href="/hifi/discord/sprite.svg#e2764" /></svg>{hearts}

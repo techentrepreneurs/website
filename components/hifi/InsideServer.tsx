@@ -27,8 +27,7 @@ function Members({ count }: { count?: string }) {
           <div key={column} className={styles.column}>
             {Array.from({ length: 8 }, (_, row) => (
               <div key={row} className={styles.user}>
-                <span><Face n={(c * 5 + row * 3) % 16} /></span>
-                <BlurredName n={c + row} />
+                {[0, 9].map((step) => <span key={step}><Face n={(c * 5 + row * 3 + step) % 16} /></span>)}
               </div>
             ))}
           </div>

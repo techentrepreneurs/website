@@ -275,7 +275,7 @@ export async function DiscordWindow() {
             <span>Search<Glyph name="search" /></span>
           </div>
           {rooms.map((room) => <Pane key={room.id} room={room} posts={posts} first={room === start} />)}
-          <div className={styles.composer} aria-hidden="true">You do not have permission to send messages in this channel.</div>
+          <div className={styles.composer} aria-hidden="true"><span>You’re in preview mode. </span>Join this server to start chatting.</div>
         </div>
         <Members stats={stats} />
       </RoomSwitcher>

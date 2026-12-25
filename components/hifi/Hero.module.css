@@ -373,11 +373,12 @@
     --scale: tan(atan2(100vw, 759.5px));
     mask: none;
   }
-  /* At this scale one message is all that reads, so it gets the whole card. */
-  .content > p { font-size: 18.5px; line-height: 1.32; margin-block: 7px 9px; }
+  /* At this scale the message says one thing, large enough to read. */
+  .content > p { font-size: 18.5px; line-height: 1.32; margin-block: 5px 7px; }
+  .content > p span { display: none; }
   .content strong { font-size: 18.5px; line-height: 20px; }
   .content time { font-size: 14px; }
-  .thread { display: none; }
+  .thread { margin-top: 9px; font-size: 15.5px; line-height: 20px; }
   /* Anchor the presence dot to 59:30's inset regardless of the live digit count. */
   .online { justify-content: flex-start; padding-left: 26.07px; }
 }
