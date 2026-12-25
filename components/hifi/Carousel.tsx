@@ -170,7 +170,20 @@ export function Carousel({ label, children, focusable }: CarouselProps) {
         onKeyDown={(event) => {
           if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
             event.preventDefault();
-            advance(event.key === "ArrowRight" ? 1 : -1);
+            const direction = event.key === "ArrowRight" ? 1 : -1;
+            // Enter must open the card brought into view, not the one that just scrolled away.
+            if (event.target instanceof HTMLAnchorElement) {
+              const links = Array.from(event.currentTarget.querySelectorAll<HTMLAnchorElement>("a:not([inert], [inert] a)"));
+              const at = links.indexOf(event.target);
+              if (at >= 0) {
+                const next = at + direction;
+                const link = links[(next + links.length) % links.length];
+                link.focus({ preventScroll: true });
+                link.scrollIntoView({ block: "nearest", inline: "start", behavior: links[next] ? "auto" : "instant" });
+                return;
+              }
+            }
+            advance(direction);
           }
         }}
         onDragStart={(event) => event.preventDefault()}

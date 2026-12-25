@@ -1,7 +1,9 @@
 import { Carousel } from "./Carousel";
+import { Activity, month } from "@/app/company/[slug]/Activity";
 import Link from "next/link";
 import { getBuilders } from "@/lib/hifi/builders";
-import { BuilderAvatar } from "./BuilderImage";
+import { AuthorAvatar } from "../CompanyFavicon";
+import { Byline } from "./Byline";
 import styles from "./Builders.module.css";
 import { Words } from "./motion/Words";
 
@@ -19,18 +21,19 @@ export async function MeetBuilders() {
         <Link className={styles.button} href="/directory" data-reveal="lift" data-reveal-delay="300">Explore Directory</Link>
       </div>
       <Carousel label="builders">
-        {builders.map((builder) => (
-          <Link className={styles.card} key={builder.name + builder.description} href={builder.href} draggable={false} data-reveal="rise">
+        {builders.map(({ id, slug, name, line, builder, updates, opened, latest, monthly }) => (
+          <Link className={styles.card} key={id} href={`/company/${slug}`} draggable={false} data-reveal="rise">
             <div className={styles.byline}>
-              <BuilderAvatar src={builder.avatar} />
-              <h3 className={`ts-card-title ${styles.author}`} data-long={builder.name.length > 12}>{builder.name}</h3>
+              <AuthorAvatar size={50} src={builder.avatar} name={builder.name} />
+              <Byline as="h3" name={builder.name} project={name} />
             </div>
-            <p className="ts-body">{builder.description}</p>
+            <p className="ts-body">{line}</p>
             <div className={styles.since}>
-              <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true">
-                <path fill="currentColor" d="M17 3.34a10 10 0 1 1-14.995 8.984L2 12l.005-.324A10 10 0 0 1 17 3.34M12 6a1 1 0 0 0-.993.883L11 7v5l.009.131a1 1 0 0 0 .197.477l.087.1l3 3l.094.082a1 1 0 0 0 1.226 0l.094-.083l.083-.094a1 1 0 0 0 0-1.226l-.083-.094L13 11.585V7l-.007-.117A1 1 0 0 0 12 6"/>
-              </svg>
-              <div>Channel opened<span>{builder.opened}</span></div>
+              <div>
+                {updates > 1 ? `${updates} updates` : "First update"}
+                <span>{updates > 1 ? `Since ${month(opened)}` : month(latest)}</span>
+              </div>
+              <Activity monthly={monthly} />
             </div>
           </Link>
         ))}

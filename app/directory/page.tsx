@@ -6,12 +6,8 @@ import { SiteHeader } from "@/components/hifi/SiteHeader";
 import { SiteFooter } from "@/components/hifi/SiteFooter";
 import inner from "@/app/inner.module.css";
 import { DirectoryList } from "./DirectoryList";
-import { connectDB } from "@/lib/db";
-import { CompanyMetadata } from "@/lib/models/CompanyMetadata";
+import { getProjects, isBuildPhase, type Project } from "@/lib/hifi/builders";
 import { safeWebsite } from "@/lib/hifi/siteCheck";
-import mongoose from "mongoose";
-import { longToNumber } from "@/lib/utils";
-import { isBuildPhase } from "@/lib/companies";
 
 export const metadata: Metadata = pageMetadata({
   path: "/directory",
@@ -23,55 +19,9 @@ export const metadata: Metadata = pageMetadata({
 // Revalidate every 1 hour (3600 seconds)
 export const revalidate = 3600;
 
-interface Company {
-  id: string;
-  name: string;
-  description: string;
-  website_url: string;
-  /** The month of the latest update, such as "Dec 2026". */
-  last_update: string | null;
-  /** The builder's channel is open on the server today. */
-  active: boolean;
-}
-
-async function getCompanies(): Promise<Company[]> {
+async function companies(): Promise<Project[]> {
   try {
-    await connectDB();
-
-    // Get all companies with website URLs
-    const companies = await CompanyMetadata.find({
-      website_url: { $ne: "" }, // Only include companies with a website URL
-    })
-      .lean()
-      .exec();
-
-    const db = mongoose.connection.db!;
-    const [updates, open] = await Promise.all([
-      db.collection("company_updates").aggregate<{ _id: unknown; at: Date }>([
-        { $match: { deleted_at: null } },
-        { $group: { _id: "$original_channel_id", at: { $max: "$created_at" } } },
-      ]).toArray(),
-      db.collection("company_channels")
-        .find({ is_retired: { $ne: true } }, { projection: { channel_id: 1 } }).toArray(),
-    ]);
-    const latest = new Map(updates.map((row) => [longToNumber(row._id), new Date(row.at)]));
-    const live = new Set(open.map((channel) => longToNumber(channel.channel_id)));
-
-    // Open channels first, then the most recent update.
-    return companies
-      .map((company) => {
-        const channel = longToNumber(company.channel_id);
-        return { company, at: latest.get(channel), active: live.has(channel) };
-      })
-      .sort((a, b) => Number(b.active) - Number(a.active) || (b.at?.getTime() ?? 0) - (a.at?.getTime() ?? 0))
-      .map(({ company, at, active }) => ({
-        id: company._id.toString(),
-        name: company.name,
-        description: company.description,
-        website_url: company.website_url,
-        last_update: at?.toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" }) ?? null,
-        active,
-      }));
+    return await getProjects();
   } catch (error) {
     // At build an empty list beats a failed deploy. At runtime throw, so a
     // revalidation keeps the last good directory instead of caching an empty one.
@@ -81,14 +31,21 @@ async function getCompanies(): Promise<Company[]> {
   }
 }
 
+const day = (date: string, options: Intl.DateTimeFormatOptions) =>
+  new Date(date).toLocaleDateString("en-US", { ...options, timeZone: "UTC" });
+
 export default async function DirectoryPage() {
-  const companies = await getCompanies();
-  const entries = await Promise.all(
-    companies.map(async (company) => {
-      const website = await safeWebsite(company.website_url);
-      return { ...company, website_url: website, logo: website ? await companyLogo(website) : null };
-    })
-  );
+  const entries = await Promise.all((await companies()).map(async (project) => {
+    const website = project.website ? await safeWebsite(project.website) : null;
+    const { slug, name, description, line, builder, open, headline, latest, updates } = project;
+    return {
+      slug, name, description, line, open, website, updates,
+      builder: { name: builder.name, avatar: open ? builder.avatar : null },
+      headline,
+      logo: !open && website ? await companyLogo(website) : null,
+      date: day(latest, open ? { month: "short", day: "numeric" } : { month: "short", year: "numeric" }),
+    };
+  }));
 
   return (
     <div className={inner.page}>
