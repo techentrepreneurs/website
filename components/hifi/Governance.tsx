@@ -54,7 +54,7 @@ function ApprovalMessage() {
 const STEPS = [
   {
     title: "Look around",
-    copy: "Open the server on Discord. You can read four rooms before you apply.",
+    copy: "Open the server on Discord. Four rooms are open to read.",
     label: "Rooms open before you apply",
     scene: <PreviewRooms />,
   },
@@ -68,7 +68,7 @@ const STEPS = [
   },
   {
     title: "Check your DMs",
-    copy: <>A moderator decides on every intro. If it’s a no, you can stay and send a new intro in <b>#introduction</b>.</>,
+    copy: <>A moderator decides on every intro. If it’s a no, you can stay and try again in <b>#introduction</b>.</>,
     label: "Approval message",
     scene: <ApprovalMessage />,
   },

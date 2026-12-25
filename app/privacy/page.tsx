@@ -14,7 +14,7 @@ export const metadata: Metadata = pageMetadata({
   path: "/privacy",
   title: "Privacy Policy | Tech Startups",
   description:
-    "What Tech Startups collects when you join the Discord server, who sees your intro, which services help check it, and how to have your information deleted.",
+    "What Tech Startups collects when you join the Discord server, who sees your intro, what helps check it, and how to have your information deleted.",
 });
 
 const effective = new Date(`${POLICY_EFFECTIVE}T00:00:00Z`).toLocaleDateString("en-US", {
@@ -33,43 +33,32 @@ const sections = {
   services: "Services that receive information",
   sharing: "Who can see what",
   retention: "How long we keep it",
-  requests: "See, correct or delete your information",
-  rights: "Your rights where you live",
+  rights: "Your choices and rights",
   security: "Security",
-  children: "Children",
   changes: "Changes to this policy",
   contact: "Contact us",
 };
 
 const services = [
   {
-    name: "Anthropic",
-    href: "https://www.anthropic.com/legal/commercial-terms",
-    gets: "Intros with the applicant’s details and LinkedIn profile, messages in builder channels, discussions a moderator chooses to announce, and messages used to test moderation",
-    why: "Recommends an answer on intros, summarizes posts, fills in directory entries and helped test moderation.",
+    name: "AI providers",
+    gets: "Your intro and LinkedIn profile, messages in builder channels, discussions a moderator chooses to announce, and messages used to test moderation",
+    why: "Recommend an answer on intros, summarize posts and fill in directory entries. Anthropic does most of this work.",
   },
   {
-    name: "Atlas Cloud",
-    href: "https://www.atlascloud.ai/privacy",
-    gets: "The same intro details, passed to Google’s Gemini and Z.ai’s GLM models",
-    why: "Gives a second and third recommendation on intros.",
+    name: "AI-writing checker",
+    gets: "The text of your intro, your LinkedIn About section and recent posts",
+    why: "Estimates how much was written by AI.",
   },
   {
-    name: "Pangram",
-    href: "https://www.pangram.com/privacy-policy",
-    gets: "The text of intros, and of the applicant’s LinkedIn About section and recent posts",
-    why: "Estimates how much of the text was written by AI.",
+    name: "LinkedIn lookup",
+    gets: "The LinkedIn address on your intro",
+    why: "Finds your public profile.",
   },
   {
-    name: "Bridgly",
-    href: "https://bridgly.app/privacy",
-    gets: "The LinkedIn address on the intro",
-    why: "Looks up the public LinkedIn profile.",
-  },
-  {
-    name: "MongoDB, Heroku, LogDNA, Cloudflare and Vercel",
+    name: "Hosting and storage",
     gets: "The records described on this page",
-    why: "Store the data, run the bot and keep its logs, hold the channel archive and host this website.",
+    why: "Run the bot and this website, and store the data and logs.",
   },
 ];
 
@@ -110,7 +99,8 @@ export default function PrivacyPage() {
                 Tech Startups runs the Tech Startups Discord server, its bot, called Verify Tech Bot,
                 and techstartups.gg. “We” and “us” on this page mean Tech Startups. We are responsible
                 for the information described here. Discord handles your information separately, under
-                its own <Link href="https://discord.com/privacy">privacy policy</Link>.
+                its own <Link href="https://discord.com/privacy">privacy policy</Link>. You must be old
+                enough to use Discord where you live.
               </p>
 
               <h2 id="intro">{sections.intro}</h2>
@@ -196,33 +186,29 @@ export default function PrivacyPage() {
               <h2 id="ai">{sections.ai}</h2>
               <p>
                 AI helps us read intros, summarize builder posts and discussions we announce,
-                describe companies in the directory, and answer when a moderator asks for advice
-                on a builder’s updates. We have also tested it for moderation. It recommends. It
-                never lets anyone in or turns anyone away: an admin or moderator makes every
-                decision on an intro.
+                describe companies in the directory, and advise moderators on a builder’s updates.
+                We have also tested it for moderation. It only recommends: an admin or moderator
+                makes every decision on an intro.
               </p>
               <p>
-                We don’t use Discord messages, intros or profiles to train AI models. You can’t
-                opt out of the AI check and still send an intro. If you’d rather not be checked
-                this way, don’t send one.
+                We don’t train AI models on Discord messages, intros or profiles. Every intro gets
+                the AI check, so if you’d rather not be checked this way, don’t send one.
               </p>
 
               <h2 id="services">{sections.services}</h2>
-              <p>We send each service only what it needs for its job. Each handles it under its own terms.</p>
               <div className={styles.columns} aria-hidden="true"><span>Service</span><span>What it gets</span><span>What it does</span></div>
               <dl className={styles.services}>
-                {services.map(({ name, href, gets, why }) => (
+                {services.map(({ name, gets, why }) => (
                   <div key={name}>
-                    <dt>{href ? <Link href={href}>{name}</Link> : name}</dt>
+                    <dt>{name}</dt>
                     <dd>{gets}</dd>
                     <dd>{why}</dd>
                   </div>
                 ))}
               </dl>
               <p>
-                These services and our members are in many countries, so your information may be
-                processed outside the one you live in, including in the United States, where privacy
-                laws may differ.
+                They work for us under their own terms and may process information in other
+                countries, including the United States.
               </p>
 
               <h2 id="sharing">{sections.sharing}</h2>
@@ -236,7 +222,6 @@ export default function PrivacyPage() {
                   or keep the server secure.
                 </li>
               </ul>
-              <p>We don’t sell personal information or Discord data, share it with data brokers or use it for targeted advertising.</p>
 
               <h2 id="retention">{sections.retention}</h2>
               <p>
@@ -248,65 +233,42 @@ export default function PrivacyPage() {
                 copies in the moderators’ channel stay until we remove them.
               </p>
               <p>
-                We delete or anonymize information when you ask us to, unless the law requires us to
-                keep it, and when we no longer need it, when Discord requires it, or when we stop
-                running the service it belongs to. The services above have their own retention
-                periods. Anthropic, for example,{" "}
-                <Link href="https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data">
-                  explains how long it keeps business data
-                </Link>
-                .
-              </p>
-
-              <h2 id="requests">{sections.requests}</h2>
-              <p>
-                You can ask us for a copy of your information, or to correct or delete it. Join the{" "}
-                <Link href={env.NEXT_PUBLIC_DISCORD_URL}>Tech Startups Discord server</Link> and
-                privately contact a server administrator or moderator. Say that it is a privacy
-                request and give your Discord user ID. Don’t post personal details in a public
-                channel.
-              </p>
-              <p>
-                We may ask you to show that the Discord account is yours. A person handles each
-                request. We will respond, and if we can’t do all of what you ask, we’ll explain why.
+                We delete or anonymize information when you ask, unless the law requires us to keep
+                it, and when we no longer need it. The services above have their own retention
+                periods.
               </p>
 
               <h2 id="rights">{sections.rights}</h2>
               <p>
-                Depending on where you live, you may have the right to access, correct, delete,
-                restrict, object to or move your personal information, to withdraw consent, and to
-                complain to your local privacy regulator. We use information to provide the
-                features you ask for, for our legitimate interest in running a safe server for
-                builders, to meet legal obligations, and with your consent where that applies. To
-                use any of these rights, contact us as described above.
+                You can ask us to show you, correct or delete what we hold about you. Depending on
+                where you live, you may also have the right to restrict, object to or move it, to
+                withdraw consent, and to complain to your privacy regulator.
+              </p>
+              <p>
+                We use information to provide the features you ask for, to run a safe server for
+                builders, to meet legal obligations, and with your consent where that applies.
               </p>
 
               <h2 id="security">{sections.security}</h2>
               <p>
                 We limit who can reach this information, and it is encrypted when it is sent and
-                when it is stored. No system is completely secure, so we can’t promise that a
-                breach will never happen.
-              </p>
-
-              <h2 id="children">{sections.children}</h2>
-              <p>
-                The server and this website are not for children under 13, or under the minimum age
-                for using Discord in their country. If you believe a child has given us information,
-                contact us and we will delete it as appropriate.
+                when it is stored.
               </p>
 
               <h2 id="changes">{sections.changes}</h2>
               <p>
                 When this policy changes, we post the new version here with a new date. If a change
-                materially affects how the bot uses Discord data, we will give extra notice when
-                appropriate and complete any review Discord requires.
+                materially affects how the bot uses Discord data, we give extra notice when appropriate
+                and complete any review Discord requires.
               </p>
 
               <h2 id="contact">{sections.contact}</h2>
               <p>
-                For a privacy question or to report a problem, join the{" "}
+                For any privacy question or request, join the{" "}
                 <Link href={env.NEXT_PUBLIC_DISCORD_URL}>Tech Startups Discord server</Link> and
-                privately contact a server administrator or moderator.
+                privately contact an administrator or moderator. Say it is about privacy and give
+                your Discord user ID. We may ask you to show that the account is yours. A person
+                handles each request, and if we can’t do all of what you ask, we’ll explain why.
               </p>
             </div>
           </div>
