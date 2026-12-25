@@ -115,8 +115,10 @@
   transition: color 180ms;
 }
 .directory:hover, .directory[aria-current] { color: white; }
-/* Below this the Figma's five section links fill the row; the phone menu carries Directory. */
+/* All five section links fill the row below this; with fewer there is room for it down to
+   the phone menu, which carries its own. */
 @media (min-width: 1100px) { .directory { display: flex; } }
+@media (min-width: 861px) { .links:not(:has(> :nth-child(4))) ~ .actions .directory { display: flex; } }
 
 @media (prefers-reduced-motion: no-preference) {
   .dock::before { transition: opacity 360ms ease, scale 560ms cubic-bezier(.16, 1, .3, 1); }
@@ -129,8 +131,7 @@
 }
 
 .links {
-  width: min(53vw, 507px);
-  justify-content: space-between;
+  gap: min(2.6vw, 32px);
   white-space: nowrap;
   color: var(--ts-text-2);
   font-size: 16px;
@@ -216,11 +217,35 @@
 }
 
 .cta { padding: 118px 0 48px; }
+.cta .row { gap: 24px; }
+.cta .wide {
+  height: 46px;
+  gap: 10px;
+  transition-property: transform;
+}
+.cta .wide::before {
+  content: "";
+  width: 21px;
+  height: 16px;
+  mask: url(/hifi/hero/discord.svg) center / contain no-repeat;
+  background: currentColor;
+}
+.cta .wide:hover { filter: none; }
+@media (prefers-reduced-motion: no-preference) {
+  :global(.ts-motion) .cta [data-reveal="words"] :global(.tsw) {
+    filter: none;
+    transition-property: opacity, translate;
+  }
+}
 .cta h2 {
   font-size: 60px;
   line-height: 73px;
 }
-.cta p { margin-top: 4px; position: relative; top: 1px; line-height: calc(23 / 17); color: rgb(232 232 232 / 60%); }
+.cta p { margin-top: 4px; line-height: calc(23 / 17); color: rgb(232 232 232 / 65%); text-wrap: balance; }
+
+@media (min-width: 601px) and (max-width: 940px) {
+  .cta .wide { width: 26vw; }
+}
 
 .footer {
   --rule: 119px;
@@ -342,6 +367,7 @@
 
 
 .footerLinks { display: flex; align-items: center; gap: 28px; }
+.footerLinks .directory { font-size: inherit; letter-spacing: inherit; }
 .credit {
   margin: 0;
   font-size: 14px;
@@ -354,7 +380,6 @@
   .wide { width: 225px; }
   .bar { --w1: 92cqw; }
   .dock { --w2: calc(100cqw - 32px); }
-  .links { width: 55vw; }
 }
 
 @media (max-width: 860px) {
@@ -370,7 +395,7 @@
   /* Phone: the wordmark and the menu button only; Join now lives at the menu's foot. */
   .bar .links, .bar .actions { display: none; }
   .bar .logo { flex: 0 1 auto; min-width: 0; }
-  .menuWrap { display: block; margin-left: auto; margin-right: -10px; }
+  .menuWrap { display: flex; margin-left: auto; margin-right: -10px; }
   .logo img { height: auto; max-width: 100%; }
   .header::before {
     top: 0;

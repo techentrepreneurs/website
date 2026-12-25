@@ -19,7 +19,7 @@ const organization = {
   url: `${siteOrigin}/`,
   logo: { "@type": "ImageObject", url: `${siteOrigin}/icon-512.png`, width: 512, height: 512 },
   description:
-    "A Discord community where startup founders and builders share progress, trade feedback and ship together.",
+    "A free Discord community where people building their own products share progress, trade feedback and ship.",
   sameAs: [env.NEXT_PUBLIC_DISCORD_URL],
 };
 
