@@ -107,6 +107,22 @@ async function publiclyInvited(id: string) {
   return response.ok && (await response.json()).guild_scheduled_event?.id === id;
 }
 
+// Discord allows one events call per ten seconds, and a build renders pages in several
+// processes at once. A refused call waits and asks again; by then the first answer is
+// usually in Next's cache. Without this, a refused page is published with no events.
+async function fetchEvents(guild: string, token: string) {
+  for (let attempt = 1; ; attempt++) {
+    const res = await fetch(`${API}/guilds/${guild}/scheduled-events`, {
+      headers: { Authorization: `Bot ${token}` },
+      next: { revalidate: 3600 },
+      signal: AbortSignal.timeout(4000),
+    });
+    if (res.status !== 429 || attempt === 3) return res;
+    const seconds = Number(res.headers.get("retry-after")) || 10;
+    await new Promise((resolve) => setTimeout(resolve, Math.min(seconds, 10) * 1000 + 250));
+  }
+}
+
 // Upcoming events, soonest first. Empty on failure or with no token.
 export async function loadDiscordEvents(): Promise<EventItem[]> {
   const token = process.env.DISCORD_BOT_TOKEN;
@@ -114,11 +130,7 @@ export async function loadDiscordEvents(): Promise<EventItem[]> {
   try {
     const guild = process.env.DISCORD_GUILD_ID || (await getDiscordStats())?.guildId;
     if (!guild) return [];
-    const res = await fetch(`${API}/guilds/${guild}/scheduled-events`, {
-      headers: { Authorization: `Bot ${token}` },
-      next: { revalidate: 3600 },
-      signal: AbortSignal.timeout(4000),
-    });
+    const res = await fetchEvents(guild, token);
     if (!res.ok) return [];
     const events = (await res.json()) as DiscordScheduledEvent[];
     const now = new Date();
