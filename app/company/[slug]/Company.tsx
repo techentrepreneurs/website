@@ -1,4 +1,4 @@
-import { safeWebsite } from "@/lib/hifi/siteCheck";
+import { linkWorks, safeWebsite } from "@/lib/hifi/siteCheck";
 import { authorAvatar, companyLogo } from "@/app/profile-images";
 import { AuthorAvatar } from "@/components/CompanyFavicon";
 import styles from "./company.module.css";
@@ -15,7 +15,7 @@ import { Breadcrumbs } from "@/app/structured-data";
 import mongoose from "mongoose";
 import { CompanyHeader } from "./CompanyHeader";
 import { Fold } from "./Fold";
-import { attachmentSlots, discordMarkup, referencedAttachments, tidyBold } from "./discordMarkup";
+import { attachmentSlots, discordMarkup, noIndentedCode, referencedAttachments, tidyBold } from "./discordMarkup";
 import { Gallery, PostMedia, postMedia } from "./PostMedia";
 import { mentionLabels } from "./mentions";
 import { personName } from "@/lib/hifi/profile";
@@ -47,6 +47,17 @@ async function goneHosts({ slug, website }: { slug: string; website: string }, c
   return new Set(own.filter((_, i) => !safe[i]));
 }
 
+/** A link as Markdown and the check both know it, without the full stop that ends its sentence. */
+const bareLink = (link: string) => link.replace(/[.,;:!?*_]+$/, "").replace(/^www\./, "http://www.");
+
+/** Links in the posts that lead nowhere today: their words stay, and stop being links. */
+async function deadLinks(contents: string[]) {
+  const links = [...new Set(contents.flatMap((content) =>
+    content.match(/(?:https?:\/\/|\bwww\.)[^\s<>)\]"'`]+/g) ?? []).map(bareLink))];
+  const works = await Promise.all(links.map((link) => linkWorks(link)));
+  return new Set(links.filter((_, i) => !works[i]));
+}
+
 export async function Company({ slug, all }: { slug: string; all?: boolean }) {
   // Database errors throw: a revalidation then keeps the last good page, and a
   // first render shows app/error.tsx instead of a false 404.
@@ -56,15 +67,17 @@ export async function Company({ slug, all }: { slug: string; all?: boolean }) {
   const updates = await getPosts(company.id, all ? 200 : POSTS);
   const db = mongoose.connection.db!;
 
-  const [website, logo, avatars, labels, gone] = await Promise.all([
+  const contents = updates.map(({ content }) => tidyBold(content));
+  const [website, logo, avatars, labels, gone, dead] = await Promise.all([
     company.website ? safeWebsite(company.website) : null,
     company.website ? companyLogo(company.website) : null,
     Promise.all(updates.map(({ author }) => {
       const src = author.avatar_url;
       return src && !src.includes("/embed/") ? authorAvatar(src) : null;
     })),
-    mentionLabels(db, updates.map((update) => String(update.content ?? ""))),
-    goneHosts(company, updates.map((update) => String(update.content ?? ""))),
+    mentionLabels(db, contents),
+    goneHosts(company, contents),
+    deadLinks(contents),
   ]);
 
   return (
@@ -92,7 +105,7 @@ export async function Company({ slug, all }: { slug: string; all?: boolean }) {
             {updates.map((update, index) => {
               const media = postMedia(update._id.toString(), update.attachments);
               const available = media.flatMap((item, i) => (item ? [i] : []));
-              const inline = referencedAttachments(String(update.content ?? ""), available);
+              const inline = referencedAttachments(contents[index], available);
               const own = String(update.author.id) === company.builder.id;
               const author = own ? company.builder.name : personName(update.author.display_name, company.name);
               const rest = available.filter((i) => !inline.has(i));
@@ -108,12 +121,12 @@ export async function Company({ slug, all }: { slug: string; all?: boolean }) {
                 <Fold label={`${author}'s update from ${dateLabel(update.created_at)}`}>
                 <div className={styles.content}>
                   <ReactMarkdown
-                    remarkPlugins={[remarkGfm]}
+                    remarkPlugins={[remarkGfm, noIndentedCode]}
                     rehypePlugins={[[discordMarkup, labels], [attachmentSlots, available]]}
                     components={{
                       h1: ({ children }) => <h3>{children}</h3>,
                       h2: ({ children }) => <h3>{children}</h3>,
-                      a: ({ href = "", children }) => gone.has(hostOf(href))
+                      a: ({ href = "", children }) => gone.has(hostOf(href)) || dead.has(bareLink(href))
                         ? <>{children}</>
                         : <a href={href} target="_blank" rel="noopener noreferrer nofollow ugc">{children}</a>,
                       figure: ({ node, ...props }) => {
@@ -123,7 +136,7 @@ export async function Company({ slug, all }: { slug: string; all?: boolean }) {
                       },
                     }}
                   >
-                    {tidyBold(String(update.content ?? ""))}
+                    {contents[index]}
                   </ReactMarkdown>
                 </div>
                 </Fold>

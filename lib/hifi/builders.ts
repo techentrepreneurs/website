@@ -10,7 +10,7 @@ import { createSlug } from "@/lib/utils";
 import { askDiscord } from "./discord";
 import { isMedia, refreshMedia } from "./updateImages";
 import { describeProject, personName } from "./profile";
-import { capital, digest, keepOffHome, opening, plainText, saysPaused, summary, type Block } from "./postText";
+import { capital, digest, keepOffHome, opening, plainText, saysPaused, summary, withoutOthersHealth, type Block } from "./postText";
 
 /** A project somebody builds in public on the server: one per builder channel. */
 export type Project = {
@@ -23,8 +23,8 @@ export type Project = {
   description: string;
   website: string;
   builder: { id: string; name: string; avatar: string | null };
-  /** When the channel opened, and its latest update. */
-  opened: string;
+  /** The first and the latest update the site has. */
+  started: string;
   latest: string;
   updates: number;
   /** Posts in each of the last twelve calendar months, this month last. */
@@ -66,9 +66,6 @@ async function database() {
   if (!db) throw new Error("No database connection");
   return db;
 }
-
-/** Discord ids carry the moment they were made; the saved date can be the day of an import. */
-const openedOn = (id: string) => new Date(Number(BigInt(id) >> BigInt(22)) + 1_420_070_400_000);
 
 function avatarURL(src: string | null | undefined) {
   if (!src || !/^https:\/\/cdn\.discordapp\.com\/(?:avatars|guilds|embed\/avatars)\//.test(src)) return null;
@@ -120,12 +117,55 @@ function withoutName(name: string, description: string) {
   return text.slice(name.length).replace(/^\s+is\s+/i, "").trim();
 }
 
+/** Of these messages, the ones their channel no longer has. Nothing is called deleted unless Discord was read that far back. */
+async function missingFrom(channel: string, messages: string[]) {
+  const missing = new Set(messages);
+  let before = "";
+  for (let page = 0; page < 20 && missing.size; page++) {
+    const response = await askDiscord(`/channels/${channel}/messages?limit=100${before && `&before=${before}`}`);
+    if (!response.ok) return [];
+    const found: { id: string }[] = await response.json();
+    for (const { id } of found) missing.delete(id);
+    if (found.length < 100) return [...missing];
+    before = found[found.length - 1].id;
+    if ([...missing].every((id) => BigInt(id) > BigInt(before))) return [...missing];
+  }
+  return [...missing].filter((id) => BigInt(id) > BigInt(before));
+}
+
+/** Updates taken down on Discord since they were saved. Whoever deletes a post there wants it gone here too. */
+const readDeleted = unstable_cache(async (): Promise<string[]> => {
+  if (!process.env.DISCORD_BOT_TOKEN) return [];
+  const db = await database();
+  const [posts, open, records] = await Promise.all([
+    db.collection<ICompanyUpdate>("company_updates").find(
+      { deleted_at: null, "author.bot": false },
+      { projection: { original_channel_id: 1, original_message_id: 1, created_at: 1 } },
+    ).toArray(),
+    db.collection<ICompanyChannel>("company_channels").find({ is_retired: { $ne: true } }, { projection: { channel_id: 1 } }).toArray(),
+    db.collection<ICompanyMetadata>("company_metadata").find({}, { projection: { channel_id: 1 } }).toArray(),
+  ]);
+  const shown = new Set([...open, ...records].map(({ channel_id }) => String(channel_id)));
+  for (const post of posts) if (post.created_at >= PAGES_SINCE) shown.add(String(post.original_channel_id));
+  const messages = new Map([...shown].map((channel) => [channel, [] as string[]]));
+  for (const post of posts) messages.get(String(post.original_channel_id))?.push(String(post.original_message_id));
+  return (await Promise.all([...messages].map(([channel, ids]) => missingFrom(channel, ids).catch(() => [])))).flat();
+}, ["discord-deleted-posts-v1"], { revalidate: 3600 });
+
+const getDeleted = cache(readDeleted);
+
+/** Leaves deleted updates out of a query. */
+const standing = async () => ({
+  deleted_at: null, "author.bot": false,
+  original_message_id: { $nin: (await getDeleted()).map((id) => mongo.Long.fromString(id) as unknown as number) },
+});
+
 type Activity = {
-  _id: mongo.Long; updates: number; months: number[]; latest: Date; first: string[]; last: string; authors: { id: mongo.Long; name: string; url: string; message: mongo.Long }[];
+  _id: mongo.Long; updates: number; months: number[]; started: Date; latest: Date; first: string[]; last: string; authors: { id: mongo.Long; name: string; url: string; message: mongo.Long }[];
 };
 
 const readProjects = unstable_cache(async (): Promise<Project[]> => {
-  const db = await database();
+  const [db, match] = await Promise.all([database(), standing()]);
   const [channels, records, activity] = await Promise.all([
     db.collection<ICompanyChannel>("company_channels").find(
       { channel_name: { $not: NOT_BUILDERS } },
@@ -133,12 +173,13 @@ const readProjects = unstable_cache(async (): Promise<Project[]> => {
     ).toArray(),
     db.collection<ICompanyMetadata>("company_metadata").find({}).toArray(),
     db.collection("company_updates").aggregate<Activity>([
-      { $match: { deleted_at: null, "author.bot": false } },
+      { $match: match },
       { $sort: { created_at: 1 } },
       { $group: {
         _id: "$original_channel_id",
         updates: { $sum: 1 },
         months: { $push: { $add: [{ $multiply: [{ $year: "$created_at" }, 12] }, { $month: "$created_at" }] } },
+        started: { $first: "$created_at" },
         latest: { $last: "$created_at" },
         last: { $last: "$content" },
         first: { $firstN: { input: "$content", n: 3 } },
@@ -155,8 +196,9 @@ const readProjects = unstable_cache(async (): Promise<Project[]> => {
     const posts = activityOf.get(id);
     const record = recordOf.get(id);
     if (!posts || !(record || !channel.is_retired || posts.latest >= PAGES_SINCE)) return null;
+    const last = withoutOthersHealth(posts.last ?? "");
 
-    const own = record ?? describeProject(channel.channel_name, posts.first);
+    const own = record ?? describeProject(channel.channel_name, posts.first.map((post) => withoutOthersHealth(post ?? "")));
     const name = "website" in own ? own.name : own.name.split(" | ")[0];
     const slug = createSlug(own.name);
     if (!slug) return null;
@@ -170,7 +212,7 @@ const readProjects = unstable_cache(async (): Promise<Project[]> => {
     const owners = (channel.owner_ids ?? []).map(String);
     const author = posts.authors.findLast(({ id }) => owners.includes(String(id)));
     const user = author ? String(author.id) : owners[0] ?? "";
-    const paused = saysPaused(posts.last ?? "", name);
+    const paused = saysPaused(last, name);
     const line = capital(opening(withoutName(name, own.description)));
     return {
       id, slug, name, line, paused,
@@ -182,10 +224,10 @@ const readProjects = unstable_cache(async (): Promise<Project[]> => {
         name: personName(author?.name ?? channel.owner_display_name ?? "", name),
         avatar: await portrait(id, author ? String(author.message) : null, author?.url, user === owners[0] ? channel.owner_avatar_url : null),
       },
-      opened: openedOn(id).toISOString(),
+      started: posts.started.toISOString(),
       latest: posts.latest.toISOString(),
       updates: posts.updates, monthly,
-      headline: posts.last && !keepOffHome(posts.last) ? summary(posts.last, name, line) : "",
+      headline: last && !keepOffHome(posts.last) ? summary(last, name, line) : "",
     };
   };
   // Whoever the home page shows goes first, while Discord still answers.
@@ -203,7 +245,7 @@ const readProjects = unstable_cache(async (): Promise<Project[]> => {
     .sort((a, b) => Number(recordOf.has(b.id)) - Number(recordOf.has(a.id)) || b.latest.localeCompare(a.latest))
     .filter(({ slug }) => !seen.has(slug) && seen.add(slug))
     .sort((a, b) => b.latest.localeCompare(a.latest));
-}, ["hifi-projects-v12"], { revalidate: 3600 });
+}, ["hifi-projects-v14"], { revalidate: 3600 });
 
 /** Every project with a page, latest update first. Throws when the database can't be read. */
 export const getProjects = cache(readProjects);
@@ -225,8 +267,8 @@ async function orNothing<T>(read: () => Promise<T[]>): Promise<T[]> {
 }
 
 /**
- * People who posted an update in the last eight months, the longest logs first. This row is for
- * faces: whoever has no picture is met in the updates and the directory instead.
+ * People who posted an update in the last eight months: those building here now, then the rest, as
+ * the directory has them, the longest logs first. This row is for faces: whoever has no picture is met in the updates and the directory instead.
  */
 export const getBuilders = () => orNothing(async () => {
   const since = activeSince(240).toISOString();
@@ -234,7 +276,7 @@ export const getBuilders = () => orNothing(async () => {
     .filter(({ latest, builder, line, paused }) => latest >= since && !paused && builder.name && line);
   const pictured = active.filter(({ builder }) => builder.avatar);
   return (pictured.length > 5 ? pictured : active)
-    .sort((a, b) => b.updates - a.updates || b.latest.localeCompare(a.latest))
+    .sort((a, b) => Number(b.open) - Number(a.open) || b.updates - a.updates || b.latest.localeCompare(a.latest))
     .slice(0, 12)
     // A wheel is skimmed: "Movie and TV show discovery platform", without its "A".
     .map((project) => ({ ...project, line: capital(opening(project.line.replace(/^(?:an?|the) /i, ""), 70)) }));
@@ -254,9 +296,9 @@ function bestAttachment(attachments: IAttachment[]) {
 }
 
 const readUpdates = unstable_cache(async (): Promise<LiveUpdate[]> => {
-  const [db, projects] = await Promise.all([database(), getProjects()]);
+  const [db, projects, match] = await Promise.all([database(), getProjects(), standing()]);
   const posts = await db.collection<ICompanyUpdate>("company_updates").find(
-    { deleted_at: null, "author.bot": false, created_at: { $gte: activeSince() } },
+    { ...match, created_at: { $gte: activeSince() } },
     { projection: { original_channel_id: 1, content: 1, created_at: 1, attachments: 1 } },
   ).sort({ created_at: -1 }).toArray();
 
@@ -267,7 +309,7 @@ const readUpdates = unstable_cache(async (): Promise<LiveUpdate[]> => {
     const id = String(post.original_channel_id);
     const project = projectOf.get(id);
     if (!project || project.paused || chosen.has(id) || !post.content || keepOffHome(post.content)) continue;
-    const { title, excerpt } = digest(post.content, project.name);
+    const { title, excerpt } = digest(withoutOthersHealth(post.content), project.name);
     if (title.length < 6) continue;
     const { slug, name, builder } = project;
     const update: LiveUpdate = {
@@ -294,17 +336,19 @@ const readUpdates = unstable_cache(async (): Promise<LiveUpdate[]> => {
     const served = original && await available(media.get(original) ?? null);
     return served ? update : { ...update, picture: null };
   }));
-}, ["hifi-live-updates-v7"], { revalidate: 3600 });
+}, ["hifi-live-updates-v9"], { revalidate: 3600 });
 
 export const getLiveUpdates = () => orNothing(readUpdates);
 
-/** The latest posts of one project, newest first. */
+/** The latest posts of one project, newest first, as the site may show them. */
 export async function getPosts(id: string, limit: number) {
-  const db = await database();
-  return db.collection<ICompanyUpdate>("company_updates")
+  const [db, match] = await Promise.all([database(), standing()]);
+  const posts = await db.collection<ICompanyUpdate>("company_updates")
     .find({
-      original_channel_id: mongo.Long.fromString(id) as unknown as number,
-      deleted_at: null, "author.bot": false,
+      ...match, original_channel_id: mongo.Long.fromString(id) as unknown as number,
     })
     .sort({ created_at: -1 }).limit(limit).toArray();
+  return posts
+    .map((post) => ({ ...post, content: withoutOthersHealth(String(post.content ?? "")) }))
+    .filter(({ content, attachments }) => content || attachments?.length);
 }

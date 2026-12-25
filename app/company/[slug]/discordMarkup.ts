@@ -1,11 +1,27 @@
 import type { Element, ElementContent, Root, Text } from "hast";
+import type { Processor } from "unified";
 
 const MENTION = /<([@#])!?(\d+)>/g;
 
-/** Discord shows "**bold **" as bold; Markdown wants the space outside the marks. Code stays as written. */
+/** Text set in by four spaces is code to Markdown, but not to Discord. */
+export function noIndentedCode(this: Processor) {
+  const data = this.data() as { micromarkExtensions?: object[] };
+  (data.micromarkExtensions ??= []).push({ disable: { null: ["codeIndented"] } });
+}
+
+/** Discord's own file addresses lapse within a day, and it never showed them as words. */
+const FILE_ADDRESS = /(?<!\]\()<?https:\/\/(?:cdn|media)\.discordapp\.(?:com|net)\/attachments\/[^\s<>)\]]+>?/g;
+
+/**
+ * Discord shows "**bold **" as bold, over a line break too; Markdown wants the space outside the
+ * marks, and trips on invisible characters beside them. Code stays as written.
+ */
 export function tidyBold(content: string) {
   return content.split(/(```[\s\S]*?```|`[^`\n]*`)/).map((part, i) => i % 2 ? part : part
-    .replace(/(?<!\*)(\*{2,3})(?!\*)([ \t]*)([^*\n]+?)([ \t]*)\1(?!\*)/g, "$2$1$3$1$4")
+    .replace(FILE_ADDRESS, "")
+    .replace(/[\u200B\u2060\uFEFF]/g, "")
+    .replace(/(?<!\*)(\*{2,3})(?!\*)([ \t]*\n?[ \t]*)((?:[^*\n]|\n(?![ \t]*\n))+?)([ \t]*\n?[ \t]*)\1(?!\*)/g, "$2$1$3$1$4")
+    .replace(/(?<![\w*\\])\*(?=[^\s*])([^*\n]+?)([ \t]+)\*(?!\*)/g, "*$1*$2")
     // "**Waste:**PMs" needs a gap for the marks to close.
     .replace(/(\*\*[^*\n]*[^\s\w*]\*\*)(?=[\p{L}\p{N}])/gu, "$1 ")).join("");
 }

@@ -8,12 +8,12 @@ export function month(date: string) {
 export const posting = ({ latest }: Pick<Project, "latest">) => Date.now() - Date.parse(latest) < 90 * 86_400_000;
 
 /** "34 updates since Sep 2024" while a builder keeps posting; "9 updates, Aug 2025 to Nov 2025" once they stop. */
-export function history({ updates, opened, latest }: Pick<Project, "updates" | "opened" | "latest">) {
+export function history({ updates, started, latest }: Pick<Project, "updates" | "started" | "latest">) {
   if (updates < 2) return `First update in ${month(latest)}`;
-  if (posting({ latest })) return `${updates} updates since ${month(opened)}`;
-  return month(opened) === month(latest)
+  if (posting({ latest })) return `${updates} updates since ${month(started)}`;
+  return month(started) === month(latest)
     ? `${updates} updates in ${month(latest)}`
-    : `${updates} updates, ${month(opened)} to ${month(latest)}`;
+    : `${updates} updates, ${month(started)} to ${month(latest)}`;
 }
 
 /** One bar a month for the last twelve months. Decoration beside the count it draws. */

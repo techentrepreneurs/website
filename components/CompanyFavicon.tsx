@@ -51,7 +51,7 @@ export function CompanyFavicon({ size = 56, ...props }: ImageProps & { size?: nu
       className="grid grid-cols-1 grid-rows-1 shrink-0 place-items-center border border-white/[0.07] bg-white/[0.06] font-medium tracking-[-0.05em]"
       style={{ width: size, height: size, borderRadius: size * 0.28, fontSize: size * 0.45 }}
     >
-      <Mark {...props} size={icon} className="size-[72%] object-scale-down" />
+      <Mark {...props} standIn size={icon} className="relative size-[72%] object-scale-down [grid-area:1/1]" />
     </span>
   );
 }

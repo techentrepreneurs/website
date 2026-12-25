@@ -16,7 +16,7 @@ export async function MeetBuilders() {
       <div className={styles.heading}>
         <div>
           <h2 className="ts-h3" id="builders-title" data-reveal="words"><Words text="Meet the Builders" /></h2>
-          <p className="ts-body" data-reveal="lift" data-reveal-delay="200">Building in public inside Tech Startups.</p>
+          <p className="ts-body" data-reveal="lift" data-reveal-delay="200">Built in public inside Tech Startups.</p>
         </div>
         <Link className={styles.button} href="/directory" data-reveal="lift" data-reveal-delay="300">Explore Directory</Link>
       </div>

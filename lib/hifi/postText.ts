@@ -66,9 +66,33 @@ export function opening(description: string, limit = 120) {
     .replace(/,? (?:designed|caused|operating|and|or)$/, "");
 }
 
+const RELATIVE = /\b(?:mother|mom|mum|father|dad|wife|husband|spouse|girlfriend|boyfriend|fianc\w+|brother|sister|son|daughter|baby|grand(?:ma|pa|mother|father|parents?)|uncle|aunt|cousin|(?:my|our|his|her) (?:\w+ )?(?:partner|parents?|child(?:ren)?|kids?|friend|family|co-?founder|teammate))\b/i;
+const HEALTH = /\b(?:cancer\w*|tumou?rs?|chemo\w*|diagnosed|surger(?:y|ies)|hospitali[sz]ed|in (?:the )?hospital|illness|(?:very|seriously|critically|terminally) ill|health (?:issues?|problems?|scares?|conditions?)|medical (?:issues?|emergency|condition)|pregnan\w+|miscarr\w+|had a stroke|heart attack|dementia|alzheimer\w*|passed away|hospice|coma)\b/i;
+
+/**
+ * A post without the paragraphs that tell of someone else's health. A builder may write about
+ * their own; a relative never agreed to be on this site. Nobody's words are changed.
+ */
+export function withoutOthersHealth(content: string) {
+  const parts = content.split(/((?:\r?\n[ \t]*){2,})/);
+  const about = (text: string) => HEALTH.test(text) && RELATIVE.test(text);
+  // Once a relative has come up, "she starts treatment" further down is about them too.
+  if (!parts.some(about)) return content;
+  const kept: string[] = [];
+  for (let i = 0; i < parts.length; i += 2) {
+    if (HEALTH.test(parts[i])) {
+      // Nor does a heading above it stand alone, unless it is the post's own title.
+      if (kept.length > 1 && /^#{1,6} [^\n]*$/.test(kept.at(-1) ?? "")) kept.pop();
+    } else kept.push(parts[i]);
+  }
+  return kept.join("\n\n").trim();
+}
+
 export function blocks(content: string): Block[] {
   return content
     .replace(/```[\s\S]*?```/g, "")
+    // "Website: https://…" says nothing once the address is gone.
+    .replace(/^[^\n:]{1,40}:[*_ \t]*\n?[ \t]*<?(?:https?:\/\/|www\.)\S+[ \t]*$/gim, "")
     .split(/\r?\n/)
     .flatMap((raw): Block[] => {
       const line = raw.trim();
@@ -88,7 +112,8 @@ const LABEL = new RegExp(
   `\\b(?:${MONTHS}|updates?|builders?|builds?|logs?|dev|product|progress|project|(?:bi-?)?(?:weekly|monthly)|daily|recent|first|second|third|v?\\d+(?:\\.\\d+)+|time|alright|quick|little|last|past|\\d*(?:st|nd|rd|th)?|days?|weeks?|months?|dated|post|meet|introducing|links?|a|an|the|my|from|for|of|at|on)\\b`,
   "gi",
 );
-const GREETING = /^(?:hey|hi|hello|yo|gm|good (?:morning|evening))\b.{0,50}?(?:[.!:,](?=\s|$)|$)\s*/i;
+// "Hey, I'm Ana, and I'm building Acme" is one sentence: it keeps its opening.
+const GREETING = /^(?:hey|hi|hello|yo|gm|good (?:morning|evening))\b(?!,? i(?:'|’| a)m \w+, and\b)[^,]{0,50}?(?:[.!:,](?=\s|$)(?! (?:and|but|so)\b)|$)\s*/i;
 const SMALL_TALK = /\bsince (?:my|our|the) last (?:post|update)\b|^(?:(?:just )?an? )?(?:quick|short|little|small)\b.{0,30}\b(?:update|one)\b|^links?:|^tl;?dr:?$/i;
 /** Headings that name a part of the post rather than its news. */
 const SECTION = /^(?:what|where|why|how|who)\b.{0,32}$|^(?:the|our|my) \w+$|\b(?:next|overview|summary|problem|solution|features?|goals?|progress|status|stack|thesis)\b.{0,12}$/i;
