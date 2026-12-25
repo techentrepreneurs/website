@@ -5,6 +5,7 @@ import { unstable_cache } from "next/cache";
 import type { ICompanyUpdate } from "@/lib/models/CompanyUpdate";
 import { getDiscordStats } from "@/components/hifi/discordStats";
 import { INSIDE_ROLE } from "./serverFacts";
+import { getProjects } from "./builders";
 import { keepOffHome, saysPaused } from "./postText";
 import { personName } from "./profile";
 import { isMedia } from "./updateImages";
@@ -100,55 +101,35 @@ function excerpt(content: string, limit = 1500) {
   return kept.join("\n\n").trim();
 }
 
-async function answers(url: string) {
-  try {
-    const response = await fetch(url, { method: "HEAD", signal: AbortSignal.timeout(3000) });
-    return response.ok;
-  } catch {
-    return false;
-  }
-}
-
-// A saved picture stops working when its owner changes it. Ask Discord for today's.
-async function portrait(saved: string | null, user: string) {
-  const small = saved?.startsWith("https://cdn.discordapp.com/")
-    ? saved.replace(/\.(gif|png)(\?|$)/, ".webp$2").replace(/size=\d+/, "size=96") : null;
-  if (small && await answers(small)) return small;
-  const plain = `https://cdn.discordapp.com/embed/avatars/${Number((BigInt(user) >> BigInt(22)) % BigInt(6))}.png`;
-  try {
-    const response = await fetch(`https://discord.com/api/v10/users/${user}`, {
-      headers: { Authorization: `Bot ${process.env.DISCORD_BOT_TOKEN}` }, signal: AbortSignal.timeout(3000),
-    });
-    const { avatar } = await response.json();
-    return avatar ? `https://cdn.discordapp.com/avatars/${user}/${avatar}.webp?size=96` : plain;
-  } catch {
-    return plain;
-  }
-}
+/** Discord's own picture for someone who has not chosen one. */
+const plain = (user: string) =>
+  `https://cdn.discordapp.com/embed/avatars/${Number((BigInt(user) >> BigInt(22)) % BigInt(6))}.png`;
 
 type Saved = ICompanyUpdate & { ai_summary?: { title?: string; summary?: string } };
 
 const readPosts = unstable_cache(async (rooms: { id: string; name: string }[]): Promise<Post[]> => {
   const { connectDB } = await import("@/lib/db");
   const { mongo } = await import("mongoose");
-  const { db } = await connectDB();
+  const [{ db }, projects] = await Promise.all([connectDB(), getProjects()]);
   if (!db) throw new Error("No database connection");
   const posts = await Promise.all(rooms.map(async ({ id, name }) => {
     const recent = await db.collection<Saved>("company_updates").find(
       { original_channel_id: mongo.Long.fromString(id) as unknown as number, deleted_at: null, "author.bot": false },
       { projection: { content: 1, created_at: 1, attachments: 1, ai_summary: 1,
-        "author.id": 1, "author.display_name": 1, "author.avatar_url": 1 } },
+        "author.id": 1, "author.display_name": 1 } },
     ).sort({ created_at: -1 }).limit(5).toArray();
     const post = recent.find(({ content, ai_summary }) => ai_summary?.title && excerpt(content ?? "") &&
       !keepOffHome(content) && !saysPaused(content, name) &&
       !PERSONAL.test(`${content} ${ai_summary.summary}`) && !SWEARING.test(`${ai_summary.title} ${ai_summary.summary}`));
     if (!post) return null;
+    const user = String(post.author.id);
+    const builder = projects.find((project) => project.id === id)?.builder;
     return {
       id: String(post._id),
       room: id,
       channel: name,
       author: personName(post.author.display_name, name),
-      avatar: await portrait(post.author.avatar_url, String(post.author.id)),
+      avatar: (builder?.id === user && builder.avatar) || plain(user),
       date: post.created_at.toISOString(),
       title: tidy(post.ai_summary!.title!),
       points: tidy(post.ai_summary!.summary ?? "").split(/\s*•\s*/).map((point) => point.trim()).filter(Boolean),
@@ -159,7 +140,7 @@ const readPosts = unstable_cache(async (rooms: { id: string; name: string }[]): 
   }));
   return posts.filter((post): post is NonNullable<typeof post> => !!post)
     .sort((a, b) => b.date.localeCompare(a.date));
-}, ["hifi-room-posts-v5"], { revalidate: 3600 });
+}, ["hifi-room-posts-v6"], { revalidate: 3600 });
 
 /** The latest update from every builder whose room is open today, newest first. */
 export const getPosts = cache(async (): Promise<Post[]> => {
