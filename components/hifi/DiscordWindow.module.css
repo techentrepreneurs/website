@@ -1,0 +1,468 @@
+/* Drawn at Discord's own sizes: 1em on the window is 16 of Discord's pixels, and --design is how
+   many of them fit across, so every length below is the app's real one. */
+.window {
+  --design: 1280;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  aspect-ratio: 1280 / 860;
+  border-radius: 25.74px;
+  overflow: hidden;
+  isolation: isolate;
+  background: #030304;
+  color: #dfe0e2;
+  font-size: calc(1600cqw / var(--design));
+  font-weight: 400;
+  line-height: 1.375;
+  letter-spacing: -.006em;
+  text-align: left;
+}
+
+.window::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 12%);
+  pointer-events: none;
+}
+
+.window button { font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; }
+.window button:focus-visible, .log:focus-visible { outline: 2px solid #8b95f8; outline-offset: -2px; }
+.window :is(h3, h4, h5) { font-weight: 700; color: #fff; letter-spacing: -.012em; }
+
+.glyph { flex: none; width: 1.25em; height: 1.25em; fill: currentColor; }
+.emoji { flex: none; display: inline-block; width: 1.15em; height: 1.15em; line-height: 1; vertical-align: -.2em; }
+
+/* ---------- Title bar ---------- */
+
+.titlebar {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45em;
+  height: 2.29em;
+  font-size: .875em;
+  font-weight: 500;
+}
+
+.titlebar > i, .server_name > i {
+  width: 1.15em;
+  height: 1.15em;
+  background: #fff;
+  mask: url(/hifi/hero/globe.svg) center / contain no-repeat;
+}
+
+.titlebar > span { position: absolute; right: 1.5em; display: flex; align-items: center; gap: 1em; color: #a3a4ac; }
+.titlebar u { width: .75em; height: .75em; }
+.titlebar u:nth-of-type(1) { margin-left: .8em; background: linear-gradient(currentColor 0 0) center / 100% 1px no-repeat; }
+.titlebar u:nth-of-type(2) { box-shadow: inset 0 0 0 1px; }
+.titlebar u:nth-of-type(3) {
+  background:
+    linear-gradient(45deg, transparent calc(50% - .6px), currentColor calc(50% - .5px) calc(50% + .5px), transparent calc(50% + .6px)),
+    linear-gradient(-45deg, transparent calc(50% - .6px), currentColor calc(50% - .5px) calc(50% + .5px), transparent calc(50% + .6px));
+}
+
+.status, .tools, .tabs, .back { display: none; }
+
+/* ---------- Layout ---------- */
+
+.deck { flex: 1; min-height: 0; display: grid; grid-template-columns: 22em minmax(0, 1fr) 15.5em; }
+.side { position: relative; min-height: 0; display: grid; grid-template-columns: 4.5em minmax(0, 1fr); }
+
+/* ---------- Servers ---------- */
+
+.rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .5em;
+  overflow: hidden;
+  padding-top: .15em;
+}
+
+.rail i {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.5em;
+  height: 2.5em;
+  border-radius: .75em;
+}
+
+.home { margin-bottom: .55em; background: #1b1b20 url(/hifi/hero/discord.svg) center / 58% auto no-repeat; }
+.home::after { content: ""; position: absolute; bottom: -.56em; width: 2em; height: 1px; background: #26262b; }
+.here { background: #fff; }
+.here::before {
+  content: "";
+  width: 74%;
+  height: 74%;
+  background: linear-gradient(#0a0a0a, #a9a9a9);
+  mask: url(/hifi/hero/globe.svg) center / contain no-repeat;
+}
+.here::after { content: ""; position: absolute; left: -1em; width: .25em; height: 100%; border-radius: 0 .25em .25em 0; background: #fff; }
+.server { background: url(/hifi/discord/servers.webp) calc(var(--n) * 100% / 7) 0 / auto 100%; }
+.server:nth-of-type(3n + 1)::after { content: ""; position: absolute; left: -1em; width: .25em; height: .5em; border-radius: 0 .25em .25em 0; background: #fff; }
+.action { background: #131317; color: #5dba6f; }
+
+/* ---------- Rooms ---------- */
+
+.channels {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding-bottom: 4.5em;
+  border-radius: .75em 0 0;
+  background: #070709;
+  box-shadow: inset 0 0 0 1px var(--ts-line);
+}
+
+.server_name {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: .5em;
+  height: 3em;
+  padding: 0 .9em 0 1em;
+  color: #fff;
+  font-weight: 600;
+  box-shadow: inset 0 -1px var(--ts-line);
+}
+.server_name .glyph { margin-left: auto; width: 1.1em; height: 1.1em; color: #b5b6bd; }
+
+.rooms { flex: 1; min-height: 0; overflow: hidden; padding: .35em .5em 0; }
+.category {
+  display: flex;
+  align-items: center;
+  gap: .2em;
+  height: 1.75em;
+  margin-top: .4em;
+  padding-left: .55em;
+  font-size: .875em;
+  font-weight: 500;
+  color: #90919a;
+}
+.category .glyph { width: .9em; height: .9em; }
+
+.room {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: .36em;
+  width: 100%;
+  height: 1.9em;
+  padding: 0 .5em;
+  border-radius: .5em;
+  font-weight: 500;
+  color: #90919a;
+  white-space: nowrap;
+}
+.room > .glyph { margin-right: .1em; color: #7d7e87; }
+.room > .emoji { margin-right: -.3em; }
+.room[data-unread] { color: #f1f1f3; }
+/* Discord's own mark for a room with something new in it. */
+.room[data-unread]:not([aria-selected="true"])::before {
+  content: "";
+  position: absolute;
+  left: -.5em;
+  width: .25em;
+  height: .5em;
+  border-radius: 0 .25em .25em 0;
+  background: #fff;
+}
+.room[aria-selected="true"] { background: #26262c; color: #fff; }
+
+@media (hover: hover) {
+  .room[role]:hover { background: #17171b; color: #dfe0e2; }
+  .room[aria-selected="true"]:hover { background: #26262c; color: #fff; }
+}
+
+.profile {
+  position: absolute;
+  inset: auto .5em .5em;
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  height: 3.5em;
+  padding: 0 .9em 0 .6em;
+  border-radius: .5em;
+  background: #15151a;
+  box-shadow: inset 0 0 0 1px var(--ts-line);
+  color: #a3a4ac;
+}
+.profile > i, .tabs i {
+  position: relative;
+  width: 2em;
+  height: 2em;
+  border-radius: 50%;
+  background: #5865f2 url(/hifi/hero/discord.svg) center / 60% auto no-repeat;
+}
+.profile > span { margin: 0 auto 0 -.45em; font-size: .875em; font-weight: 600; line-height: 1.25; color: #fff; }
+.profile small { display: block; font-size: .86em; font-weight: 400; color: #a3a4ac; }
+
+/* ---------- Chat ---------- */
+
+.chat {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #0b0b0e;
+  box-shadow: inset 0 1px var(--ts-line);
+}
+
+.pane { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.pane[hidden] { display: none; }
+.pane:focus { outline: none; }
+
+.toolbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: .5em;
+  height: 3em;
+  padding: 0 24em 0 1em;
+  white-space: nowrap;
+  box-shadow: inset 0 -1px var(--ts-line);
+}
+.toolbar > .glyph { color: #7d7e87; }
+.toolbar b { font-weight: 600; color: #fff; }
+
+.icons { position: absolute; z-index: 1; top: 0; right: 1em; height: 3em; display: flex; align-items: center; gap: 1em; color: #a3a4ac; }
+.icons > .glyph:nth-child(4) { color: #fff; }
+.icons span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 13em;
+  height: 2.15em;
+  padding: 0 .6em;
+  border-radius: .5em;
+  font-size: .875em;
+  background: #060608;
+  box-shadow: inset 0 0 0 1px var(--ts-line-strong);
+}
+
+.log {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1em;
+  padding: 1em 1em .4em;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scrollbar-color: #2b2b31 transparent;
+}
+/* The feed rests on its newest card, like any chat. It never takes the page's scroll. */
+.feed { justify-content: flex-end; overflow: hidden; }
+.feed > * { flex: none; }
+
+.day { display: flex; align-items: center; gap: .6em; font-size: .75em; font-weight: 600; color: #90919a; }
+.day::before, .day::after { content: ""; flex: 1; height: 1px; background: var(--ts-line-strong); }
+
+.message { display: grid; grid-template-columns: 2.5em minmax(0, 1fr); gap: 1em; }
+.avatar, .bot { width: 2.5em; height: 2.5em; margin-top: .1em; border-radius: 50%; }
+.bot { display: grid; place-items: center; background: #fff; }
+.bot::before { content: ""; width: 68%; height: 68%; background: linear-gradient(#0a0a0a, #a9a9a9); mask: url(/hifi/hero/globe.svg) center / contain no-repeat; }
+
+.author { font-weight: 600; line-height: 1.3; color: #a9c9ff; }
+.author[data-role="bot"] { color: #fff; }
+.author em { margin: 0 .1em 0 .2em; padding: .12em .4em; border-radius: .35em; font-size: .625em; font-style: normal; line-height: 1; vertical-align: .17em; color: #fff; background: #5865f2; }
+.author time { margin-left: .35em; font-size: .75em; font-weight: 500; color: #90919a; }
+
+.embed {
+  max-width: 33em;
+  margin-top: .3em;
+  padding: .75em 1em .8em;
+  border-radius: .5em;
+  background: #131317;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 8%);
+}
+.from { display: flex; align-items: center; gap: .55em; font-size: .875em; font-weight: 600; color: #fff; }
+.from img { width: 1.7em; height: 1.7em; border-radius: 50%; }
+.embed h3 { margin: .35em 0 .25em; line-height: 1.3; }
+.embed ul { font-size: .875em; color: #cfd0d4; }
+.embed li { position: relative; padding-left: 1em; }
+.embed li + li { margin-top: .15em; }
+.embed li::before { content: "•"; position: absolute; left: .1em; }
+.embed small { display: block; margin-top: .55em; font-size: .75em; color: #90919a; }
+
+.view {
+  display: inline-flex;
+  align-items: center;
+  gap: .5em;
+  height: 2.29em;
+  margin-top: .5em;
+  padding: 0 1.1em;
+  border-radius: .57em;
+  font-size: .875em !important;
+  font-weight: 500 !important;
+  color: #fff;
+  background: #232329;
+  transition: background-color .15s;
+}
+@media (hover: hover) { .view:hover { background: #303038; } }
+
+.words { overflow-wrap: anywhere; }
+.words p { white-space: pre-line; }
+.words > * + * { margin-top: .75em; }
+.words h3 { font-size: 1.5em; line-height: 1.25; margin-top: .45em; }
+.words h4 { font-size: 1.25em; line-height: 1.3; }
+.words h5 { font-size: 1em; }
+.words strong { font-weight: 700; color: #fff; }
+.words :is(ul, ol) { padding-left: 1.4em; }
+.words ul { list-style: disc; }
+.words ol { list-style: decimal; }
+.words code { padding: .1em .3em; border-radius: .25em; font-size: .86em; background: #1b1b20; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 8%); }
+.words blockquote { padding-left: .9em; box-shadow: inset .25em 0 #3a3a42; }
+.link { color: #7da7ff; }
+
+.picture { max-width: 30em; max-height: 21em; overflow: hidden; border-radius: .5em; background: #131317; }
+.picture img { width: 100%; height: 100%; object-fit: cover; }
+
+.locked { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2em; text-align: center; }
+.locked > i { display: grid; place-items: center; width: 4.25em; height: 4.25em; margin-bottom: 1.1em; border-radius: 50%; color: #fff; background: #1e1e24; }
+.locked > i .glyph { width: 2.1em; height: 2.1em; }
+.locked h3 { font-size: 1.75em; line-height: 1.2; }
+.locked p { max-width: 25em; margin: .5em 0 1.4em; color: #a3a4ac; text-wrap: balance; }
+.locked a { font-size: 15px; }
+
+.composer {
+  flex: none;
+  margin: .5em .5em .5em;
+  padding: 0 1em;
+  height: 3.5em;
+  line-height: 3.5em;
+  border-radius: .5em;
+  color: #6d6e77;
+  background: #15151a;
+  box-shadow: inset 0 0 0 1px var(--ts-line);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ---------- Members ---------- */
+
+.members { min-height: 0; overflow: hidden; padding: .1em .5em 0; background: #0b0b0e; box-shadow: inset 1px 0 var(--ts-line), inset 0 1px var(--ts-line); }
+.role { display: flex; align-items: center; gap: .4em; padding: 1.5em .55em .35em; font-size: .875em; font-weight: 500; color: #90919a; }
+.member { display: flex; align-items: center; gap: .75em; height: 2.75em; padding: 0 .5em; font-weight: 500; }
+.member :is(img, .face) { flex: none; width: 2em; height: 2em; border-radius: 50%; }
+.member span { line-height: 1.2; }
+.member small { display: block; font-size: .75em; color: #90919a; }
+.member[data-role="Admin"] { color: #f0605d; }
+.member[data-role="Mods"] { color: #5fae87; }
+.face { position: relative; background: url(/hifi/discord/faces.webp) calc(var(--n) * 100% / 15) 0 / auto 100%; }
+.face::after {
+  content: "";
+  position: absolute;
+  right: -.1em;
+  bottom: -.1em;
+  width: .625em;
+  height: .625em;
+  border-radius: 50%;
+  background: var(--ts-online);
+  box-shadow: 0 0 0 .19em #0b0b0e;
+}
+.member b { width: calc(var(--w) / 16 * 1em); height: .8em; border-radius: .4em; background: #8d8e97; opacity: .38; filter: blur(.2em); }
+
+/* ---------- Narrower windows: the member list folds away, as it does in the app ---------- */
+
+@media (max-width: 1099px) {
+  .window { --design: 980; aspect-ratio: 980 / 700; }
+  .deck { grid-template-columns: 20em minmax(0, 1fr); }
+  .members { display: none; }
+  .icons > .glyph:nth-child(4) { color: inherit; }
+}
+
+@media (max-width: 899px) {
+  .window { --design: 800; aspect-ratio: 800 / 720; }
+  .deck { grid-template-columns: 18em minmax(0, 1fr); }
+  .toolbar { padding-right: 9.5em; }
+  .icons span { display: none; }
+}
+
+/* ---------- Phone: Discord's phone app. The list, with the chat one swipe away. ---------- */
+
+@media (max-width: 699px) {
+  .window { --design: 375; aspect-ratio: 375 / 806; border-radius: 25px; background: #000; }
+  .window::after, .titlebar, .profile, .icons { display: none; }
+  .status {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 2.75em;
+    padding: .3em 1.7em 0 2em;
+    font-weight: 600;
+    color: #fff;
+  }
+  .status svg { width: 4.1em; }
+
+  .deck {
+    display: flex;
+    overflow: auto hidden;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .deck::-webkit-scrollbar { display: none; }
+  .side { flex: 0 0 88%; scroll-snap-align: start; grid-template-columns: 4.1em minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) 4.6em; }
+  .chat {
+    flex: 0 0 100%;
+    scroll-snap-align: end;
+    border-radius: 1.4em 0 0;
+    background: #101014;
+    box-shadow: -1.2em 0 2.4em rgb(0 0 0 / 55%), inset 1px 1px var(--ts-line-strong);
+  }
+
+  .rail { gap: .6em; padding-top: .5em; }
+  .rail i { width: 2.75em; height: 2.75em; border-radius: 50%; }
+  .rail .here { border-radius: .95em; }
+  .here::after, .server:nth-of-type(3n + 1)::after { left: -.675em; }
+
+  .channels { padding: 0; border-radius: 1.4em 0 0; background: #101014; box-shadow: none; }
+  .server_name { height: auto; padding: 1.1em 1em .1em; font-size: 1.15em; font-weight: 700; box-shadow: none; }
+  .server_name > i { display: none; }
+  .server_name .glyph { margin: 0; width: .9em; height: .9em; rotate: -90deg; }
+  .tools { display: flex; flex-wrap: wrap; gap: .5em; padding: 0 1em .85em 1.1em; color: #dfe0e2; border-bottom: 1px solid var(--ts-line); }
+  .tools p { width: 100%; font-size: .8em; color: #a3a4ac; }
+  .tools p span { margin-left: .9em; }
+  .tools p span::before { content: ""; display: inline-block; width: .6em; height: .6em; margin-right: .4em; border-radius: 50%; background: var(--ts-online); }
+  .tools > span { display: grid; place-items: center; width: 2.4em; height: 2.4em; border-radius: 2em; font-size: .9em; background: #212127; }
+  .tools > span:nth-of-type(1) { flex: 1; display: flex; justify-content: center; gap: .35em; font-weight: 500; }
+
+  .rooms { padding: .1em .5em 0 .4em; }
+  .category { margin-top: .35em; flex-direction: row-reverse; justify-content: flex-end; }
+  .room { height: 2.5em; }
+
+  .tabs {
+    grid-column: 1 / -1;
+    position: relative;
+    display: flex;
+    justify-content: space-around;
+    padding-top: .6em;
+    color: #90919a;
+    background: #15151a;
+    box-shadow: inset 0 1px var(--ts-line);
+  }
+  .tabs > span { display: grid; justify-items: center; align-content: start; gap: .2em; font-size: .68em; font-weight: 500; }
+  .tabs > span:first-child { color: #fff; }
+  .tabs :is(.glyph, i) { width: 2em; height: 2em; }
+  .tabs::after { content: ""; position: absolute; bottom: .4em; width: 8em; height: .28em; border-radius: 1em; background: #fff; }
+
+  .toolbar { height: 3.6em; padding: 0 1em 0 .4em; }
+  .back { display: grid; place-items: center; width: 2.75em; height: 2.75em; margin-right: -.4em; border-radius: 50%; color: #dfe0e2; }
+  .log { padding-inline: .85em; }
+  .message { grid-template-columns: 2.25em minmax(0, 1fr); gap: .75em; }
+  .avatar, .bot { width: 2.25em; height: 2.25em; }
+  .words h3 { font-size: 1.3em; }
+  .view { height: 2.85em; }
+  .composer { margin-bottom: 1.4em; font-size: .875em; }
+}

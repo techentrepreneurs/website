@@ -135,7 +135,6 @@
   background: #333438;
 }
 
-.rail .phi { background: linear-gradient(#673bf9, #3d41f2); }
 
 .conversation, .members, .channels > div {
   background: var(--ts-card);
@@ -143,83 +142,55 @@
   border-radius: 2.614em;
 }
 
-.bubble {
-  display: flex;
-  gap: .77em;
-  position: relative;
-}
+.conversation { padding: 2.3em; height: 22.8em; backdrop-filter: blur(16px); }
 
-.bubble + .bubble { display: none; }
-
-.conversation {
-  padding: 2.75em 2.3em;
-  height: 22.8em;
-  backdrop-filter: blur(16px);
-}
-
-.bubble::before {
-  content: "";
-  position: absolute;
-  top: 4.6em;
-  left: 1.85em;
-  height: 9.6em;
-  width: 1.9em;
-  border: solid rgb(255 255 255 / 8%);
-  border-width: 0 0 1px 1px;
-  border-bottom-left-radius: 1.47em;
-}
-
-.bubble > img { width: 3.7em; height: 3.7em; border-radius: 50%; }
-.bubble > div { width: 50.9em; }
-.bubble strong { font-weight: 600; }
-.bubble > div > strong {
-  display: block;
-  color: #6abb73;
-  font-size: 1.569em;
-  line-height: 1.09;
-  letter-spacing: -.02em;
-}
-
-.bubble p, .thread {
-  font-size: 1.471em;
-  line-height: 1.36;
-  letter-spacing: -.01em;
-}
-
-.bubble p { margin-block: .39em .32em; }
-
-.reaction {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: .31em;
-  width: 3.405em;
-  height: 1.59em;
-  color: var(--ts-mention);
-  background: var(--ts-reaction-bg);
-  box-shadow: inset 0 0 0 var(--stroke) var(--ts-reaction-line);
-  border-radius: .556em;
-  font-size: 1.762em;
+.hash {
+  display: grid;
+  place-items: center;
+  width: 1.95em;
+  height: 1.95em;
+  border-radius: 50%;
+  font-size: 2.5em;
+  font-style: normal;
   font-weight: 500;
-  letter-spacing: -.04em;
+  color: white;
+  background: rgb(255 255 255 / 8%);
 }
 
-.reaction img { width: 1.135em; height: auto; }
-.thread {
-  margin-top: 1.18em;
-  width: 25.02em;
-  padding: .61em 1em;
-  background: rgb(255 255 255 / 3%);
-  box-shadow: inset 0 0 0 var(--stroke) rgb(255 255 255 / 8%);
-  border-radius: .533em;
+.conversation strong { display: block; margin-top: .42em; font-size: 2.3em; font-weight: 600; line-height: 1.2; letter-spacing: -.03em; }
+.conversation p { margin-top: .3em; font-size: 1.471em; letter-spacing: -.01em; color: var(--ts-text-2); }
+
+.composer {
+  display: flex;
+  align-items: center;
+  gap: .85em;
+  height: 3.05em;
+  margin-top: 1.25em;
+  padding: 0 1em;
+  border-radius: .75em;
+  font-size: 1.6em;
+  letter-spacing: -.01em;
+  background: rgb(255 255 255 / 4%);
+  box-shadow: inset 0 0 0 var(--stroke) rgb(255 255 255 / 9%);
 }
 
-.thread > b { font-weight: 600; }
-.thread div { display: flex; align-items: center; margin-top: .34em; white-space: nowrap; }
-.thread img { width: .884em; height: auto; border-radius: 50%; }
-.thread span:first-of-type, .thread span:last-child { font-weight: 500; letter-spacing: -.03em; }
-.thread span:first-of-type { color: #ac362e; margin: 0 .59em 0 .27em; }
-.thread span:last-child { margin-left: auto; color: var(--ts-text-3); }
+.composer > i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.35em;
+  height: 1.35em;
+  border-radius: 50%;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1;
+  color: #141414;
+  background: rgb(255 255 255 / 55%);
+}
+
+.composer div { display: grid; justify-items: start; }
+.composer span { grid-area: 1 / 1; position: relative; white-space: nowrap; }
+.composer span + span { visibility: hidden; }
 
 .channels { display: flex; gap: .87em; margin-top: 1.6em; }
 .channels > div {
@@ -285,9 +256,8 @@
 
 .member { display: flex; align-items: center; gap: 1.3em; }
 .member + .member { margin-top: 2.6em; }
-.member span:first-child { width: 4.4em; position: relative; }
-.member img { width: 100%; height: auto; border-radius: 50%; }
-.member span:first-child::after {
+.member > span { width: 4.4em; position: relative; }
+.member > span::after {
   content: "";
   position: absolute;
   bottom: 0;
@@ -299,7 +269,7 @@
   border-radius: 50%;
 }
 
-.member span:last-child { font-size: 1.83em; letter-spacing: -.01em; font-weight: 500; }
+.member > b { font-size: 1.83em; }
 
 @media (max-width: 740px) {
   .frame {
@@ -317,8 +287,7 @@
     margin-block: -.2275em -.2775em;
   }
 
-  .heading a { width: 146px; height: 43px; position: relative; }
-  .heading a::after { content: ""; position: absolute; inset: -1px 0; }
+  .heading a { width: 146px; height: 43px; }
   .heading::before, .window::before { display: none; }
   .window {
     --stroke: .0984cqw;
@@ -329,10 +298,10 @@
   }
   .channels { display: none; }
   .conversation { height: 59.25em; padding: 2.746em 2.353em; }
-  .bubble { font-size: 1.235em; gap: .7em; }
-  .bubble > div { width: 36.8em; }
-  .bubble::before { height: 11.6em; }
-  .bubble + .bubble { display: flex; margin-top: 2.68em; }
+  .hash { font-size: 4em; }
+  .conversation strong { margin-top: .5em; font-size: 4em; }
+  .conversation p { font-size: 2.5em; }
+  .composer { margin-top: 1.4em; font-size: 2.75em; }
   .members { height: 78.8em; }
   .member + .member { margin-top: 2.53em; }
 }
@@ -359,5 +328,28 @@
         to { translate: 0 calc(-1 * var(--offset, 1.1em)); }
       }
     }
+  }
+}
+
+/* The reader's first update types itself, holds, and gives way to the next. The words are uncovered
+   and the caret carried by transforms, so nothing is laid out again while it runs. */
+@media (prefers-reduced-motion: no-preference) {
+  :global(.ts-motion) .composer span {
+    visibility: visible;
+    clip-path: inset(-10% 100% -10% 0);
+    animation: type 13.5s steps(30) calc(var(--n) * 4.5s) infinite;
+  }
+  :global(.ts-motion) .composer div::after {
+    content: "";
+    grid-area: 1 / 1;
+    width: 100%;
+    height: 1.25em;
+    border-left: 1.5px solid white;
+    opacity: 0;
+  }
+  @keyframes type {
+    0% { clip-path: inset(-10% 100% -10% 0); }
+    10%, 31% { clip-path: inset(-10% -2% -10% 0); }
+    33.3%, 100% { clip-path: inset(-10% 100% -10% 0); animation-timing-function: step-end; }
   }
 }

@@ -107,14 +107,8 @@
   flex: none;
 }
 
-.user img {
-  width: 100%;
-  border-radius: 50%;
-}
-
 .user span::after,
-.count::before,
-.online::before {
+.count::before {
   content: "";
   border-radius: 50%;
   background: var(--ts-online);
@@ -164,105 +158,47 @@
   color: transparent;
 }
 
-.online,
-.channel,
-.message,
+.tiles,
 .update {
   position: absolute;
   transform-origin: 0 0;
   /* Tilted panels have independent -5 and 75 degree axes. */
   transform: matrix(.99619, -.08716, .25882, .96593, 0, 0);
-  background: var(--ts-card);
 }
 
-.online {
-  top: 63.37px;
-  left: -5.67px;
-  width: 177.36px;
-  height: 31.69px;
-  border-radius: 28px;
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 7%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  font-size: 12.8px;
-  font-weight: 400;
-  color: var(--ts-text-2);
-}
-
-.online::before {
-  width: 4.88px;
-  height: 4.88px;
-  /* Figma: a bright #05ff22 ellipse behind the pill's 53.7 backdrop blur reads as a soft spill. */
-  box-shadow: 0 0 0 3px rgb(67 205 83 / 32%), 0 0 24px 12px rgb(5 255 34 / 24%);
-}
-
-.online strong { color: var(--ts-online); font-weight: 600; }
-
-.channel {
-  top: 17.52px;
-  left: 170.59px;
+.tiles {
+  top: 12px;
+  left: -40px;
   display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 7px;
-  width: 120.71px;
-  height: 63.14px;
-  background: rgb(255 255 255 / 15%);
-  border-radius: 12.25px;
-  box-shadow: inset 0 0 0 .93px rgb(255 255 255 / 25%);
-  backdrop-filter: blur(7.48px);
+  gap: 10px;
 }
 
-.channel span { font-size: 10px; color: rgb(255 255 255 / 56%); }
-.channel b { font-weight: 500; font-size: 11px; }
+.tiles div { display: flex; gap: 10px; }
+.tiles div:nth-child(1) { translate: 14px 0; }
+.tiles div:nth-child(3) { translate: -8px 0; }
 
-.message {
-  top: 106.08px;
-  left: .62px;
-  display: flex;
-  gap: 7.34px;
-  width: 306.24px;
-  height: 74.32px;
-  padding: 13.78px 11.81px;
-  border-radius: 13.12px;
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 5%), -11.55px 29.62px 9.54px rgb(0 0 0 / 21%);
-  font-size: 10px;
-  line-height: 14px;
-}
-
-.message > img { width: 18.71px; height: 18.71px; border-radius: 50%; }
-
-.message strong {
-  display: block;
-  margin-bottom: 4px;
-  color: #6aba73;
-  font-weight: 600;
-  letter-spacing: -.02em;
-  line-height: 11px;
-}
-
-.reaction {
+.tiles span {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 2.35px;
-  margin-top: 4px;
-  width: 28.62px;
-  height: 13.61px;
-  font-size: 8.43px;
-  letter-spacing: -.04em;
-  border-radius: 4.69px;
-  color: var(--ts-mention);
-  background: var(--ts-reaction-bg);
-  box-shadow: inset 0 0 0 .47px var(--ts-reaction-line);
+  gap: 4px;
+  height: 50px;
+  padding: 0 16px;
+  font-size: 12.5px;
+  color: rgb(255 255 255 / 56%);
+  background: var(--ts-card);
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 6%);
 }
 
-.reaction img { height: auto; }
+.tiles b { font-weight: 500; font-size: 1.1em; opacity: .6; }
+.tiles [data-lead] {
+  color: white;
+  background: linear-gradient(150deg, #2d2d2d, #383838);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 25%), 0 12px 22px rgb(0 0 0 / 35%);
+}
 
 .update {
-  width: 270px;
+  width: 282px;
   height: 55.66px;
   padding: 9px 13px;
   display: flex;
@@ -275,13 +211,14 @@
   line-height: 16px;
   font-weight: 400;
 }
+.update .blank { flex: none; width: 21px; height: 21px; }
 
 .update:nth-child(1) {
-  left: 88px;
+  left: 72px;
   top: 26px;
   z-index: 3;
   --author: #e5655a;
-  font-size: 13px;
+  font-size: 12.2px;
 }
 
 .update:nth-child(2) {
@@ -308,13 +245,12 @@
 .update img { width: 21px; height: 21px; border-radius: 50%; }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .wall, .channel, .message, .update {
+  .wall, .tiles, .update {
     transition: translate .55s cubic-bezier(.22, .7, .25, 1);
   }
 
   .card:hover .wall { translate: -5px -8px; }
-  .card:hover .channel { translate: 2px -3px; }
-  .card:hover .message { translate: 0 -5px; }
+  .card:hover .tiles { translate: -6px -3px; }
   .card:hover .update:nth-child(1) { translate: -8px -4px; }
   .card:hover .update:nth-child(2) { translate: -4px; }
   .card:hover .update:nth-child(3) { translate: 0 4px; }
@@ -352,13 +288,12 @@
 @media (prefers-reduced-motion: no-preference) and (hover: hover) {
   @supports (animation-timeline: view()) {
     :global(.ts-motion) .art { view-timeline-name: --art; }
-    :global(.ts-motion) :is(.column, .online) {
+    :global(.ts-motion) .column {
       animation: depth linear both;
       animation-timeline: --art;
     }
     :global(.ts-motion) .column:nth-child(odd) { --depth: -18px; }
     :global(.ts-motion) .column:nth-child(even) { --depth: 9px; }
-    :global(.ts-motion) .online { --depth: -11px; }
     @keyframes depth {
       from { translate: 0 var(--depth, 12px); }
       to { translate: 0 calc(-1 * var(--depth, 12px)); }
