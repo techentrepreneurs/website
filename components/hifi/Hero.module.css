@@ -32,7 +32,7 @@
 .copy p {
   line-height: calc(23 / 17);
   margin: 17px 0 15px;
-  text-wrap: balance;
+  text-wrap: pretty;
   color: rgb(232 232 232 / 50%);
 }
 
@@ -201,7 +201,7 @@
 
 .content > p {
   margin: 4.35px 0;
-  max-width: 462px;
+  max-width: 476px;
 }
 
 .reaction {
@@ -242,8 +242,7 @@
 }
 
 .reply img { width: 13px; height: 13px; }
-.reply span:first-of-type { font-weight: 500; color: #a9c9ff; }
-.reply time { margin-left: auto; }
+.reply span:first-of-type { font-weight: 500; color: #6aba73; }
 
 .channels {
   display: flex;
@@ -351,7 +350,7 @@
   }
   .copy { width: 100%; text-align: center; }
   .copy h1 { font-size: 60px; }
-  .copy p { margin-inline: auto; max-width: 471px; }
+  .copy p { margin-inline: auto; max-width: 471px; text-wrap: balance; }
   .scene {
     position: relative;
     inset: auto;
@@ -374,6 +373,11 @@
     --scale: tan(atan2(100vw, 759.5px));
     mask: none;
   }
+  /* At this scale one message is all that reads, so it gets the whole card. */
+  .content > p { font-size: 18.5px; line-height: 1.32; margin-block: 7px 9px; }
+  .content strong { font-size: 18.5px; line-height: 20px; }
+  .content time { font-size: 14px; }
+  .thread { display: none; }
   /* Anchor the presence dot to 59:30's inset regardless of the live digit count. */
   .online { justify-content: flex-start; padding-left: 26.07px; }
 }

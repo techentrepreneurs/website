@@ -44,6 +44,9 @@ function toRoom({ id, name, type }: Pick<Channel, "id" | "name" | "type">, build
   return { id, name: (label ?? name).replace(/・.*$/, ""), emoji, voice: type === VOICE, builder };
 }
 
+/** Names wear their role’s colour, as in Discord: green for mods, blue for builders. */
+export const roleColor = (author: string) => /^(Alper|Will|Lost)$/.test(author) ? "#6aba73" : "#a9c9ff";
+
 /** The rooms a member sees today, in the server's own order. */
 export const getRooms = cache(async (): Promise<Group[]> => {
   const token = process.env.DISCORD_BOT_TOKEN;

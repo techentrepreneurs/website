@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import Image from "next/image";
-import { getRooms, shortDate, type Post } from "@/lib/hifi/rooms";
+import { getRooms } from "@/lib/hifi/rooms";
 import scene from "./DiscordScene.module.css";
 
 // The tilted hero and the grid band use different scales of the same Discord scene.
@@ -49,32 +49,28 @@ export function BlurredName({ n }: { n: number }) {
   return <b className={scene.name} style={{ "--w": `${[4.6, 6.2, 3.8, 5.4, 4.2, 5.9][n % 6]}em` } as CSSProperties} />;
 }
 
-/** Alper's own words from his December 15 update, which is public on the site, and the newest
-    update from another builder. */
-export function MessageBubble({ styles, latest, hearts }: SceneProps & { latest?: Post; hearts: number | null }) {
+/** Alper's own words from his December 15 update, which is public on the site, over the title it
+    carries in the server. */
+export function MessageBubble({ styles, hearts }: SceneProps & { hearts: number | null }) {
   return (
     <div className={styles.bubble}>
       <Image className={styles.avatar} src="/hifi/hero/alper.webp" width={33} height={33} priority unoptimized alt="" />
       <div className={styles.content}>
         <strong>Alper <time>Dec 15, 2026</time></strong>
-        <p>I had dozens of failed side projects before I started and swore to myself to release whatever i’ll have coded the next weekend. That forced me to focus on the essentials. And it worked.</p>
+        <p>March 2023: I had dozens of failed side projects before I started … Fast forward to today, the website and community are still evolving and growing.</p>
         {hearts && (
           <div className={styles.reaction}>
             <svg viewBox="0 0 36 36" aria-hidden="true"><use href="/hifi/discord/sprite.svg#e2764" /></svg>{hearts}
           </div>
         )}
-        {latest && (
-          <div className={styles.thread}>
-            <b>{latest.title}</b>
-            <div className={styles.reply}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={latest.avatar} width={12} height={12} alt="" />
-              <span>{latest.author}</span>
-              <span>in #{latest.channel}</span>
-              <time dateTime={latest.date}>{shortDate(latest.date)}</time>
-            </div>
+        <div className={styles.thread}>
+          <b>GoodWatch Adds Social Discovery Features</b>
+          <div className={styles.reply}>
+            <Image src="/hifi/hero/alper.webp" width={13} height={13} unoptimized alt="" />
+            <span>Alper</span>
+            <span>in #alperortac</span>
           </div>
-        )}
+        </div>
       </div>
     </div>
   );

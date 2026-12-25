@@ -2,7 +2,7 @@ import { Fragment } from "react";
 import Image from "next/image";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { getPosts, getRooms, shortDate, type Post, type Room } from "@/lib/hifi/rooms";
+import { getPosts, getRooms, roleColor, shortDate, type Post, type Room } from "@/lib/hifi/rooms";
 import { BuilderImage } from "./BuilderImage";
 import { getDiscordStats } from "./discordStats";
 import { RoomSwitcher } from "./RoomSwitcher";
@@ -46,7 +46,7 @@ const PURPOSE: Record<string, string> = {
   memes: "Exactly what it sounds like.",
 };
 
-// Folded away, as most people keep them, so the builders' rooms fit.
+// Folded away to start with, as most people keep them, so the builders' rooms come first.
 const FOLDED = /^(voice|other)$/i;
 
 const bare = (room: Room) => room.name.replace(/^-/, "");
@@ -104,7 +104,7 @@ function Card({ post }: { post: Post }) {
     <article className={styles.message}>
       <i className={styles.bot} />
       <div>
-        <p className={styles.author} data-role="bot">Verify Bot <em>APP</em> <time dateTime={post.date}>{shortDate(post.date)}</time></p>
+        <p className={styles.author}>Verify Bot <em>APP</em> <time dateTime={post.date}>{shortDate(post.date)}</time></p>
         <div className={styles.embed}>
           <p className={styles.from}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -126,7 +126,7 @@ function Message({ post }: { post: Post }) {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className={styles.avatar} src={post.avatar} alt="" width={40} height={40} loading="lazy" />
       <div>
-        <p className={styles.author}>{post.author} <time dateTime={post.date}>{shortDate(post.date)}</time></p>
+        <p className={styles.author} style={{ color: roleColor(post.author) }}>{post.author} <time dateTime={post.date}>{shortDate(post.date)}</time></p>
         <div className={styles.words}>
           <ReactMarkdown
             remarkPlugins={[remarkGfm]}
@@ -140,7 +140,7 @@ function Message({ post }: { post: Post }) {
           >
             {post.body}
           </ReactMarkdown>
-          {post.images.map((image) => <Picture key={image.src} image={image} alt={`From ${post.author}’s update: ${post.title}`} />)}
+          {post.images.slice(0, 1).map((image) => <Picture key={image.src} image={image} alt={`From ${post.author}’s update: ${post.title}`} />)}
         </div>
         <button type="button" className={styles.view} data-room={FEED}><Emoji char="👈" />All Updates</button>
       </div>
@@ -168,7 +168,7 @@ function Pane({ room, posts, first }: { room: Room; posts: Post[]; first: boolea
       <PaneHeader name={room.name} emoji={room.emoji} />
       {feed ? (
         <div className={`${styles.log} ${styles.feed}`}>
-          {posts.slice(0, 4).reverse().map((each) => <Card key={each.id} post={each} />)}
+          {posts.slice(0, 4).map((each) => <Card key={each.id} post={each} />)}
         </div>
       ) : post ? (
         <div className={styles.log} tabIndex={0} role="group" aria-label={`${post.author}’s update`}>
@@ -179,7 +179,7 @@ function Pane({ room, posts, first }: { room: Room; posts: Post[]; first: boolea
         <div className={styles.locked}>
           <i><Glyph name={room.builder ? "hash" : "lock-closed"} /></i>
           <h3>{room.builder ? `Welcome to #${name}` : `#${name} is for members`}</h3>
-          <p>{room.builder ? "A new channel. The first update will show up here." : PURPOSE[name]}</p>
+          <p>{room.builder ? "This builder’s updates go here." : PURPOSE[name]}</p>
           {!room.builder && <JoinLink />}
         </div>
       )}
@@ -220,7 +220,7 @@ function Members({ stats }: { stats: Stats }) {
 
 export async function DiscordWindow() {
   const [stats, groups, posts] = await Promise.all([getDiscordStats(), getRooms(), getPosts()]);
-  const rooms = groups.filter(({ name }) => !FOLDED.test(name)).flatMap((group) => group.rooms).filter((room) => !room.voice);
+  const rooms = groups.flatMap((group) => group.rooms).filter((room) => !room.voice);
   const start = rooms.find((room) => bare(room) === FEED) ?? rooms[0];
   const written = new Set(posts.map((post) => post.room));
 
@@ -245,21 +245,21 @@ export async function DiscordWindow() {
           <div className={styles.channels}>
             <div className={styles.server_name}><i />Tech Startups<Glyph name="chevron-down" /></div>
             <div className={styles.tools} aria-hidden="true">
-              {stats && <p>{stats.members} Members<span>{stats.online.toLocaleString("en-US")} Online</span></p>}
+              {stats && <p>{stats.online.toLocaleString("en-US")} Online</p>}
               <span><Glyph name="search" />Search</span><span><Glyph name="person-add" /></span><span><Glyph name="calendar-ltr" /></span>
             </div>
             <div className={styles.rooms} role="tablist" aria-orientation="vertical" aria-label="Rooms in the server">
-              {groups.map((group) => {
-                const folded = FOLDED.test(group.name);
-                return (
-                  <Fragment key={group.name}>
-                    {group.name && <div className={styles.category} role="presentation">{group.name}<Glyph name={folded ? "chevron-right" : "chevron-down"} /></div>}
-                    {!folded && group.rooms.map((room) => (
+              {groups.map((group) => (
+                <Fragment key={group.name}>
+                  {/* For the pointer only: arrow keys walk through every room and unfold as they go. */}
+                  {group.name && <button type="button" className={styles.category} data-fold="" tabIndex={-1} aria-hidden="true">{group.name}<Glyph name="chevron-down" /></button>}
+                  <div role="presentation" hidden={FOLDED.test(group.name)}>
+                    {group.rooms.map((room) => (
                       <RoomRow key={room.id} room={room} first={room === start} unread={written.has(room.id)} />
                     ))}
-                  </Fragment>
-                );
-              })}
+                  </div>
+                </Fragment>
+              ))}
             </div>
           </div>
           <div className={styles.profile} aria-hidden="true">

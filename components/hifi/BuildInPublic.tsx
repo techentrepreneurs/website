@@ -5,7 +5,7 @@ import styles from "./BuildInPublic.module.css";
 import { Words } from "./motion/Words";
 
 // What a first update could say, typed into the reader's own empty channel.
-const FIRST_POSTS = ["Day 1. Here’s what I’m building.", "Shipped the landing page tonight.", "First paying customer!"];
+const FIRST_POSTS = ["Day 1. Here’s what I’m building.", "The landing page is live.", "First paying customer!"];
 
 async function ChannelTiles() {
   const tiles = await getTiles();

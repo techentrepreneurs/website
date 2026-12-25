@@ -134,7 +134,8 @@
 }
 .server_name .glyph { margin-left: auto; width: 1.1em; height: 1.1em; color: #b5b6bd; }
 
-.rooms { flex: 1; min-height: 0; overflow: hidden; padding: .35em .5em 0; }
+.rooms { flex: 1; min-height: 0; overflow: hidden auto; padding: .35em .5em .5em; scrollbar-width: none; }
+.rooms::-webkit-scrollbar { display: none; }
 .category {
   display: flex;
   align-items: center;
@@ -146,7 +147,8 @@
   font-weight: 500;
   color: #90919a;
 }
-.category .glyph { width: .9em; height: .9em; }
+.category .glyph { width: .9em; height: .9em; transition: rotate .15s; }
+.category:has(+ [hidden]) .glyph { rotate: -90deg; }
 
 .room {
   position: relative;
@@ -163,6 +165,7 @@
 }
 .room > .glyph { margin-right: .1em; color: #7d7e87; }
 .room > .emoji { margin-right: -.3em; }
+.room:not([role]) > .emoji { margin-right: 0; }
 .room[data-unread] { color: #f1f1f3; }
 /* Discord's own mark for a room with something new in it. */
 .room[data-unread]:not([aria-selected="true"])::before {
@@ -177,6 +180,7 @@
 .room[aria-selected="true"] { background: #26262c; color: #fff; }
 
 @media (hover: hover) {
+  .category:hover { color: #dfe0e2; }
   .room[role]:hover { background: #17171b; color: #dfe0e2; }
   .room[aria-selected="true"]:hover { background: #26262c; color: #fff; }
 }
@@ -259,8 +263,8 @@
   scrollbar-width: thin;
   scrollbar-color: #2b2b31 transparent;
 }
-/* The feed rests on its newest card, like any chat. It never takes the page's scroll. */
-.feed { justify-content: flex-end; overflow: hidden; }
+/* Newest first in the page, drawn from the bottom up: the feed rests on its newest card, like any chat. */
+.feed { flex-direction: column-reverse; }
 .feed > * { flex: none; }
 
 .day { display: flex; align-items: center; gap: .6em; font-size: .75em; font-weight: 600; color: #90919a; }
@@ -271,8 +275,7 @@
 .bot { display: grid; place-items: center; background: #fff; }
 .bot::before { content: ""; width: 68%; height: 68%; background: linear-gradient(#0a0a0a, #a9a9a9); mask: url(/hifi/hero/globe.svg) center / contain no-repeat; }
 
-.author { font-weight: 600; line-height: 1.3; color: #a9c9ff; }
-.author[data-role="bot"] { color: #fff; }
+.author { font-weight: 600; line-height: 1.3; color: #fff; }
 .author em { margin: 0 .1em 0 .2em; padding: .12em .4em; border-radius: .35em; font-size: .625em; font-style: normal; line-height: 1; vertical-align: .17em; color: #fff; background: #5865f2; }
 .author time { margin-left: .35em; font-size: .75em; font-weight: 500; color: #90919a; }
 
@@ -289,7 +292,7 @@
 .embed h3 { margin: .35em 0 .25em; line-height: 1.3; }
 .embed ul { font-size: .875em; color: #cfd0d4; }
 .embed li { position: relative; padding-left: 1em; }
-.embed li + li { margin-top: .15em; }
+.embed li + li { margin-top: .3em; }
 .embed li::before { content: "•"; position: absolute; left: .1em; }
 .embed small { display: block; margin-top: .55em; font-size: .75em; color: #90919a; }
 
@@ -413,13 +416,13 @@
     overscroll-behavior-x: contain;
   }
   .deck::-webkit-scrollbar { display: none; }
-  .side { flex: 0 0 88%; scroll-snap-align: start; grid-template-columns: 4.1em minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) 4.6em; }
+  .side { flex: 0 0 100%; scroll-snap-align: start; grid-template-columns: 4.1em minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) 4.6em; }
   .chat {
     flex: 0 0 100%;
     scroll-snap-align: end;
     border-radius: 1.4em 0 0;
     background: #101014;
-    box-shadow: -1.2em 0 2.4em rgb(0 0 0 / 55%), inset 1px 1px var(--ts-line-strong);
+    box-shadow: inset 1px 1px var(--ts-line-strong);
   }
 
   .rail { gap: .6em; padding-top: .5em; }
@@ -433,12 +436,13 @@
   .server_name .glyph { margin: 0; width: .9em; height: .9em; rotate: -90deg; }
   .tools { display: flex; flex-wrap: wrap; gap: .5em; padding: 0 1em .85em 1.1em; color: #dfe0e2; border-bottom: 1px solid var(--ts-line); }
   .tools p { width: 100%; font-size: .8em; color: #a3a4ac; }
-  .tools p span { margin-left: .9em; }
-  .tools p span::before { content: ""; display: inline-block; width: .6em; height: .6em; margin-right: .4em; border-radius: 50%; background: var(--ts-online); }
+  .tools p::before { content: ""; display: inline-block; width: .6em; height: .6em; margin-right: .4em; border-radius: 50%; background: var(--ts-online); }
   .tools > span { display: grid; place-items: center; width: 2.4em; height: 2.4em; border-radius: 2em; font-size: .9em; background: #212127; }
   .tools > span:nth-of-type(1) { flex: 1; display: flex; justify-content: center; gap: .35em; font-weight: 500; }
 
-  .rooms { padding: .1em .5em 0 .4em; }
+  /* The window fills a phone, so its list leaves the page's swipe alone until someone uses it. */
+  .rooms { padding: .1em .5em 1em .4em; overflow: hidden; mask-image: linear-gradient(#000 calc(100% - 3em), transparent); }
+  .deck[data-used] .rooms { overflow: hidden auto; }
   .category { margin-top: .35em; flex-direction: row-reverse; justify-content: flex-end; }
   .room { height: 2.5em; }
 

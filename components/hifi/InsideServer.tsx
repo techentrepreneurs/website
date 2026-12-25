@@ -1,5 +1,5 @@
 import { BlurredName, Face } from "./DiscordScene";
-import { getPosts, getRooms, type Post } from "@/lib/hifi/rooms";
+import { getPosts, getRooms, roleColor, type Post } from "@/lib/hifi/rooms";
 import { getServerFacts } from "@/lib/hifi/serverFacts";
 import styles from "./InsideServer.module.css";
 import { Words } from "./motion/Words";
@@ -65,7 +65,7 @@ function Updates({ posts }: { posts: Post[] }) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {post ? <img src={post.avatar} width={21} height={21} alt="" loading="lazy" /> : <Face n={i} className={styles.blank} />}
         <div>
-          <strong>{post?.author ?? <BlurredName n={i} />}</strong>
+          <strong style={post && { color: roleColor(post.author) }}>{post?.author ?? <BlurredName n={i} />}</strong>
           {post?.title ?? <BlurredName n={i + 1} />}
         </div>
       </div>

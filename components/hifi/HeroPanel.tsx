@@ -1,10 +1,10 @@
-import { getHearts, getPosts } from "@/lib/hifi/rooms";
+import { getHearts } from "@/lib/hifi/rooms";
 import { MessageBubble, OnlineMembers, ServerRail, getTiles } from "./DiscordScene";
 import { HeroMotion } from "./HeroMotion";
 import styles from "./Hero.module.css";
 
 export async function HeroPanel({ online }: { online: number | null }) {
-  const [posts, hearts, tiles] = await Promise.all([getPosts(), getHearts(), getTiles()]);
+  const [hearts, tiles] = await Promise.all([getHearts(), getTiles()]);
   const count = online?.toLocaleString("en-US") ?? null;
 
   return (
@@ -15,7 +15,7 @@ export async function HeroPanel({ online }: { online: number | null }) {
           <div className={styles.panel}>
             <ServerRail styles={styles} />
             <OnlineMembers styles={styles} count={online ?? undefined} />
-            <MessageBubble styles={styles} hearts={hearts} latest={posts.find(({ author }) => author !== "Alper")} />
+            <MessageBubble styles={styles} hearts={hearts} />
             <div className={styles.channels}>
               {tiles.map(([name, icon]) => (
                 <div className={styles.channel} key={name}>

@@ -6,11 +6,20 @@ import type { KeyboardEvent, MouseEvent, ReactNode } from "react";
    shows the chosen pane, the way Discord does. On a phone the list and the chat sit side by side
    in a sideways scroller, so choosing a room also slides to the chat. */
 
+/** Unfolds the room's category and brings its row into the list, without moving the page. */
+function reveal(tab: HTMLElement) {
+  tab.parentElement!.hidden = false;
+  const list = tab.closest("[role=tablist]")!, row = tab.getBoundingClientRect(), box = list.getBoundingClientRect();
+  const margin = row.height * 1.5;
+  list.scrollTop += Math.min(0, row.top - margin - box.top) + Math.max(0, row.bottom + margin - box.bottom);
+}
+
 function open(window: HTMLElement, room: string) {
   for (const tab of window.querySelectorAll<HTMLElement>("[role=tab]")) {
     const chosen = tab.dataset.room === room;
     tab.ariaSelected = String(chosen);
     tab.tabIndex = chosen ? 0 : -1;
+    if (chosen) reveal(tab);
   }
   for (const pane of window.querySelectorAll<HTMLElement>("[role=tabpanel]")) pane.hidden = pane.dataset.pane !== room;
 }
@@ -22,8 +31,14 @@ function slide(window: HTMLElement, to: "list" | "chat") {
 }
 
 function click({ target, currentTarget }: MouseEvent<HTMLElement>) {
-  const button = (target as Element).closest<HTMLElement>("[data-room], [data-back]");
+  const button = (target as Element).closest<HTMLElement>("[data-room], [data-back], [data-fold]");
   if (!button) return;
+  currentTarget.dataset.used = "";
+  if ("fold" in button.dataset) {
+    const rooms = button.nextElementSibling as HTMLElement;
+    rooms.hidden = !rooms.hidden;
+    return;
+  }
   if (!button.dataset.room) return slide(currentTarget, "list");
   open(currentTarget, button.dataset.room);
   // A button inside a card disappears with its room, so focus moves on to the room it opened.
