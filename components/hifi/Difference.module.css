@@ -20,8 +20,9 @@
 
 .card {
   container-type: inline-size;
-  padding: 30px;
-  border-radius: var(--ts-radius-card);
+  --pad: 30px;
+  padding: 0 var(--pad) var(--pad);
+  border-radius: var(--ts-radius-inner);
   background: var(--ts-card);
 }
 
@@ -40,20 +41,20 @@
 }
 
 .card p {
-  color: var(--ts-text-2);
+  color: rgb(255 255 255 / 57%);
   font-size: clamp(1rem, 5.87cqi, 1.0625rem);
   line-height: calc(23 / 17);
   text-wrap: pretty;
 }
 
 @media (max-width: 1133px) {
-  .card { padding: clamp(20px, 10vw - 83px, 30px); }
+  .card { --pad: clamp(20px, 10vw - 83px, 30px); }
 }
 
 @media (max-width: 999px) {
   .section { max-width: 760px; }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .card { padding: clamp(20px, 14vw - 76px, 30px); }
+  .card { --pad: clamp(20px, 14vw - 76px, 30px); }
 }
 
 @media (max-width: 679px) {
@@ -65,352 +66,365 @@
     line-height: 1.1;
   }
   .grid { grid-template-columns: 1fr; }
-  .card { padding: 30px clamp(16px, 20vw - 48px, 30px); }
+  .card { --pad: clamp(16px, 20vw - 48px, 30px); }
 }
 
-/* The artboard is 292 × 183. Fade its four edges into the glass instead
-   of painting Figma's opaque inner shadow over a different page color. */
+/* Let the panes run through the vignette. The type and faces sit inside it. */
 .vignette {
-  position: relative;
-  height: 183px;
-  max-width: 292px;
-  margin: 0 auto 30px;
-  overflow: hidden;
-  --fade: transparent 4px, rgb(0 0 0 / 85%) 26px, black 42px,
-    black calc(100% - 42px), rgb(0 0 0 / 85%) calc(100% - 26px), transparent calc(100% - 4px);
-  mask-image:
-    linear-gradient(to right, var(--fade)),
-    linear-gradient(var(--fade));
+  container-type: inline-size;
+  overflow: clip;
+  margin: 0 calc(-1 * var(--pad)) 9px;
+  height: clamp(192px, 64cqi + 47px, 245px);
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+  user-select: none;
+  --edge: transparent, black 15% 85%, transparent;
+  mask-image: linear-gradient(to right, var(--edge)), linear-gradient(transparent 2%, black 18% 84%, transparent 99%);
   mask-composite: intersect;
 }
 
 .scene {
-  position: absolute;
-  left: 50%;
-  margin-left: -146px;
-  width: 292px;
-  height: 100%;
+  position: relative;
+  width: 352px;
+  height: 234px;
+  scale: min(1.04, tan(atan2(100cqi, 352px)));
+  color: white;
+  font-size: 16.5px;
   font-weight: 500;
-  letter-spacing: -0.01em;
-  line-height: 1.36;
+  line-height: 1.3;
+  letter-spacing: -.025em;
   white-space: nowrap;
 }
 
-@container (width < 286px) {
-  .scene { scale: 0.94; }
-}
-
-@container (width < 265px) {
-  .scene { scale: 0.87; }
-  .vignette { margin-inline: -6px; }
-}
-
-.avatar {
-  flex: none;
-  border-radius: 50%;
-}
-
-/* Figma's two oblique planes have axes at ±5° and 90° ±15°. */
-.scene > * {
+.scene > div {
   position: absolute;
-  transform-origin: top left;
-  transform: matrix(.996195, -.087156, .258819, .965926, 0, 0);
+  inset: 0;
+  transform: rotate(-5deg) skewX(8deg);
 }
 
-.scene > .demo, .scene > .praise, .scene > .ask,
-.scene > .consent, .scene > .channel {
-  transform: matrix(.996195, .087156, -.258819, .965926, 0, 0);
+.scene > :is(.channels, .permission) {
+  transform: rotate(5deg) skewX(-8deg);
 }
 
-.members, .invite, .count {
-  background: var(--ts-card);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 5%);
+/* Grazing top light and a much softer, darker rear plane. */
+.audience, .sidebar, .main, .role,
+.front, .permission > .message, .update, .rules span:first-child {
+  position: absolute;
+  border-radius: 21px;
+  background: linear-gradient(119deg, #ffffff0a, transparent 70%), #191919;
+  box-shadow: inset 0 0 0 1px #ffffff0d, -10px 24px 26px #0003;
 }
 
-.message:not(.question) {
-  background: var(--ts-card);
-  box-shadow: inset 0 0 0 1.4px rgb(255 255 255 / 5%), -15px 39px 13px rgb(0 0 0 / 21%);
+.front, .update, .rules span:first-child {
+  background: radial-gradient(ellipse at 18% 0, #ffffff12, transparent 78%), #202020;
+  box-shadow: inset 0 1px 0 #ffffff1a, inset 0 0 0 1px #ffffff0a, -12px 24px 20px #0005;
 }
+
+.avatar { flex: none; border-radius: 50%; }
+.James { color: #7ad083; }
+.Jamie { color: #dc92ff; }
+.Paul { color: #dfc368; }
 
 .message {
   display: flex;
-  gap: 9.78px;
+  gap: 12px;
   align-items: flex-start;
-  width: 407.67px;
-  height: 74.87px;
-  padding: 18.35px 15.73px;
-  border-radius: 17.47px;
-  font-size: 13.31px;
 }
 
 .message b {
   display: block;
-  margin-bottom: 5.32px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 15px;
-}
-
-.James, .Mark { color: #6aba73; }
-.Ivan { color: #7c78f9; }
-.Paul { color: #dfc368; }
-
-.question {
-  left: 13.33px;
-  top: 36.14px;
-  gap: 10px;
-  padding: 0;
-  font-size: 13.5px;
-}
-
-.question b { margin-top: 6px; }
-
-.thread {
-  top: 91px;
-  left: 74.4px;
-  width: 406px;
-  height: 69.3px;
-  padding: 10px 16.25px;
-  border-radius: 8.67px;
-  font-size: 16.25px;
-  font-weight: 600;
-  background: rgb(255 255 255 / 3%);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 8%), -5px 21px 23px rgb(0 0 0 / 21%);
-}
-
-.thread::before {
-  content: "";
-  position: absolute;
-  top: -20px;
-  left: -30px;
-  width: 22px;
-  height: 56px;
-  border: solid rgb(255 255 255 / 12%);
-  border-width: 0 0 1px 1px;
-  border-bottom-left-radius: 16px;
-}
-
-.thread > :first-child span::before { content: "Thread"; color: rgb(255 255 255 / 17%); }
-
-.reply {
-  display: flex;
-  align-items: center;
-  margin-top: 5.4px;
-  font-weight: 400;
-}
-
-.reply span {
-  margin: 0 8.67px 0 4.33px;
-  color: #e5655a;
-  font-weight: 500;
-  letter-spacing: -0.03em;
-}
-
-.demo { left: 46.42px; top: -6px; height: 98.94px; }
-.praise { left: 19.71px; top: 103.16px; }
-.request { left: -7px; top: 24.53px; height: 73.78px; }
-.critique { left: 13px; top: 105.53px; }
-
-.fire {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.3em;
-  color: var(--ts-mention);
-  background: var(--ts-reaction-bg);
-  letter-spacing: -0.04em;
-  margin-top: 5.32px;
-  width: 38px;
-  height: 18px;
-  border-radius: 6.25px;
-  font-size: 11.22px;
-  box-shadow: inset 0 0 0 0.65px var(--ts-reaction-line);
-}
-
-.scene > .invite {
-  transform: none;
-  top: 34px;
-  left: 10.67px;
-  width: 270.4px;
-  padding: 23px 18px;
-  border-radius: 20.8px;
-  font-size: 13.5px;
-}
-
-.applicant, .welcome {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-
-.applicant {
-  position: relative;
-  margin-left: 34px;
-  margin-bottom: 7px;
-  font-size: 12px;
-}
-
-.applicant::before {
-  content: "";
-  position: absolute;
-  left: -21px;
-  top: 50%;
-  width: 16px;
-  height: 15px;
-  border: solid rgb(255 255 255 / 20%);
-  border-width: 2px 0 0 2px;
-  border-top-left-radius: 6px;
-}
-
-.applicant span { color: var(--ts-text-2); }
-.welcome { align-items: flex-start; }
-.welcome b {
-  display: block;
-  margin-bottom: 4px;
-  font-size: 15.6px;
-  font-weight: 600;
-  letter-spacing: -0.04em;
-}
-.welcome span {
-  display: inline-block;
-  color: var(--ts-mention);
-  background: var(--ts-reaction-bg);
-  border-radius: 4px;
-  padding: 1px 3px;
-}
-
-.count {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: .25em;
-  border-radius: var(--ts-radius-pill);
-  height: 2.48em;
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 7%);
-  background: radial-gradient(circle at 12% 50%, rgb(5 255 34 / 8%), transparent 42%), var(--ts-card);
-  color: var(--ts-text-2);
-  font-weight: 400;
-}
-
-.count::before {
-  content: "";
-  width: .38em;
-  height: .38em;
-  border-radius: 50%;
-  background: var(--ts-online);
-  box-shadow: 0 0 0 .24em rgb(67 205 83 / 25%);
-  margin-right: .46em;
-}
-
-.count strong {
-  color: var(--ts-online);
+  margin-bottom: 3px;
   font-weight: 600;
 }
 
-.channel {
-  left: 58px;
-  top: 17px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  width: 90px;
-  height: 30px;
-  border-radius: 12.25px;
-  color: rgb(255 255 255 / 70%);
-  font-size: 13px;
-  background: rgb(255 255 255 / 15%);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 25%);
-}
-
-.channel img { filter: invert(1); }
-
-.message.ask, .message.consent {
-  left: 38px;
-  top: 52px;
-  width: 306px;
-  height: 55px;
-  padding: 9px 12px;
-  gap: 7.34px;
-  border-radius: 13.12px;
-  font-size: 13px;
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 5%), -12px 30px 10px rgb(0 0 0 / 21%);
-}
-
-.ask b, .consent b { line-height: 14px; margin-bottom: 4px; }
-.message.consent { top: 110px; left: 73px; }
-
-.members {
-  left: 0;
-  top: 22px;
-  width: 251px;
-  padding: 12px 24px 22px;
-  border-radius: 23.19px;
-  font-size: 14.5px;
-}
-
-.count { font-size: 12.8px; }
-
-.member {
+.scene strong, .sidebar span, .people, .room, .approved, .thread, .role, .rules span {
   display: flex;
   align-items: center;
   gap: 9px;
-  margin-top: 8px;
 }
 
-.member span {
-  margin-left: auto;
-  color: rgb(255 255 255 / 60%);
-  font-size: 13px;
+.scene strong { font-weight: 600; }
+
+.scene strong::before, .sidebar span::before {
+  content: "#";
+  font-size: 1.27em;
+  color: #fffa;
+  font-weight: 500;
+  line-height: 1;
 }
 
-/* At 1×, compositing a blurred backdrop rasterizes the text before tilting
-   it. Keep the shadows but skip the inner glass filter on those displays. */
-@media (min-resolution: 2dppx) {
-  .message:not(.question) { backdrop-filter: blur(10.68px); }
-  .message.ask, .message.consent { backdrop-filter: blur(8px); }
-  .thread { backdrop-filter: blur(31.5px); }
-  .channel { backdrop-filter: blur(7.5px); }
+/* The people on the other side of #main. */
+.scene > .audience {
+  inset: 27px 21px 31px;
+  background: radial-gradient(ellipse at 50% 65%, #ffffff12, transparent 77%), #191919;
+  transform: none;
+  border-radius: 26px;
 }
 
-/* Only the observer adds .entered. Without it the artwork is already complete. */
+.room {
+  height: 50px;
+  margin-inline: 20px;
+  justify-content: center;
+  border-bottom: 1px solid var(--ts-line-strong);
+  font-size: 19px;
+}
+
+.room svg { color: #fff9; }
+
+.people {
+  justify-content: center;
+  gap: 0;
+  margin-top: 13px;
+}
+
+.people img {
+  box-shadow: 0 0 0 4px #222, 0 12px 18px #0006;
+}
+
+.people img:nth-child(2) {
+  z-index: 1;
+  margin-inline: -8px;
+}
+
+.approved {
+  position: relative;
+  z-index: 1;
+  width: fit-content;
+  margin: 7px auto 0;
+  border-radius: 30px;
+  padding: 10px 20px;
+  font-size: 17px;
+  background: linear-gradient(110deg, #223c28, #212923);
+  box-shadow: inset 0 0 0 1px #7cd18540, 0 10px 18px #0004;
+  color: #89e398;
+}
+
+.approved svg { color: var(--ts-online); }
+
+/* Selected channel and a post lifted off the sidebar. */
+.sidebar {
+  inset: 10px -8px 49px 25px;
+  padding: 16px 17px;
+  color: #fff8;
+}
+
+.sidebar span {
+  height: 31px;
+  padding-inline: 15px;
+}
+
+.sidebar .selected {
+  margin-top: 4px;
+  height: 40px;
+  border-radius: 11px;
+  color: white;
+  font-size: 19px;
+  background: linear-gradient(95deg, #ffffff20, #ffffff07);
+  box-shadow: inset 0 0 0 1px #ffffff0d;
+}
+
+.channels .front {
+  top: 139px;
+  left: 57px;
+  width: 330px;
+  padding: 14px 18px;
+}
+
+/* A reply branches from the question. */
+.discussion > .message {
+  position: absolute;
+  top: 46px;
+  left: 45px;
+}
+
+.discussion .front {
+  left: 86px;
+  top: 107px;
+  width: 300px;
+  padding: 12px 20px 17px;
+  border-radius: 14px;
+}
+
+.discussion .front::before {
+  content: "";
+  position: absolute;
+  right: 100%;
+  top: -18px;
+  width: 23px;
+  height: 66px;
+  border: solid #ffffff36;
+  border-width: 0 0 1.5px 1.5px;
+  border-bottom-left-radius: 17px;
+}
+
+.thread {
+  margin-bottom: 9px;
+  color: var(--ts-mention);
+  font-size: 15px;
+}
+
+/* Main's product questions stand in front of the excluded posts. */
+.scene > .main {
+  inset: 18px 18px 10px 39px;
+  padding: 19px 28px;
+}
+
+.main strong { font-size: 19px; }
+
+.rules {
+  display: grid;
+  gap: 13px;
+  margin-top: 77px;
+  color: #fffb;
+}
+
+.rules span { gap: 13px; }
+
+.rules span:first-child {
+  inset: 55px -23px auto -23px;
+  padding: 14px 0 14px 51px;
+  color: white;
+  font-size: 18px;
+  border-radius: 14px;
+}
+
+.rules span::before {
+  content: "";
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: linear-gradient(#ff7676 0 0) center / 11px 2px no-repeat, #f840402b;
+}
+
+.rules span:first-child::before {
+  background: #43cd532b;
+}
+
+.rules span:first-child::after {
+  content: "";
+  position: absolute;
+  left: 57px;
+  width: 10px;
+  height: 6px;
+  border: solid #87e294;
+  border-width: 0 0 2px 2px;
+  transform: translateY(-1px) rotate(-45deg);
+}
+
+/* Ask in public, then wait for a yes. */
+.permission strong {
+  position: absolute;
+  top: 27px;
+  left: 55px;
+  padding: 7px 17px;
+  border-radius: 12px;
+  background: linear-gradient(115deg, #ffffff29, #ffffff0f);
+  box-shadow: inset 0 0 0 1px #ffffff26;
+}
+
+.permission > .message {
+  top: 67px;
+  left: 20px;
+  padding: 13px 21px;
+  width: 360px;
+}
+
+.permission .front {
+  top: 144px;
+  left: 124px;
+  padding: 12px 19px;
+  width: 278px;
+}
+
+/* The same person wears the role and shares their work. */
+.role {
+  inset: 25px -6px 61px 44px;
+  align-items: flex-start;
+  padding: 18px 24px;
+  gap: 14px;
+  font-size: 19px;
+}
+
+.role span {
+  display: block;
+  width: fit-content;
+  margin-top: 4px;
+  border-radius: 7px;
+  padding: 3px 9px;
+  color: var(--ts-mention);
+  background: var(--ts-reaction-bg);
+  box-shadow: inset 0 0 0 1px #6367e975;
+  font-size: 14px;
+}
+
+.update {
+  top: 113px;
+  left: 8px;
+  width: 310px;
+  padding: 19px 0 20px 29px;
+  font-size: 17px;
+}
+
+.update strong {
+  margin-bottom: 6px;
+  color: #fffa;
+  font-size: 15px;
+}
+
+.timer {
+  position: absolute;
+  right: 19px;
+  top: 8px;
+  color: var(--ts-mention);
+  transform: skewX(-8deg);
+  border-radius: 50%;
+  background: #1d1e3f;
+  box-shadow: 0 6px 12px #0004;
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .entered .scene > *, .entered .member, .entered .welcome {
-    animation: settle 560ms cubic-bezier(.22,.68,.24,1) backwards;
+  .section h2[data-reveal]:not([data-in]) :global(.tsw) { filter: none; }
+
+  /* Each layer follows the shared card cue, back to front. */
+  .card[data-in] .scene > div {
+    animation: land 1050ms var(--ts-spring) var(--rd) backwards;
   }
 
-  .entered .scene > :nth-child(2), .entered .member, .entered .welcome {
-    animation-delay: 65ms;
+  .card[data-in] :where(.people img, .selected, .rules span, .front, .approved, .update, .timer) {
+    animation: floatIn 860ms var(--ts-spring) calc(var(--rd) + 130ms) backwards;
   }
 
-  .entered .scene > :nth-child(3), .entered .member + .member {
-    animation-delay: 130ms;
+  .card[data-in] :is(.people img:nth-child(2), .front, .rules span:first-child, .update) {
+    animation-delay: calc(var(--rd) + 220ms);
   }
 
-  .entered .member:nth-child(4) { animation-delay: 195ms; }
-
-  .entered .fire, .entered .welcome span {
-    animation: react 360ms 260ms cubic-bezier(.22,.68,.24,1) backwards;
+  .card[data-in] :is(.approved, .timer) {
+    animation-delay: calc(var(--rd) + 340ms);
   }
 }
 
-@keyframes settle {
-  from { opacity: .42; translate: 0 12px; }
+@keyframes land {
+  from { scale: .92; rotate: -4deg; translate: 0 15px; }
 }
 
-@keyframes react {
-  from { opacity: .3; scale: .78; }
-  70% { scale: 1.04; }
+@keyframes floatIn {
+  from { opacity: 0; translate: 0 20px; scale: .9; }
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .scene, .thread, .fire, .welcome span, .channel, .member {
-    transition: translate 480ms cubic-bezier(.2,.75,.25,1), rotate 480ms cubic-bezier(.2,.75,.25,1);
+  .scene > div, .front, .approved, .people img, .selected, .rules span:first-child, .update, .timer {
+    transition: translate 680ms var(--ts-spring), rotate 680ms var(--ts-spring), scale 680ms var(--ts-spring);
   }
-
-  .card:hover .scene { translate: 0 -3px; }
-  .card:hover .thread, .card:hover .member { translate: 3px -2px; }
-  .card:hover .fire, .card:hover .welcome span { translate: 0 -3px; rotate: -4deg; }
-  .card:hover .channel { translate: -6px 0; }
-  .card:hover .scene:has(.request) { rotate: 1.5deg; }
+  .card:hover .scene > div { translate: 0 -3px; rotate: 1deg; }
+  .card:hover .scene > :is(.channels, .permission) { rotate: -1deg; }
+  .card:hover .people img:first-child { translate: -9px 0; rotate: -6deg; }
+  .card:hover .people img:last-child { translate: 9px 0; rotate: 6deg; }
+  .card:hover .people img:nth-child(2) { translate: 0 -4px; scale: 1.07; }
+  .card:hover .approved { translate: 0 4px; }
+  .card:hover .selected { translate: -9px -2px; }
+  .card:hover .front { translate: 5px 4px; rotate: -1deg; }
+  .card:hover .rules span:first-child { translate: -8px -2px; scale: 1.045; }
+  .card:hover .update { translate: -7px 5px; }
+  .card:hover .timer { rotate: 32deg; scale: 1.06; }
 }
