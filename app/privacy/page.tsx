@@ -96,7 +96,7 @@ export default function PrivacyPage() {
 
               <h2 id="scope">{sections.scope}</h2>
               <p>
-                Tech Startups runs the Tech Startups Discord server, its bot, called Verify Tech Bot,
+                Tech Startups runs the Tech Startups Discord server, its bot, called Verify Bot,
                 and techstartups.gg. “We” and “us” on this page mean Tech Startups. We are responsible
                 for the information described here. Discord handles your information separately, under
                 its own <Link href="https://discord.com/privacy">privacy policy</Link>. You must be old
