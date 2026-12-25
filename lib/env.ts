@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { DISCORD_URL } from "./public-env";
 
 /**
  * Client-side environment variable schema
@@ -8,7 +9,7 @@ const clientEnvSchema = z.object({
   NEXT_PUBLIC_DISCORD_URL: z
     .string()
     .url("NEXT_PUBLIC_DISCORD_URL must be a valid URL")
-    .default("https://discord.gg/Xrk5m6svGt"),
+    .default(DISCORD_URL),
 });
 
 /**

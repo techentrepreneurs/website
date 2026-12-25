@@ -1,0 +1,139 @@
+/* Motion layer for the hi-fi site. Every rule that moves or hides anything sits under
+   html.ts-motion, which the <head> gate (gate.ts) sets only for a person's browser that
+   allows motion; everyone else gets the finished, static page. Only transform pieces,
+   opacity and small per-word blurs animate. */
+
+:root {
+  /* A Framer spring (damping ratio 0.8, "bounce 0.2"), settling in 1.2s. */
+  --ts-spring: linear(0, 0.0208, 0.0739, 0.1478, 0.2337, 0.3245, 0.4153, 0.5025, 0.5838, 0.6577, 0.7235, 0.7808, 0.8301, 0.8716, 0.906, 0.9341, 0.9566, 0.9742, 0.9876, 0.9977, 1.0049, 1.0098, 1.0128, 1.0145, 1.0151, 1.015, 1.0143, 1.0132, 1.012, 1.0106, 1.0092, 1.0079, 1.0066, 1.0055, 1.0044, 1.0035, 1.0028, 1.0021, 1.0015, 1.0011, 1);
+  --ts-out: cubic-bezier(.16, 1, .3, 1);
+}
+
+/* Heading words are boxes in every mode, so the layout never changes when motion is on. */
+.tsw { display: inline-block; }
+
+/* Lenis (smooth wheel scrolling) */
+html.lenis, html.lenis body { height: auto; }
+.lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
+.lenis [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-smooth iframe { pointer-events: none; }
+.lenis.lenis-autoToggle { transition-property: overflow; transition-duration: 1ms; transition-behavior: allow-discrete; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ---------- Intro: plays from the very first paint, before any script ---------- */
+
+  @keyframes ts-intro-rise { from { opacity: 0; translate: 0 var(--from-y, 18px); } }
+  @keyframes ts-intro-fade { from { opacity: 0; } }
+  @keyframes ts-intro-word { from { opacity: 0; filter: blur(10px); translate: 0 14px; } }
+  @keyframes ts-intro-panel { from { opacity: 0; translate: 46px 34px; scale: .95; } }
+
+  .ts-motion [data-intro="fade"] { animation: ts-intro-fade 1s var(--ts-out) var(--at, 0ms) backwards; }
+  .ts-motion [data-intro="rise"] { animation: ts-intro-rise 1.2s var(--ts-spring) var(--at, 0ms) backwards, ts-intro-fade .8s var(--ts-out) var(--at, 0ms) backwards; }
+  .ts-motion [data-intro="words"] .tsw {
+    animation: ts-intro-word .9s var(--ts-out) calc(var(--at, 0ms) + var(--w) * 60ms) backwards;
+  }
+  /* The header's light (Figma "Polygon 1") comes up with the page. */
+  @keyframes ts-dawn { from { opacity: .2; translate: -5% -14%; } }
+  .ts-motion #top::before { animation: ts-dawn 1.6s var(--ts-out) 80ms backwards; }
+
+  .ts-motion [data-intro="panel"] {
+    animation: ts-intro-panel 1.8s var(--ts-spring) var(--at, 0ms) backwards, ts-intro-fade 1.2s var(--ts-out) var(--at, 0ms) backwards;
+  }
+
+  /* ---------- Reveals: arrive once, when scrolled into view (Motion.tsx) ---------- */
+
+  .ts-motion [data-reveal] {
+    transition:
+      opacity .9s var(--ts-out) var(--rd, 0ms),
+      translate 1.2s var(--ts-spring) var(--rd, 0ms),
+      scale 1.2s var(--ts-spring) var(--rd, 0ms),
+      rotate 1.3s var(--ts-spring) var(--rd, 0ms);
+  }
+
+  .ts-motion [data-reveal="fade"]:not([data-in]),
+  .ts-motion [data-reveal="rise"]:not([data-in]),
+  .ts-motion [data-reveal="lift"]:not([data-in]),
+  .ts-motion [data-reveal="settle"]:not([data-in]),
+  .ts-motion [data-reveal="window"]:not([data-in]),
+  .ts-motion [data-reveal="step"]:not([data-in]) { opacity: 0; }
+
+  /* Parents of the tilting reveals give them real depth. */
+  .ts-motion [data-reveal-stage] { perspective: 1100px; }
+
+  /* Cards, rows, buttons: a spring up from below. */
+  .ts-motion [data-reveal="rise"]:not([data-in]) { translate: 0 56px; }
+  /* Small things under a heading (a subline, a button): a shorter lift. */
+  .ts-motion [data-reveal="lift"]:not([data-in]) { translate: 0 16px; }
+  /* The tilted Discord scenes: they arrive leaning back and settle into the designer's tilt. */
+  .ts-motion [data-reveal="settle"]:not([data-in]) { translate: 0 34px; rotate: x 14deg; scale: .96; }
+  /* The big Discord window: rises and tips up to face the reader. */
+  .ts-motion [data-reveal="window"]:not([data-in]) { translate: 0 90px; rotate: x 16deg; scale: .92; }
+  .ts-motion [data-reveal="window"] { transform-origin: 50% 100%; }
+
+  /* A process, one step after another: each step lifts in, then the line from the
+     previous step draws across to it. */
+  .ts-motion [data-reveal="step"]:not([data-in]) { translate: 0 24px; }
+  .ts-motion [data-reveal="step"]::before {
+    transform-origin: left center;
+    transition: scale .7s cubic-bezier(.45, .05, .25, 1) calc(var(--rd, 0ms) + 260ms);
+  }
+  .ts-motion [data-reveal="step"]:not([data-in])::before { scale: 0 1; }
+
+  /* Headings: word by word, out of a soft blur. */
+  .ts-motion [data-reveal="words"] .tsw {
+    transition:
+      opacity .8s var(--ts-out) calc(var(--rd, 0ms) + var(--w) * 55ms),
+      filter .8s var(--ts-out) calc(var(--rd, 0ms) + var(--w) * 55ms),
+      translate 1s var(--ts-spring) calc(var(--rd, 0ms) + var(--w) * 55ms);
+  }
+  .ts-motion [data-reveal="words"]:not([data-in]) .tsw { opacity: 0; filter: blur(10px); translate: 0 12px; }
+
+  /* Connector lines: drawn from where they start (paths carry pathLength="1"). */
+  .ts-motion [data-reveal="draw"] :is(path, line) {
+    stroke-dasharray: 1;
+    transition: stroke-dashoffset 1.6s cubic-bezier(.45, .05, .25, 1) calc(var(--rd, 0ms) + var(--draw-at, 0ms));
+  }
+  .ts-motion [data-reveal="draw"]:not([data-in]) :is(path, line) { stroke-dashoffset: 1; }
+}
+
+@media print {
+  [data-reveal], [data-reveal] .tsw, [data-intro], [data-intro] .tsw {
+    opacity: 1 !important; translate: none !important; scale: none !important; rotate: none !important; filter: none !important; animation: none !important;
+  }
+}
+
+/* ---------- Light that travels with you ----------
+   Soft white pools (the Figma's own kind of light, at 5 to 7 percent) sit in the long dark
+   stretches between sections and drift slowly against the scroll, so the page reads as one
+   lit space. The designer's lights wake as their section arrives. Scroll-driven, so they run
+   off the main thread; browsers without scroll timelines keep them still. */
+@media (prefers-reduced-motion: no-preference) {
+  .ts-motion .ts-home { isolation: isolate; overflow-x: clip; }
+  .ts-motion .ts-home > :is(#difference, #updates, #events) { position: relative; }
+  .ts-motion .ts-home > :is(#difference, #updates, #events)::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    width: min(1080px, 120vw);
+    height: clamp(280px, 43vw, 520px);
+    background: radial-gradient(ellipse closest-side, rgb(255 255 255 / 5%), transparent);
+  }
+  .ts-motion .ts-home > #difference::before { left: -38%; top: -170px; rotate: 21deg; }
+  .ts-motion .ts-home > #updates::before { right: -28%; top: -180px; rotate: -18deg; }
+  .ts-motion .ts-home > #events::before { right: -49%; top: -145px; rotate: -18deg; }
+
+  @supports (animation-timeline: view()) {
+    .ts-motion .ts-home > :is(#difference, #updates, #events)::before,
+    .ts-motion #allinone [data-light] {
+      animation: ts-travel linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 90%;
+    }
+    @keyframes ts-travel {
+      0% { opacity: .15; translate: 0 -66px; }
+      45% { opacity: 1; }
+      100% { opacity: .2; translate: 0 120px; }
+    }
+  }
+}

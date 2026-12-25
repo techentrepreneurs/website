@@ -1,10 +1,23 @@
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
+import type { Metadata } from "next";
+import { pageMetadata } from "../metadata";
+import { JoinCta } from "@/components/hifi/JoinCta";
+import { companyLogo } from "../profile-images";
+import { SiteHeader } from "@/components/hifi/SiteHeader";
+import { SiteFooter } from "@/components/hifi/SiteFooter";
+import inner from "@/app/inner.module.css";
 import { DirectoryList } from "./DirectoryList";
 import { connectDB } from "@/lib/db";
 import { CompanyMetadata } from "@/lib/models/CompanyMetadata";
 import { ChannelSubscription } from "@/lib/models/ChannelSubscription";
 import { longToNumber } from "@/lib/utils";
+import { isBuildPhase } from "@/lib/companies";
+
+export const metadata: Metadata = pageMetadata({
+  path: "/directory",
+  title: "Company Directory | Tech Startups",
+  description:
+    "Explore the startups built by Tech Startups members: see what each team makes, read their latest build-in-public updates and visit their sites.",
+});
 
 // Revalidate every 1 hour (3600 seconds)
 export const revalidate = 3600;
@@ -70,6 +83,9 @@ async function getCompanies(): Promise<Company[]> {
 
     return companiesWithCounts;
   } catch (error) {
+    // At build an empty list beats a failed deploy. At runtime throw, so a
+    // revalidation keeps the last good directory instead of caching an empty one.
+    if (!isBuildPhase) throw error;
     console.error("Error fetching companies:", error);
     return [];
   }
@@ -77,25 +93,22 @@ async function getCompanies(): Promise<Company[]> {
 
 export default async function DirectoryPage() {
   const companies = await getCompanies();
+  const entries = await Promise.all(
+    companies.map(async (company) => ({
+      ...company,
+      logo: await companyLogo(company.website_url),
+    }))
+  );
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <Header />
-      <main className="flex-1 pt-20 sm:pt-24 pb-12 sm:pb-16">
-        <div className="container max-w-4xl mx-auto px-4 sm:px-6">
-          <div className="mb-6 sm:mb-8">
-            <h1 className="text-3xl sm:text-4xl font-bold mb-2">
-              Company Directory
-            </h1>
-            <p className="text-sm sm:text-base text-muted-foreground">
-              Discover companies building on TechStartups
-            </p>
-          </div>
-
-          <DirectoryList companies={companies} />
-        </div>
+    <div className={inner.page}>
+      <a className={inner.skip} href="#main">Skip to content</a>
+      <div className={inner.nav}><SiteHeader /></div>
+      <main id="main" tabIndex={-1} className={inner.main}>
+        <DirectoryList companies={entries} />
       </main>
-      <Footer />
+      <JoinCta />
+      <SiteFooter />
     </div>
   );
 }

@@ -1,49 +1,51 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
-import { Building2 } from "lucide-react";
-import { getFaviconUrl } from "@/lib/utils";
 
-interface CompanyFaviconProps {
-  websiteUrl: string;
-  companyName: string;
-  size?: number;
-  className?: string;
+interface ImageProps {
+  src: string | null;
+  name: string;
 }
 
-export function CompanyFavicon({
-  websiteUrl,
-  companyName,
-  size = 40,
-  className = "",
-}: CompanyFaviconProps) {
-  const [imageError, setImageError] = useState(false);
-  const faviconUrl = getFaviconUrl(websiteUrl);
-
-  // If no website URL or image failed to load, show fallback
-  if (!websiteUrl || !faviconUrl || imageError) {
-    return (
-      <div
-        className={`flex items-center justify-center rounded-full bg-primary/10 flex-shrink-0 ${className}`}
-        style={{ width: size, height: size }}
-      >
-        <Building2 className="text-primary" style={{ width: size * 0.5, height: size * 0.5 }} />
-      </div>
-    );
-  }
+function Mark({ src, name, size, className }: ImageProps & { size: number; className: string }) {
+  const [failed, setFailed] = useState(false);
+  if (!src || failed) return name.trim().charAt(0).toUpperCase();
 
   return (
-    <div
-      className={`flex items-center justify-center rounded-full bg-card border border-border overflow-hidden flex-shrink-0 ${className}`}
-      style={{ width: size, height: size }}
-    >
-      <img
-        src={faviconUrl}
-        alt={`${companyName} favicon`}
-        className="w-full h-full object-cover"
-        onError={() => setImageError(true)}
-      />
-    </div>
+    <Image
+      src={src}
+      alt=""
+      unoptimized
+      width={size}
+      height={size}
+      className={className}
+      onError={() => setFailed(true)}
+    />
   );
 }
 
+export function CompanyFavicon({ size = 56, ...props }: ImageProps & { size?: number }) {
+  const icon = Math.round(size * 0.72);
+
+  return (
+    <span
+      aria-hidden="true"
+      className="grid grid-cols-1 grid-rows-1 shrink-0 place-items-center border border-white/[0.07] bg-white/[0.06] font-medium tracking-[-0.05em]"
+      style={{ width: size, height: size, borderRadius: size * 0.28, fontSize: size * 0.45 }}
+    >
+      <Mark {...props} size={icon} className="size-[72%] object-scale-down" />
+    </span>
+  );
+}
+
+export function AuthorAvatar(props: ImageProps) {
+  return (
+    <span
+      aria-hidden="true"
+      className="grid size-11 shrink-0 place-items-center rounded-full bg-white/10 text-xl font-medium"
+    >
+      <Mark {...props} size={44} className="rounded-full object-contain" />
+    </span>
+  );
+}

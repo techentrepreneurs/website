@@ -7,7 +7,7 @@ This document explains how to use the MongoDB database integration in this Next.
 The database setup includes:
 - **Zod-based environment variable validation** with detailed error messages
 - **MongoDB connection management** with connection pooling and caching
-- **Mongoose schemas** for all database collections (Introductions, Company Updates, Channel Subscriptions, Company Channels)
+- **Mongoose schemas** for the database collections the site reads (Company Updates, Channel Subscriptions, Company Channels, Company Metadata)
 - **TypeScript type safety** throughout
 
 ---
@@ -70,44 +70,42 @@ The database connection is managed automatically. Simply import and use the mode
 
 ```typescript
 import { connectDB } from '@/lib/db';
-import { Introduction } from '@/lib/models';
+import { CompanyUpdate } from '@/lib/models/CompanyUpdate';
 
 // In API route or Server Component
 await connectDB();
-const introductions = await Introduction.find({ status: 'pending' });
+const updates = await CompanyUpdate.find({ deleted_at: null });
 ```
 
 ### Available Models
 
-All models are exported from `lib/models/index.ts`:
+Each model has its own file in `lib/models/`:
 
 ```typescript
-import {
-  Introduction,      // User verification submissions
-  CompanyUpdate,     // Company channel messages
-  ChannelSubscription, // User subscriptions
-  CompanyChannel,    // Company channel metadata
-} from '@/lib/models';
+import { CompanyUpdate } from '@/lib/models/CompanyUpdate'; // Company channel messages
+import { ChannelSubscription } from '@/lib/models/ChannelSubscription'; // User subscriptions
+import { CompanyChannel } from '@/lib/models/CompanyChannel'; // Company channel metadata
+import { CompanyMetadata } from '@/lib/models/CompanyMetadata'; // Company name, website and description
 ```
 
 ### API Route Example
 
 ```typescript
-// app/api/introductions/route.ts
+// app/api/updates/route.ts
 import { NextResponse } from 'next/server';
 import { connectDB } from '@/lib/db';
-import { Introduction } from '@/lib/models';
+import { CompanyUpdate } from '@/lib/models/CompanyUpdate';
 
 export async function GET(request: Request) {
   try {
     await connectDB();
 
-    const introductions = await Introduction.find({ status: 'pending' })
-      .sort({ timestamp: -1 })
+    const updates = await CompanyUpdate.find({ deleted_at: null })
+      .sort({ created_at: -1 })
       .limit(20)
       .lean();
 
-    return NextResponse.json({ success: true, data: introductions });
+    return NextResponse.json({ success: true, data: updates });
   } catch (error) {
     console.error('Error:', error);
     return NextResponse.json(
@@ -121,25 +119,25 @@ export async function GET(request: Request) {
 ### Server Component Example
 
 ```typescript
-// app/introductions/page.tsx
+// app/updates/page.tsx
 import { connectDB } from '@/lib/db';
-import { Introduction } from '@/lib/models';
+import { CompanyUpdate } from '@/lib/models/CompanyUpdate';
 
-export default async function IntroductionsPage() {
+export default async function UpdatesPage() {
   await connectDB();
 
-  const introductions = await Introduction.find({ status: 'pending' })
-    .sort({ timestamp: -1 })
+  const updates = await CompanyUpdate.find({ deleted_at: null })
+    .sort({ created_at: -1 })
     .limit(20)
     .lean();
 
   return (
     <div>
-      <h1>Pending Introductions</h1>
-      {introductions.map((intro) => (
-        <div key={intro._id.toString()}>
-          <h2>{intro.display_name}</h2>
-          <p>{intro.content}</p>
+      <h1>Company Updates</h1>
+      {updates.map((update) => (
+        <div key={update._id.toString()}>
+          <h2>{update.author.display_name}</h2>
+          <p>{update.content}</p>
         </div>
       ))}
     </div>
@@ -170,11 +168,10 @@ lib/
 ├── db.ts                     # MongoDB connection management
 ├── db-usage-example.ts       # Usage examples and patterns
 └── models/
-    ├── index.ts              # Exports all models and types
-    ├── Introduction.ts       # Introduction schema
     ├── CompanyUpdate.ts      # Company Update schema
     ├── ChannelSubscription.ts # Channel Subscription schema
-    └── CompanyChannel.ts     # Company Channel schema
+    ├── CompanyChannel.ts     # Company Channel schema
+    └── CompanyMetadata.ts    # Company Metadata schema
 ```
 
 ---

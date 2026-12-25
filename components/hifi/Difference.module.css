@@ -1,0 +1,446 @@
+.section {
+  --heading: #e8e8e8;
+  width: min(1094px, 90%, 100% - 40px);
+  margin-inline: auto;
+}
+
+.section h2 {
+  margin-bottom: 53px;
+  line-height: calc(52 / 48);
+  color: var(--heading);
+  text-align: center;
+  padding-right: .08em;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px 19px;
+}
+
+.card {
+  container-type: inline-size;
+  padding: 30px;
+  border-radius: var(--ts-radius-card);
+  background: var(--ts-card);
+}
+
+/* Align Inter's browser baseline with the Figma text boxes. */
+.card h3, .card p {
+  position: relative;
+  top: 1px;
+}
+
+.card h3 {
+  color: var(--heading);
+  font-size: clamp(1.25rem, 8.63cqi, 1.5625rem);
+  letter-spacing: -0.06em;
+  line-height: calc(27 / 25);
+  margin-bottom: 6px;
+}
+
+.card p {
+  color: var(--ts-text-2);
+  font-size: clamp(1rem, 5.87cqi, 1.0625rem);
+  line-height: calc(23 / 17);
+  text-wrap: pretty;
+}
+
+@media (max-width: 1133px) {
+  .card { padding: clamp(20px, 10vw - 83px, 30px); }
+}
+
+@media (max-width: 999px) {
+  .section { max-width: 760px; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .card { padding: clamp(20px, 14vw - 76px, 30px); }
+}
+
+@media (max-width: 679px) {
+  .section { max-width: 390px; }
+  .section h2 {
+    max-width: 350px;
+    margin: 0 auto 30px;
+    font-size: min(2.5rem, 11.5vw);
+    line-height: 1.1;
+  }
+  .grid { grid-template-columns: 1fr; }
+  .card { padding: 30px clamp(16px, 20vw - 48px, 30px); }
+}
+
+/* The artboard is 292 × 183. Fade its four edges into the glass instead
+   of painting Figma's opaque inner shadow over a different page color. */
+.vignette {
+  position: relative;
+  height: 183px;
+  max-width: 292px;
+  margin: 0 auto 30px;
+  overflow: hidden;
+  --fade: transparent 4px, rgb(0 0 0 / 85%) 26px, black 42px,
+    black calc(100% - 42px), rgb(0 0 0 / 85%) calc(100% - 26px), transparent calc(100% - 4px);
+  mask-image:
+    linear-gradient(to right, var(--fade)),
+    linear-gradient(var(--fade));
+  mask-composite: intersect;
+}
+
+.scene {
+  position: absolute;
+  left: 50%;
+  margin-left: -146px;
+  width: 292px;
+  height: 100%;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.36;
+  white-space: nowrap;
+}
+
+@container (width < 286px) {
+  .scene { scale: 0.94; }
+}
+
+@container (width < 265px) {
+  .scene { scale: 0.87; }
+  .vignette { margin-inline: -6px; }
+}
+
+.avatar {
+  flex: none;
+  border-radius: 50%;
+}
+
+/* Figma's two oblique planes have axes at ±5° and 90° ±15°. */
+.scene > * {
+  position: absolute;
+  transform-origin: top left;
+  transform: matrix(.996195, -.087156, .258819, .965926, 0, 0);
+}
+
+.scene > .demo, .scene > .praise, .scene > .hiring,
+.scene > .channel, .scene > .count {
+  transform: matrix(.996195, .087156, -.258819, .965926, 0, 0);
+}
+
+.members, .invite, .count {
+  background: var(--ts-card);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 5%);
+}
+
+.message:not(.question) {
+  background: var(--ts-card);
+  box-shadow: inset 0 0 0 1.4px rgb(255 255 255 / 5%), -15px 39px 13px rgb(0 0 0 / 21%);
+}
+
+.message {
+  display: flex;
+  gap: 9.78px;
+  align-items: flex-start;
+  width: 407.67px;
+  height: 74.87px;
+  padding: 18.35px 15.73px;
+  border-radius: 17.47px;
+  font-size: 13.31px;
+}
+
+.message b {
+  display: block;
+  margin-bottom: 5.32px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 15px;
+}
+
+.James, .Mark { color: #6aba73; }
+.Ivan { color: #7c78f9; }
+.Paul { color: #dfc368; }
+
+.question {
+  left: 13.33px;
+  top: 36.14px;
+  gap: 10px;
+  padding: 0;
+  font-size: 13.5px;
+}
+
+.question b { margin-top: 6px; }
+
+.thread {
+  top: 91px;
+  left: 74.4px;
+  width: 406px;
+  height: 69.3px;
+  padding: 10px 16.25px;
+  border-radius: 8.67px;
+  font-size: 16.25px;
+  font-weight: 600;
+  background: rgb(255 255 255 / 3%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 8%), -5px 21px 23px rgb(0 0 0 / 21%);
+}
+
+.thread::before {
+  content: "";
+  position: absolute;
+  top: -20px;
+  left: -30px;
+  width: 22px;
+  height: 56px;
+  border: solid rgb(255 255 255 / 12%);
+  border-width: 0 0 1px 1px;
+  border-bottom-left-radius: 16px;
+}
+
+.thread > :first-child span::before { content: "Thread"; color: rgb(255 255 255 / 17%); }
+
+.reply {
+  display: flex;
+  align-items: center;
+  margin-top: 5.4px;
+  font-weight: 400;
+}
+
+.reply span {
+  margin: 0 8.67px 0 4.33px;
+  color: #e5655a;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+
+.demo { left: 46.42px; top: -6px; height: 98.94px; }
+.praise { left: 19.71px; top: 103.16px; }
+.request { left: -7px; top: 24.53px; height: 73.78px; }
+.critique { left: 13px; top: 105.53px; }
+
+.fire, .votes span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3em;
+  color: var(--ts-mention);
+  background: var(--ts-reaction-bg);
+  box-shadow: inset 0 0 0 1px var(--ts-reaction-line);
+  letter-spacing: -0.04em;
+}
+
+.fire {
+  margin-top: 5.32px;
+  width: 38px;
+  height: 18px;
+  border-radius: 6.25px;
+  font-size: 11.22px;
+  box-shadow: inset 0 0 0 0.65px var(--ts-reaction-line);
+}
+
+.scene > .invite {
+  transform: none;
+  top: 24px;
+  left: 10.67px;
+  width: 270.4px;
+  height: 118.56px;
+  padding: 12.44px 14.56px;
+  border-radius: 20.8px;
+  font-size: 12.48px;
+  white-space: normal;
+  text-align: center;
+}
+
+.applicant {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4.16px;
+  padding-bottom: 6.24px;
+  border-bottom: 1px solid var(--ts-line);
+  font-size: 15.6px;
+  letter-spacing: -0.04em;
+}
+
+.applicant span { color: rgb(255 255 255 / 36%); }
+
+.intro {
+  margin-block: 6.24px;
+  font-size: 10.4px;
+  letter-spacing: -0.02em;
+  color: var(--ts-text-2);
+}
+
+.votes {
+  position: absolute;
+  top: 108.16px;
+  inset-inline: 0;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  font-size: 17.25px;
+}
+
+.votes span {
+  width: 58.56px;
+  height: 27.84px;
+  border-radius: 9.6px;
+}
+
+.votes span + span {
+  background: rgb(255 255 255 / 13%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 20%);
+  backdrop-filter: blur(2.55px);
+  color: rgb(255 255 255 / 82%);
+}
+
+.count {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .25em;
+  border-radius: var(--ts-radius-pill);
+  height: 2.48em;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 7%);
+  background: radial-gradient(circle at 12% 50%, rgb(5 255 34 / 8%), transparent 42%), var(--ts-card);
+  color: var(--ts-text-2);
+  font-weight: 400;
+}
+
+.count::before {
+  content: "";
+  width: .38em;
+  height: .38em;
+  border-radius: 50%;
+  background: var(--ts-online);
+  box-shadow: 0 0 0 .24em rgb(67 205 83 / 25%);
+  margin-right: .46em;
+}
+
+.count strong {
+  color: var(--ts-online);
+  font-weight: 600;
+}
+
+.scene > .count {
+  top: 32px;
+  left: 24.54px;
+  width: 177.36px;
+  font-size: 12.8px;
+}
+
+.channel {
+  left: 221.68px;
+  top: 19px;
+  display: grid;
+  justify-items: center;
+  width: 121px;
+  height: 63px;
+  padding-top: 7px;
+  border-radius: 12.25px;
+  color: rgb(255 255 255 / 56%);
+  font-size: 11.53px;
+  background: rgb(255 255 255 / 15%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 25%);
+}
+
+.channel svg { color: white; }
+
+.message.hiring {
+  left: 17.34px;
+  top: 75.17px;
+  width: 306px;
+  height: 65.68px;
+  padding: 13.78px 11.81px;
+  gap: 7.34px;
+  border-radius: 13.12px;
+  font-size: 13px;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 5%), -12px 30px 10px rgb(0 0 0 / 21%);
+}
+
+.hiring b { line-height: 14px; margin-bottom: 4px; }
+
+.members {
+  left: -.33px;
+  top: 26.97px;
+  width: 263.57px;
+  height: 321px;
+  padding: 17.78px 19.32px;
+  border-radius: 23.19px;
+  font-size: 16.23px;
+}
+
+.members::after {
+  content: "";
+  position: absolute;
+  top: 72.65px;
+  right: 19.32px;
+  width: 5.41px;
+  height: 61.8px;
+  background: var(--ts-line);
+  border-radius: var(--ts-radius-pill);
+}
+
+.member {
+  display: flex;
+  align-items: center;
+  gap: 10.82px;
+  margin-top: 14.69px;
+}
+
+.member + .member { margin-top: 22px; }
+.member span { position: relative; }
+.member span::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 11px;
+  height: 11px;
+  background: var(--ts-online);
+  box-shadow: 0 0 0 3px #222;
+  border-radius: 50%;
+}
+
+/* At 1×, compositing a blurred backdrop rasterizes the text before tilting
+   it. Keep the shadows but skip the inner glass filter on those displays. */
+@media (min-resolution: 2dppx) {
+  .message:not(.question) { backdrop-filter: blur(10.68px); }
+  .message.hiring { backdrop-filter: blur(8px); }
+  .thread { backdrop-filter: blur(31.5px); }
+  .channel { backdrop-filter: blur(7.5px); }
+}
+
+/* Only the observer adds .entered. Without it the artwork is already complete. */
+@media (prefers-reduced-motion: no-preference) {
+  .entered .scene > *, .entered .member, .entered .votes {
+    animation: settle 560ms cubic-bezier(.22,.68,.24,1) backwards;
+  }
+
+  .entered .scene > :nth-child(2), .entered .member, .entered .votes {
+    animation-delay: 65ms;
+  }
+
+  .entered .scene > :nth-child(3), .entered .member + .member {
+    animation-delay: 130ms;
+  }
+
+  .entered .fire, .entered .votes span:first-child,
+  .entered .member:nth-child(2) span::after {
+    animation: react 360ms 260ms cubic-bezier(.22,.68,.24,1) backwards;
+  }
+}
+
+@keyframes settle {
+  from { opacity: .42; translate: 0 12px; }
+}
+
+@keyframes react {
+  from { opacity: .3; scale: .78; }
+  70% { scale: 1.04; }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .scene, .thread, .fire, .votes span, .channel, .member {
+    transition: translate 480ms cubic-bezier(.2,.75,.25,1), rotate 480ms cubic-bezier(.2,.75,.25,1);
+  }
+
+  .card:hover .scene { translate: 0 -3px; }
+  .card:hover .thread, .card:hover .member { translate: 3px -2px; }
+  .card:hover .fire, .card:hover .votes span:first-child { translate: 0 -3px; rotate: -4deg; }
+  .card:hover .channel { translate: -6px 0; }
+  .card:hover .scene:has(.request) { rotate: 1.5deg; }
+}
