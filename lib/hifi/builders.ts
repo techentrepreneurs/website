@@ -49,7 +49,7 @@ export const isBuildPhase = process.env.NEXT_PHASE === "phase-production-build";
 
 const DAY = 86_400_000;
 const ACTIVE_DAYS = 90;
-const activeSince = () => new Date(Date.now() - ACTIVE_DAYS * DAY);
+const activeSince = (days = ACTIVE_DAYS) => new Date(Date.now() - days * DAY);
 
 /**
  * Builders without a company record get a page from their own posts when their channel is open or
@@ -89,25 +89,28 @@ async function available(url: string | null) {
 }
 
 /**
- * People change their picture, which retires the saved address. Ask Discord for today's, once a
- * day each: it answers 30 such questions in 30 seconds, and a refusal is asked again next hour.
+ * People change their picture, which retires the saved address. A Discord message always carries
+ * its author's picture of today, and every channel has its own allowance, so reading each
+ * builder's latest post never runs into the limit that profile lookups share.
  */
-const lookUp = unstable_cache(async (user: string): Promise<string | null> => {
-  const response = await askDiscord(`/users/${user}`);
-  if (response.status === 404) return null;
-  if (!response.ok) throw new Error(`Discord profile unavailable: ${response.status}`);
-  const { avatar } = await response.json();
-  return avatar ? `https://cdn.discordapp.com/avatars/${user}/${avatar}.webp?size=128` : null;
-}, ["discord-avatar-v1"], { revalidate: 86_400 });
+const pictureOn = unstable_cache(async (channel: string, message: string): Promise<string | null> => {
+  const response = await askDiscord(`/channels/${channel}/messages/${message}`);
+  if (!response.ok) throw new Error(`Discord message unavailable: ${response.status}`);
+  const { author } = await response.json();
+  return author.avatar ? `https://cdn.discordapp.com/avatars/${author.id}/${author.avatar}.webp?size=128` : null;
+}, ["discord-author-picture-v1"], { revalidate: 86_400 });
 
-const currentAvatar = async (user: string) =>
-  process.env.DISCORD_BOT_TOKEN && /^\d+$/.test(user) ? lookUp(user).catch(() => null) : null;
-
-/** The first picture that still loads: a saved one, or the one they have today. */
-async function portrait(user: string, ...urls: (string | null | undefined)[]) {
-  const saved = [...new Set(urls.map(avatarURL))];
-  for (const url of saved) if (await available(url)) return url;
-  return currentAvatar(user);
+/** The picture a builder has today, or a saved one that still loads when their post is gone. */
+async function portrait(channel: string, message: string | null, ...saved: (string | null | undefined)[]) {
+  if (process.env.DISCORD_BOT_TOKEN && message) {
+    try {
+      return await pictureOn(channel, message);
+    } catch {
+      // Fall back to the saved addresses.
+    }
+  }
+  for (const url of new Set(saved.map(avatarURL))) if (await available(url)) return url;
+  return null;
 }
 
 /** "Acme is a planning app that…" without the name it sits under. */
@@ -118,7 +121,7 @@ function withoutName(name: string, description: string) {
 }
 
 type Activity = {
-  _id: mongo.Long; updates: number; months: number[]; latest: Date; first: string[]; last: string; authors: { id: mongo.Long; name: string; url: string }[];
+  _id: mongo.Long; updates: number; months: number[]; latest: Date; first: string[]; last: string; authors: { id: mongo.Long; name: string; url: string; message: mongo.Long }[];
 };
 
 const readProjects = unstable_cache(async (): Promise<Project[]> => {
@@ -139,7 +142,7 @@ const readProjects = unstable_cache(async (): Promise<Project[]> => {
         latest: { $last: "$created_at" },
         last: { $last: "$content" },
         first: { $firstN: { input: "$content", n: 3 } },
-        authors: { $lastN: { input: { id: "$author.id", name: "$author.display_name", url: "$author.avatar_url" }, n: 12 } },
+        authors: { $lastN: { input: { id: "$author.id", name: "$author.display_name", url: "$author.avatar_url", message: "$original_message_id" }, n: 12 } },
       } },
     ]).toArray(),
   ]);
@@ -177,7 +180,7 @@ const readProjects = unstable_cache(async (): Promise<Project[]> => {
       builder: {
         id: user,
         name: personName(author?.name ?? channel.owner_display_name ?? "", name),
-        avatar: await portrait(user, author?.url, user === owners[0] ? channel.owner_avatar_url : null),
+        avatar: await portrait(id, author ? String(author.message) : null, author?.url, user === owners[0] ? channel.owner_avatar_url : null),
       },
       opened: openedOn(id).toISOString(),
       latest: posts.latest.toISOString(),
@@ -200,7 +203,7 @@ const readProjects = unstable_cache(async (): Promise<Project[]> => {
     .sort((a, b) => Number(recordOf.has(b.id)) - Number(recordOf.has(a.id)) || b.latest.localeCompare(a.latest))
     .filter(({ slug }) => !seen.has(slug) && seen.add(slug))
     .sort((a, b) => b.latest.localeCompare(a.latest));
-}, ["hifi-projects-v11"], { revalidate: 3600 });
+}, ["hifi-projects-v12"], { revalidate: 3600 });
 
 /** Every project with a page, latest update first. Throws when the database can't be read. */
 export const getProjects = cache(readProjects);
@@ -221,15 +224,20 @@ async function orNothing<T>(read: () => Promise<T[]>): Promise<T[]> {
   }
 }
 
-/** Everyone who posted an update in the last 90 days, the longest-running logs first. */
+/**
+ * People who posted an update in the last eight months, the longest logs first. This row is for
+ * faces: whoever has no picture is met in the updates and the directory instead.
+ */
 export const getBuilders = () => orNothing(async () => {
-  const since = activeSince().toISOString();
-  return (await getProjects())
-    .filter(({ latest, builder, line, paused }) => latest >= since && !paused && builder.name && line)
+  const since = activeSince(240).toISOString();
+  const active = (await getProjects())
+    .filter(({ latest, builder, line, paused }) => latest >= since && !paused && builder.name && line);
+  const pictured = active.filter(({ builder }) => builder.avatar);
+  return (pictured.length > 5 ? pictured : active)
     .sort((a, b) => b.updates - a.updates || b.latest.localeCompare(a.latest))
-    .slice(0, 14)
+    .slice(0, 12)
     // A wheel is skimmed: "Movie and TV show discovery platform", without its "A".
-    .map((project) => ({ ...project, line: capital(opening(project.line, 70).replace(/^(?:an?|the) /i, "")) }));
+    .map((project) => ({ ...project, line: capital(opening(project.line.replace(/^(?:an?|the) /i, ""), 70)) }));
 });
 
 /** The attachment whose shape loses the least in the card's frame. */
@@ -286,7 +294,7 @@ const readUpdates = unstable_cache(async (): Promise<LiveUpdate[]> => {
     const served = original && await available(media.get(original) ?? null);
     return served ? update : { ...update, picture: null };
   }));
-}, ["hifi-live-updates-v6"], { revalidate: 3600 });
+}, ["hifi-live-updates-v7"], { revalidate: 3600 });
 
 export const getLiveUpdates = () => orNothing(readUpdates);
 

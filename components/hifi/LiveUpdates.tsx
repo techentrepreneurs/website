@@ -14,7 +14,7 @@ function Post({ title, excerpt }: Pick<LiveUpdate, "title" | "excerpt">) {
     <div className={styles.words}>
       <h3 className="ts-card-title" data-long={title.length > 85 || undefined}>{title}</h3>
       <div className={styles.excerpt}>
-        {excerpt.map(({ kind, text }, i) => <p key={i} data-kind={kind}>{text}</p>)}
+        <div>{excerpt.map(({ kind, text }, i) => <p key={i} data-kind={kind}>{text}</p>)}</div>
       </div>
       <span className={styles.read}>Read update <span aria-hidden="true">→</span></span>
     </div>
@@ -42,7 +42,7 @@ export async function LiveUpdates() {
               draggable={false}
             >
               <div className={styles.byline}>
-                <AuthorAvatar size={50} src={project.builder.avatar} name={project.builder.name} />
+                <AuthorAvatar eager size={50} src={project.builder.avatar} name={project.builder.name} />
                 <Byline name={project.builder.name} project={project.name} />
                 <UpdateTime date={date} />
               </div>

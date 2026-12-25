@@ -57,10 +57,15 @@
 .builder p { font-size: 17px; font-weight: 500; line-height: 1.3; letter-spacing: -0.02em; color: var(--ts-text); }
 .builder p + p { font-size: 14px; margin-top: 3px; letter-spacing: -0.01em; color: rgb(255 255 255 / 58%); }
 
-/* A long post opens on its first screenful. */
-.fold[data-folded] { max-height: 420px; overflow: hidden; }
-.post[data-media] .fold[data-folded] { max-height: 240px; }
-.fold[data-long] { mask-image: linear-gradient(black calc(100% - 72px), transparent); }
+/* A long post opens on its first lines, and stops at the end of one. */
+.fold[data-folded] {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 12;
+  overflow: hidden;
+}
+
+.post[data-media] .fold[data-folded] { -webkit-line-clamp: 6; }
 
 .more {
   position: relative;
@@ -227,7 +232,6 @@
   .identity > span { max-width: 17vw; max-height: 17vw; }
   .profile > p { font-size: 16px; line-height: 1.5; }
   .post { padding: 20px; }
-  .post[data-media] .fold[data-folded] { max-height: 190px; }
   .post header {
     grid-template-columns: auto 1fr;
     column-gap: 12px;
@@ -243,15 +247,13 @@
 }
 
 /* A post's pictures stand below its words, in view even while a long post is folded. */
-.gallery {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+.gallery { display: grid; gap: 10px; margin-top: 22px; }
+.gallery > div {
+  display: flex;
   gap: 10px;
-  align-items: start;
-  margin-top: 22px;
+  max-width: calc(var(--ratios) * 480px);
 }
 
-.gallery > :last-child:nth-child(odd) { grid-column: 1 / -1; }
 .post { scroll-margin-top: 120px; }
 .older {
   display: flex;
@@ -273,9 +275,6 @@
 .media:has(img[hidden]) { display: none; }
 .media a { display: block; cursor: zoom-in; }
 .media a:focus-visible { outline-offset: -3px; }
-@media (max-width: 480px) {
-  .gallery { grid-template-columns: minmax(0, 1fr); }
-}
 @media (max-width: 370px), (min-width: 961px) and (max-width: 1080px) {
   .builder svg { width: 52px; }
   .builder { gap: 9px; }
@@ -283,16 +282,26 @@
 }
 
 .media {
+  aspect-ratio: var(--ratio);
+  max-width: calc(var(--ratio) * 560px);
   overflow: hidden;
   border-radius: var(--ts-radius-inner);
-  border: 1px solid var(--ts-line);
   background: rgb(0 0 0 / 40%);
+  box-shadow: 0 0 0 1px var(--ts-line);
 }
 
+/* Shares of a row, kept above 1 so a lone tall picture still takes its whole width. */
+.gallery .media { flex: calc(var(--ratio) * 100) 1 0; min-width: 0; max-width: none; }
+.media a { height: 100%; }
 .media :is(img, video) {
   display: block;
   width: 100%;
-  height: auto;
-  max-height: min(70vh, 640px);
-  object-fit: contain;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+@media (max-width: 480px) {
+  .gallery > div { flex-direction: column; max-width: none; }
+  .gallery .media { flex: none; max-width: calc(var(--ratio) * 440px); }
 }

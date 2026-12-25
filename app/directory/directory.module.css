@@ -76,9 +76,8 @@
   box-shadow: 0 0 0 5px rgb(67 205 83 / 20%);
 }
 
-.now, .before { display: grid; gap: 15px; }
+.now { display: grid; gap: 15px; }
 .now { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.before { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
 /* An odd card out takes the whole row rather than leaving a hole beside it. */
 .now > :last-child:nth-child(odd) { grid-column: 1 / -1; }
@@ -174,19 +173,58 @@
 .top p span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .latest time { color: var(--ts-text-2); white-space: nowrap; }
 
-.before .card { gap: 14px; padding: 20px; }
-.before h3 {
-  font-size: 19px;
+/* Everyone else, in rows to run an eye down: who, what, by whom, when. */
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 148px 70px 44px 18px;
+  align-items: center;
+  column-gap: 20px;
+  min-height: 84px;
+  padding: 14px 20px 14px 18px;
+  border-radius: var(--ts-radius-card);
+  background: var(--ts-card);
+  box-shadow: inset 0 0 0 1px var(--ts-line);
+  overflow-wrap: anywhere;
+}
+
+.row + .row { margin-top: 8px; }
+.row h3 {
+  font-size: 21px;
   font-weight: 500;
   line-height: 1.2;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.045em;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   overflow: hidden;
 }
-.top p time { display: inline; margin: 0; font-size: inherit; }
-.before .line { font-size: 15px; line-height: 1.42; }
+
+.row h3 a::after { content: ""; position: absolute; inset: 0; border-radius: var(--ts-radius-card); }
+.about p {
+  margin-top: 3px;
+  font-size: 15px;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  color: rgb(255 255 255 / 58%);
+  text-wrap: pretty;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.by, .row time {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--ts-text-2);
+  white-space: nowrap;
+}
+
+.by { overflow: hidden; text-overflow: ellipsis; color: rgb(255 255 255 / 72%); }
+.row .visit { grid-column: 5; }
+.chevron { grid-column: 6; color: var(--ts-text-3); }
 
 .visit {
   position: relative;
@@ -197,17 +235,30 @@
 
 @media (hover: hover) {
   .card:has(h3 a:is(:hover,:focus-visible)) { background: var(--ts-card); box-shadow: inset 0 0 0 1px var(--ts-line-strong); }
+  .row:has(h3 a:hover) { background: rgb(255 255 255 / 7%); }
+  .row:has(h3 a:hover) .chevron { color: white; }
   .visit:hover { color: black; background: white; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .card, .search, .visit { transition: background-color 180ms, box-shadow 180ms, color 180ms, border-color 180ms; }
+  .card, .row, .chevron, .search, .visit { transition: background-color 180ms, box-shadow 180ms, color 180ms, border-color 180ms; }
 }
 
 @media (max-width: 1000px) {
   .heading h1 { font-size: clamp(36px, 5vw, 48px); }
   .search { width: 260px; }
-  .before { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* A tablet keeps the builder, above the month. */
+@media (min-width: 761px) and (max-width: 1000px) {
+  .row { grid-template-columns: 48px minmax(0, 1fr) 138px 44px 18px; column-gap: 14px; row-gap: 2px; }
+  .row > * { grid-row: 1 / 3; }
+  .row .by { grid-area: 1 / 3; align-self: end; }
+  .row time { grid-area: 2 / 3; align-self: start; }
+  .row .by:empty { display: none; }
+  .row .by:empty + time { grid-row: 1 / 3; align-self: center; }
+  .row .visit { grid-column: 4; }
+  .chevron { grid-column: 5; }
 }
 
 @media (max-width: 760px) {
@@ -216,13 +267,26 @@
   .heading p { margin-top: 10px; font-size: 16px; }
   .search { width: 100%; }
   .list { margin-top: 32px; }
-  .now, .before { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .now { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .card { padding: 20px; gap: 16px; }
-  .before .card { gap: 12px; }
+  /* A phone has room for the company and its date; the rest is one tap away. */
+  .row { grid-template-columns: 44px minmax(0, 1fr) auto; column-gap: 14px; row-gap: 3px; padding: 16px; }
+  .row > span { grid-row: 1 / 3; }
+  .about { display: contents; }
+  .about h3 { grid-area: 1 / 2; }
+  .about p { grid-area: 2 / 2 / 3 / 4; margin: 0; }
+  .row time { grid-area: 1 / 3; }
+  .row h3 { font-size: 19px; }
+  .row > span { max-width: 44px; max-height: 44px; }
+  .row time { font-size: 13px; }
+  .by, .chevron, .row .visit { display: none; }
 }
 
 @media (max-width: 340px) {
   .now .top h3 { font-size: 18px; }
+  .row { column-gap: 10px; padding-inline: 14px; }
+  .row h3 { font-size: 17px; }
+  .row time { font-size: 12px; }
 }
 
 @media (max-width: 420px), (min-width: 761px) and (max-width: 960px) {
