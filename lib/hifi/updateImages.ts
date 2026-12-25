@@ -4,9 +4,20 @@ import { unstable_cache } from "next/cache";
 import { askDiscord } from "./discord";
 import type { IAttachment } from "@/lib/models/CompanyUpdate";
 
+/** Attachments the site leaves out, by Discord id. Their posts stay, without them. */
+const LEFT_OUT = new Set([
+  "1584173278350672053", "1582344515052896256", "1517269664034721962", "1501165153121734758",
+  "1501165153935298671", "1469031306972364892", "1462586721328693430", "1462586721916031061",
+  "1456172341007618048", "1434235301529911336", "1429988303607955528", "1424978632601899038",
+  "1417682935347417170", "1411921473286967366", "1400915113787265114", "1383447972385132726",
+  "1380386125079642173", "1377249164311920680", "1359275966895096021",
+  "1517269664663605489", "1433013682287284234", "1392100706135183501",
+]);
+
+/** A picture or video the site may show. Every page and the image route ask here. */
 export function isMedia(attachment: Pick<IAttachment, "url" | "content_type">) {
-  return /^(image|video)\//.test(attachment.content_type ?? "") &&
-    attachment.url.startsWith("https://cdn.discordapp.com/attachments/");
+  const [, id] = attachment.url.match(/^https:\/\/cdn\.discordapp\.com\/attachments\/\d+\/(\d+)\//) ?? [];
+  return !!id && !LEFT_OUT.has(id) && /^(image|video)\//.test(attachment.content_type ?? "");
 }
 
 // Discord's signed CDN links for these attachments, freshly signed.

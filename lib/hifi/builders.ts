@@ -227,8 +227,9 @@ export const getBuilders = () => orNothing(async () => {
   return (await getProjects())
     .filter(({ latest, builder, line, paused }) => latest >= since && !paused && builder.name && line)
     .sort((a, b) => b.updates - a.updates || b.latest.localeCompare(a.latest))
-    .slice(0, 16)
-    .map((project) => ({ ...project, line: opening(project.line, 90) }));
+    .slice(0, 14)
+    // A wheel is skimmed: "Movie and TV show discovery platform", without its "A".
+    .map((project) => ({ ...project, line: capital(opening(project.line, 70).replace(/^(?:an?|the) /i, "")) }));
 });
 
 /** The attachment whose shape loses the least in the card's frame. */
@@ -285,7 +286,7 @@ const readUpdates = unstable_cache(async (): Promise<LiveUpdate[]> => {
     const served = original && await available(media.get(original) ?? null);
     return served ? update : { ...update, picture: null };
   }));
-}, ["hifi-live-updates-v5"], { revalidate: 3600 });
+}, ["hifi-live-updates-v6"], { revalidate: 3600 });
 
 export const getLiveUpdates = () => orNothing(readUpdates);
 
