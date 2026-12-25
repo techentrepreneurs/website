@@ -232,6 +232,18 @@
   white-space: nowrap;
 }
 
+.thread::before {
+  content: "";
+  position: absolute;
+  left: 36px;
+  top: 66px;
+  width: 17px;
+  height: 78px;
+  border: solid rgb(255 255 255 / 12%);
+  border-width: 0 0 1px 1px;
+  border-bottom-left-radius: 13px;
+}
+
 .thread b { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
 .reply {
   margin-top: 3px;
@@ -261,7 +273,7 @@
   height: 104.34px;
   font-size: 12.37px;
   font-weight: 500;
-  color: var(--ts-text-3);
+  color: rgb(232 232 232 / 48%);
   border-radius: 13.14px;
 }
 
@@ -269,7 +281,7 @@
   width: 24.93px;
   height: 24.93px;
   mask-size: contain;
-  background: rgb(255 255 255 / 20%);
+  background: rgb(255 255 255 / 36%);
 }
 
 .channel span { white-space: nowrap; }
@@ -281,6 +293,7 @@
   background: linear-gradient(150deg, #2d2d2d, #383838);
   transform: translate(25.53px, -47.8px);
 }
+.channel:first-child { color: rgb(255 255 255 / 75%); }
 .channel:first-child .icon { background: white; }
 
 .members {
@@ -304,7 +317,7 @@
   background: radial-gradient(circle at 15% 50%, rgb(5 255 34 / 12%), transparent 48%), var(--ts-card);
 }
 
-.online::before, .member::after {
+.online::before {
   content: "";
   flex: none;
   width: 6.18px;
@@ -317,29 +330,16 @@
 
 .online strong { color: var(--ts-online); font-weight: 600; }
 
-.people {
-  display: flex;
-  flex-direction: column;
-  gap: 22.41px;
-  margin-top: 14.69px;
-}
+.members > div:last-child { --gap: 18px 22px; margin-top: 20px; }
 
-.member {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 10.82px;
-  font-weight: 500;
-}
-
-.member span { flex: none; width: 39.42px; }
-.member::after {
-  position: absolute;
-  left: 28.6px;
-  bottom: 0;
-  width: 10.82px;
-  height: 10.82px;
-  box-shadow: 0 0 0 3px #181818;
+/* As the picture shrinks its message is set larger and says one thing. */
+@media (max-width: 1240px) {
+  .content > p { font-size: 16px; text-wrap: balance; }
+  .content > p span { display: none; }
+  .content strong { font-size: 16px; line-height: 18px; }
+  .content time { font-size: 13px; }
+  .thread { font-size: 15px; line-height: 20px; }
+  .channel, .channel span span { font-size: 13px; }
 }
 
 @media (max-width: 960px) {
@@ -373,12 +373,21 @@
     --scale: tan(atan2(100vw, 759.5px));
     mask: none;
   }
-  /* At this scale the message says one thing, large enough to read. */
-  .content > p { font-size: 18.5px; line-height: 1.32; margin-block: 5px 7px; }
-  .content > p span { display: none; }
-  .content strong { font-size: 18.5px; line-height: 20px; }
-  .content time { font-size: 14px; }
-  .thread { margin-top: 9px; font-size: 15.5px; line-height: 20px; }
+  /* Half size on a phone, so everything in it is drawn about twice as large. */
+  .bubble { gap: 11px; padding: 19px 20px; }
+  .avatar { width: 46px; height: 46px; }
+  .content > p { max-width: none; margin-block: 5px 10px; font-size: 24px; line-height: 1.24; }
+  .content strong { font-size: 22px; line-height: 24px; }
+  .content time { font-size: 17px; }
+  .reaction { position: absolute; top: 16px; right: 22px; width: 62px; height: 31px; font-size: 20px; }
+  .reaction svg { width: 20px; height: 20px; }
+  .thread { width: auto; margin-top: 0; padding: 10px 14px; font-size: 18.5px; line-height: 26px; }
+  .thread::before { left: 42px; top: 78px; width: 20px; height: 80px; }
+  .reply { display: none; }
+  .channel { width: 176px; font-size: 18px; }
+  .channel:nth-child(4) { display: none; }
+  .channel span span { font-size: 18px; }
+  .icon { width: 32px; height: 32px; }
   /* Anchor the presence dot to 59:30's inset regardless of the live digit count. */
   .online { justify-content: flex-start; padding-left: 26.07px; }
 }
