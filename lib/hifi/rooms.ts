@@ -5,7 +5,7 @@ import { unstable_cache } from "next/cache";
 import type { ICompanyUpdate } from "@/lib/models/CompanyUpdate";
 import { getDiscordStats } from "@/components/hifi/discordStats";
 import { INSIDE_ROLE } from "./serverFacts";
-import { getProjects } from "./builders";
+import { getProjects, standing } from "./builders";
 import { keepOffHome, saysPaused } from "./postText";
 import { personName } from "./profile";
 import { isMedia } from "./updateImages";
@@ -110,11 +110,11 @@ type Saved = ICompanyUpdate & { ai_summary?: { title?: string; summary?: string 
 const readPosts = unstable_cache(async (rooms: { id: string; name: string }[]): Promise<Post[]> => {
   const { connectDB } = await import("@/lib/db");
   const { mongo } = await import("mongoose");
-  const [{ db }, projects] = await Promise.all([connectDB(), getProjects()]);
+  const [{ db }, projects, live] = await Promise.all([connectDB(), getProjects(), standing()]);
   if (!db) throw new Error("No database connection");
   const posts = await Promise.all(rooms.map(async ({ id, name }) => {
     const recent = await db.collection<Saved>("company_updates").find(
-      { original_channel_id: mongo.Long.fromString(id) as unknown as number, deleted_at: null, "author.bot": false },
+      { original_channel_id: mongo.Long.fromString(id) as unknown as number, ...live },
       { projection: { content: 1, created_at: 1, attachments: 1, ai_summary: 1,
         "author.id": 1, "author.display_name": 1 } },
     ).sort({ created_at: -1 }).limit(5).toArray();
@@ -140,7 +140,7 @@ const readPosts = unstable_cache(async (rooms: { id: string; name: string }[]): 
   }));
   return posts.filter((post): post is NonNullable<typeof post> => !!post)
     .sort((a, b) => b.date.localeCompare(a.date));
-}, ["hifi-room-posts-v6"], { revalidate: 3600 });
+}, ["hifi-room-posts-v7"], { revalidate: 3600 });
 
 /** The latest update from every builder whose room is open today, newest first. */
 export const getPosts = cache(async (): Promise<Post[]> => {

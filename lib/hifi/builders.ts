@@ -155,7 +155,7 @@ const readDeleted = unstable_cache(async (): Promise<string[]> => {
 const getDeleted = cache(readDeleted);
 
 /** Leaves deleted updates out of a query. */
-const standing = async () => ({
+export const standing = async () => ({
   deleted_at: null, "author.bot": false,
   original_message_id: { $nin: (await getDeleted()).map((id) => mongo.Long.fromString(id) as unknown as number) },
 });
