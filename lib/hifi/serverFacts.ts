@@ -2,32 +2,15 @@ import "server-only";
 
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
+import { getDiscordStats } from "@/components/hifi/discordStats";
 
-// The "verified" role: everyone who can use the member rooms.
-export const INSIDE_ROLE = "1347695084677890138";
+export type ServerFacts = { members?: string; channels?: string; updates?: string };
 
-export type ServerFacts = { inside?: string; channels?: string; updates?: string };
-
-/** "6,109" people reads as "6,100+": always at or below the real count. */
+/** "1,422" updates reads as "1,400+": always at or below the real count. */
 const floor = (count: number) => `${(Math.floor(count / 100) * 100).toLocaleString("en-US")}+`;
 
 async function guildId() {
-  const { getDiscordStats } = await import("@/components/hifi/discordStats");
   return process.env.DISCORD_GUILD_ID || (await getDiscordStats())?.guildId;
-}
-
-async function insideCount() {
-  const token = process.env.DISCORD_BOT_TOKEN;
-  const guild = await guildId();
-  if (!token || !guild) return undefined;
-  const response = await fetch(`https://discord.com/api/v10/guilds/${guild}/roles/member-counts`, {
-    headers: { Authorization: `Bot ${token}` },
-    next: { revalidate: 3600 },
-    signal: AbortSignal.timeout(4000),
-  });
-  if (!response.ok) return undefined;
-  const count = (await response.json())[INSIDE_ROLE];
-  return Number.isInteger(count) ? floor(count) : undefined;
 }
 
 // Test channels, and the server's own.
@@ -51,9 +34,10 @@ const builderCounts = unstable_cache(async () => {
 
 /** Counts for the home page. A count that can't be read is left out, never guessed. */
 export const getServerFacts = cache(async (): Promise<ServerFacts> => {
-  const [inside, builders] = await Promise.allSettled([insideCount(), builderCounts()]);
+  const [stats, builders] = await Promise.allSettled([getDiscordStats(), builderCounts()]);
   return {
-    inside: inside.status === "fulfilled" ? inside.value : undefined,
+    // Everyone who has joined the server, the number Discord itself shows.
+    members: stats.status === "fulfilled" ? stats.value?.members : undefined,
     ...(builders.status === "fulfilled" ? builders.value : {}),
   };
 });

@@ -4,11 +4,13 @@ import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import type { ICompanyUpdate } from "@/lib/models/CompanyUpdate";
 import { getDiscordStats } from "@/components/hifi/discordStats";
-import { INSIDE_ROLE } from "./serverFacts";
 import { getProjects, standing } from "./builders";
 import { keepOffHome, saysPaused } from "./postText";
 import { personName } from "./profile";
 import { isMedia } from "./updateImages";
+
+// The "verified" role: everyone who can use the member rooms.
+const INSIDE_ROLE = "1347695084677890138";
 
 /** One room in the server's list. Builder rooms belong to one project each. */
 export type Room = { id: string; name: string; emoji?: string; voice: boolean; builder: boolean };

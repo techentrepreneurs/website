@@ -30,7 +30,7 @@ const shareImage = {
 
 const homeTitle = "Tech Startups: Discord Community for Startup Founders";
 const homeDescription =
-  "A free Discord community for people building their own products. Post your progress, get honest feedback and meet other founders. Join with a short intro.";
+  "A free Discord community of 20,000+ founders and builders. Post your progress, get honest feedback and meet people building their own products.";
 
 type PageMeta = {
   /** Path on the public host, starting with "/". */

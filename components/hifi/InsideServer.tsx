@@ -6,7 +6,7 @@ import { Words } from "./motion/Words";
 
 const copy = {
   members: {
-    title: (count?: string) => count ? `${count} members inside` : "Members inside",
+    title: (count?: string) => count ? `${count} Members` : "Members",
     line: "New members apply to get in.",
   },
   builders: {
@@ -79,7 +79,7 @@ export async function InsideServer() {
   const open = groups.flatMap(({ rooms }) => rooms).filter(({ builder }) => builder).map(({ name }) => name);
   const names = [...new Set([...posts.map(({ channel }) => channel), ...open])];
   const cards = [
-    { ...copy.members, count: facts.inside, art: <Members count={facts.inside} /> },
+    { ...copy.members, count: facts.members, art: <Members count={facts.members} /> },
     { ...copy.builders, count: facts.channels, art: <Channels names={names} post={posts[0]} /> },
     // The card beside it already shows the newest one.
     { ...copy.updates, count: facts.updates, art: <Updates posts={posts.slice(1)} /> },
