@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getProjects, isBuildPhase } from "@/lib/hifi/builders";
 import { siteOrigin } from "./metadata";
+import { POLICY_EFFECTIVE } from "./privacy/effective";
 
 // Pick up new companies and fresh updates without a redeploy.
 export const revalidate = 3600;
@@ -9,7 +10,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const fixed: MetadataRoute.Sitemap = [
     { url: siteOrigin },
     { url: `${siteOrigin}/directory` },
-    { url: `${siteOrigin}/privacy`, lastModified: new Date("2026-08-31") },
+    { url: `${siteOrigin}/privacy`, lastModified: new Date(POLICY_EFFECTIVE) },
   ];
 
   try {
