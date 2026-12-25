@@ -9,7 +9,6 @@ export { metadata } from "./metadata";
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
-  axes: ["opsz"],
   display: "swap",
 });
 
