@@ -7,6 +7,7 @@ import type { ICompanyChannel } from "@/lib/models/CompanyChannel";
 import type { IAttachment, ICompanyUpdate } from "@/lib/models/CompanyUpdate";
 import { isMedia, refreshMedia } from "./updateImages";
 import { createSlug } from "@/lib/utils";
+import { DRAFT_LINES } from "./draftBuilders";
 
 type Builder = {
   name: string;
@@ -71,7 +72,8 @@ function plainText(line: string) {
 }
 
 function avatarURL(src: string | null) {
-  if (!src || !/^https:\/\/cdn\.discordapp\.com\/(?:avatars|guilds)\//.test(src)) return null;
+  if (!src || !/^https:\/\/cdn\.discordapp\.com\/(?:avatars|guilds|embed\/avatars)\//.test(src)) return null;
+  if (src.includes("/embed/")) return src;
   return src.replace(/\.(gif|png)(\?|$)/, ".webp$2").replace(/size=\d+/, "size=128");
 }
 
@@ -96,7 +98,26 @@ async function portrait(db: mongo.Db, owner: ICompanyChannel) {
     { sort: { created_at: -1 }, projection: { "author.avatar_url": 1 } },
   );
   const alternate = avatarURL(post?.author.avatar_url ?? null);
-  return alternate !== primary && await available(alternate) ? alternate : null;
+  if (alternate !== primary && await available(alternate)) return alternate;
+  return currentAvatar(String(owner.owner_ids?.[0] ?? ""));
+}
+
+// People change their picture, which retires the saved address. Ask Discord for today's.
+async function currentAvatar(user: string) {
+  const token = process.env.DISCORD_BOT_TOKEN;
+  if (!token || !/^\d+$/.test(user)) return null;
+  try {
+    const response = await fetch(`https://discord.com/api/v10/users/${user}`, {
+      headers: { Authorization: `Bot ${token}` }, signal: AbortSignal.timeout(3000),
+    });
+    if (!response.ok) return null;
+    const { avatar } = await response.json();
+    return avatar
+      ? `https://cdn.discordapp.com/avatars/${user}/${avatar}.webp?size=128`
+      : `https://cdn.discordapp.com/embed/avatars/${Number((BigInt(user) >> BigInt(22)) % BigInt(6))}.png`;
+  } catch {
+    return null;
+  }
 }
 
 function projectLine({ name, description }: ICompanyMetadata) {
@@ -113,42 +134,49 @@ function projectLine({ name, description }: ICompanyMetadata) {
   return shorten(what ? project + ": " + (activity || what) : project, 70);
 }
 
+const ACTIVE_DAYS = 90;
+
+/** Discord ids carry the moment they were made; the saved date can be the day of an import. */
+const openedOn = (id: string) => new Date(Number(BigInt(id) >> BigInt(22)) + 1_420_070_400_000);
+
+// Everyone who posted a builder update in the last 90 days, newest first.
 // Keep Discord snowflakes as BSON Longs until indexing them by their exact decimal strings.
-export const getBuilders = cachedFeed<Builder>("hifi-builder-projects-v3", async (db) => {
-  const companies = await db.collection<ICompanyMetadata>("company_metadata")
-    .find({ website_url: { $ne: "" } }, { projection: { channel_id: 1, name: 1, description: 1 } })
-    .toArray();
-  const ids = companies.map((company) => company.channel_id);
-  const [owners, counts] = await Promise.all([
+export const getBuilders = cachedFeed<Builder>("hifi-active-builders-v4", async (db) => {
+  const since = new Date(Date.now() - ACTIVE_DAYS * 86_400_000);
+  const active = await db.collection("company_updates").aggregate<{ _id: mongo.Long; last: Date }>([
+    { $match: { deleted_at: null, created_at: { $gte: since } } },
+    { $group: { _id: "$original_channel_id", last: { $max: "$created_at" } } },
+    { $sort: { last: -1 } },
+    { $limit: 16 },
+  ]).toArray();
+  const ids = active.map(({ _id }) => _id) as unknown as ICompanyMetadata["channel_id"][];
+  const [companies, owners] = await Promise.all([
+    db.collection<ICompanyMetadata>("company_metadata")
+      .find({ channel_id: { $in: ids } }, { projection: { channel_id: 1, name: 1, description: 1 } }).toArray(),
     db.collection<ICompanyChannel>("company_channels").find(
       { channel_id: { $in: ids } },
-      { projection: { channel_id: 1, owner_display_name: 1, owner_avatar_url: 1, creation_date: 1 } },
+      { projection: { channel_id: 1, owner_ids: 1, owner_display_name: 1, owner_avatar_url: 1 } },
     ).toArray(),
-    db.collection("channel_subscriptions").aggregate<{ _id: mongo.Long; count: number }>([
-      { $match: { subscribed: true, channel_id: { $in: ids } } },
-      { $group: { _id: "$channel_id", count: { $sum: 1 } } },
-    ]).toArray(),
   ]);
-  const byChannel = new Map(owners.map((owner) => [String(owner.channel_id), owner]));
-  const rank = new Map(counts.map(({ _id, count }) => [String(_id), count]));
-  const ranked = companies
-    .sort((a, b) => (rank.get(String(b.channel_id)) ?? 0) - (rank.get(String(a.channel_id)) ?? 0))
-    .flatMap((company) => {
-      const owner = byChannel.get(String(company.channel_id));
-      if (!owner?.owner_display_name || !owner.creation_date) return [];
-      return [{ company, owner }];
-    })
-    .slice(0, 12);
-  const cards = await Promise.all(ranked.map(async ({ company, owner }) => ({
-    name: owner.owner_display_name,
-    avatar: await portrait(db, owner),
-    description: projectLine(company),
-    href: "/company/" + createSlug(company.name),
-    opened: owner.creation_date.toLocaleDateString("en-US", {
-      month: "short", year: "numeric", timeZone: "UTC",
-    }),
-  })));
-  return cards.filter((card): card is Builder => !!card.avatar);
+  const byCompany = new Map(companies.map((company) => [String(company.channel_id), company]));
+  const byOwner = new Map(owners.map((owner) => [String(owner.channel_id), owner]));
+  const cards = await Promise.all(active.map(async ({ _id }) => {
+    const id = String(_id);
+    const owner = byOwner.get(id);
+    const company = byCompany.get(id);
+    const draft = DRAFT_LINES[id];
+    if (!owner?.owner_display_name || !(company || draft)) return null;
+    return {
+      name: owner.owner_display_name.split(" | ")[0],
+      avatar: await portrait(db, owner),
+      description: company ? projectLine(company) : `${draft.name}: ${draft.line}`,
+      href: company ? "/company/" + createSlug(company.name) : "/directory",
+      opened: openedOn(id).toLocaleDateString("en-US", {
+        month: "short", year: "numeric", timeZone: "UTC",
+      }),
+    };
+  }));
+  return cards.filter((card): card is Builder => !!card?.avatar);
 });
 
 // Prefer the attachment that loses the least to cover cropping across
