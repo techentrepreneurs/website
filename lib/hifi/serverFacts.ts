@@ -4,7 +4,7 @@ import { cache } from "react";
 import { unstable_cache } from "next/cache";
 
 // The "verified" role: everyone who can use the member rooms.
-const INSIDE_ROLE = "1347695084677890138";
+export const INSIDE_ROLE = "1347695084677890138";
 
 export type ServerFacts = { inside?: string; channels?: string; updates?: string };
 
