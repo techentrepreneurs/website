@@ -1,5 +1,5 @@
 import { Carousel } from "./Carousel";
-import { Activity, month } from "@/app/company/[slug]/Activity";
+import { month } from "@/app/company/[slug]/Activity";
 import Link from "next/link";
 import { getBuilders } from "@/lib/hifi/builders";
 import { AuthorAvatar } from "../CompanyFavicon";
@@ -21,19 +21,16 @@ export async function MeetBuilders() {
         <Link className={styles.button} href="/directory" data-reveal="lift" data-reveal-delay="300">Explore Directory</Link>
       </div>
       <Carousel label="builders">
-        {builders.map(({ id, slug, name, line, builder, updates, opened, latest, monthly }) => (
+        {builders.map(({ id, slug, name, line, builder, updates, latest }) => (
           <Link className={styles.card} key={id} href={`/company/${slug}`} draggable={false} data-reveal="rise">
             <div className={styles.byline}>
-              <AuthorAvatar size={50} src={builder.avatar} name={builder.name} />
+              <AuthorAvatar eager size={58} src={builder.avatar} name={builder.name} />
               <Byline as="h3" name={builder.name} project={name} />
             </div>
             <p className="ts-body">{line}</p>
             <div className={styles.since}>
-              <div>
-                {updates > 1 ? `${updates} updates` : "First update"}
-                <span>{updates > 1 ? `Since ${month(opened)}` : month(latest)}</span>
-              </div>
-              <Activity monthly={monthly} />
+              {updates > 1 ? `${updates} updates` : "First update"}
+              <span>{updates > 1 && "Latest "}{month(latest)}</span>
             </div>
           </Link>
         ))}

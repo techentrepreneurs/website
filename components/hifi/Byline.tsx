@@ -4,7 +4,7 @@ import styles from "./Builders.module.css";
 export function Byline({ as: Name = "span", name, project }: { as?: "h3" | "span"; name: string; project: string }) {
   return (
     <div className={styles.who}>
-      <Name className={`ts-card-title ${styles.author}`}>{name}</Name>
+      <Name className={`ts-card-title ${styles.author}`} data-long={name.length > 12 || undefined}>{name}</Name>
       {project !== name && <span className={styles.project}>{project}</span>}
     </div>
   );

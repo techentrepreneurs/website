@@ -16,7 +16,7 @@ import mongoose from "mongoose";
 import { CompanyHeader } from "./CompanyHeader";
 import { Fold } from "./Fold";
 import { attachmentSlots, discordMarkup, referencedAttachments, tidyBold } from "./discordMarkup";
-import { PostMedia, postMedia } from "./PostMedia";
+import { Gallery, PostMedia, postMedia } from "./PostMedia";
 import { mentionLabels } from "./mentions";
 import { personName } from "@/lib/hifi/profile";
 
@@ -127,11 +127,7 @@ export async function Company({ slug, all }: { slug: string; all?: boolean }) {
                   </ReactMarkdown>
                 </div>
                 </Fold>
-                {rest.length > 0 && (
-                  <div className={styles.gallery}>
-                    {rest.map((i) => <PostMedia key={i} media={media[i]!} />)}
-                  </div>
-                )}
+                {rest.length > 0 && <Gallery media={rest.map((i) => media[i]!)} />}
               </article>
               );
             })}

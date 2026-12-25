@@ -131,16 +131,18 @@ function Builder({ slug, name, line, builder, headline, date, website, updates }
 
 function Past({ slug, name, line, builder, date, website, logo }: Company) {
   return (
-    <li className={styles.card}>
-      <div className={styles.top}>
-        <CompanyFavicon src={logo} name={name} size={44} />
-        <div>
-          <h3><Link href={`/company/${slug}`}>{name}</Link></h3>
-          <p>{builder.name && builder.name !== name && <span>{builder.name}</span>}<time>{date}</time></p>
-        </div>
-        {website && <Visit href={website} name={name} />}
+    <li className={styles.row}>
+      <CompanyFavicon src={logo} name={name} size={48} />
+      <div className={styles.about}>
+        <h3><Link href={`/company/${slug}`}>{name}</Link></h3>
+        {line && <p>{line}</p>}
       </div>
-      {line && <p className={styles.line}>{line}</p>}
+      <p className={styles.by}>{builder.name !== name && builder.name}</p>
+      <time>{date}</time>
+      {website && <Visit href={website} name={name} />}
+      <svg className={styles.chevron} width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+        <path d="m7 4 5 5-5 5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
     </li>
   );
 }
@@ -148,8 +150,8 @@ function Past({ slug, name, line, builder, date, website, logo }: Company) {
 function Visit({ href, name }: { href: string; name: string }) {
   return (
     <a className={styles.visit} href={href} target="_blank" rel="noopener noreferrer" aria-label={`Visit ${name} website`}>
-      <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-        <path d="M5 15 15 5M6 5h9v9" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <path d="M8 4H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-3M9 11l8-8m-6 0h6v6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     </a>
   );

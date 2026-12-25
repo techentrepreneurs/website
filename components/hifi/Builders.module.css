@@ -69,7 +69,7 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
-  min-height: 292px;
+  min-height: 240px;
   flex: 0 0 var(--width);
   min-width: 0;
   padding: 25px;
@@ -111,6 +111,8 @@
 
 .who:has(.project) .author { font-size: 23px; line-height: 1.2; }
 
+.builders .author[data-long] { font-size: 19px; letter-spacing: -.045em; }
+
 .card > p, .title {
   line-height: calc(23 / 17);
   color: rgb(255 255 255 / 62%);
@@ -126,29 +128,21 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   margin-top: auto;
-  min-height: 56px;
-  padding: 8px 18px;
+  min-height: 42px;
+  padding-inline: 17px;
   background: var(--ts-card-2);
   box-shadow: inset 0 0 0 1px var(--ts-line);
   border-radius: var(--ts-radius-pill);
   color: rgb(255 255 255 / 86%);
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 500;
-  letter-spacing: -.035em;
-  line-height: 1.2;
+  letter-spacing: -.025em;
+  white-space: nowrap;
 }
 
-.since span {
-  display: block;
-  margin-top: 2px;
-  color: rgb(255 255 255 / 56%);
-  font-size: 13px;
-  letter-spacing: -.015em;
-}
-
-.since svg { color: rgb(255 255 255 / 70%); }
+.since span { color: rgb(255 255 255 / 56%); }
 .heading p { position: relative; top: 1px; }
 
 .arrows { display: flex; gap: 7px; margin: var(--arrow-gap, 35px) var(--gutter) 0; }
@@ -260,15 +254,26 @@
   overflow: hidden;
 }
 
+/* One column of fixed height: text that does not fit moves to a second, hidden one, so the
+   words always stop at the end of a line. */
 .excerpt {
+  position: relative;
   flex: 1;
-  min-height: 0;
-  overflow: hidden;
+  overflow: clip;
   font-size: 17px;
   line-height: 1.48;
   letter-spacing: -.01em;
   color: rgb(255 255 255 / 68%);
-  mask-image: linear-gradient(black calc(100% - 36px), transparent);
+}
+
+.excerpt > div {
+  position: absolute;
+  inset: 0;
+  columns: 1;
+  column-fill: auto;
+  column-gap: 60px;
+  orphans: 1;
+  widows: 1;
 }
 
 .excerpt p + p { margin-top: 8px; }
@@ -310,7 +315,7 @@
   }
   .builders .heading { margin-inline: 20px; }
   .builders .arrows { justify-content: center; margin: 24px 0 0; }
-  .builders .card { min-height: 268px; padding: 22px; gap: 16px; }
+  .builders .card { min-height: 226px; padding: 22px; gap: 16px; }
   .updates .card { padding-inline: 21px; }
   .updates h2 { font-size: 40px; padding: 1px 0 0; margin-bottom: -1px; }
   .updates h2 span { max-width: 217px; }
@@ -319,7 +324,12 @@
   .track { --edge: none; }
   .words h3 { font-size: 23px; }
   .excerpt { font-size: 16px; }
-  .byline time { font-size: 15px; }
+  /* A long name gets the whole line; the time moves down beside the project. */
+  .updates .byline { position: relative; }
+  .updates .who { flex: 1; }
+  .updates .project { max-width: calc(100% - 60px); }
+  .updates .author[data-long] { font-size: 19px; letter-spacing: -.045em; }
+  .byline time { position: absolute; right: 0; bottom: 3px; font-size: 14px; line-height: 20px; }
   .updates .panel { padding: 7px; }
   .picture p {
     display: -webkit-box;
@@ -339,7 +349,7 @@
 
 @media (max-width: 360px) {
   .byline { gap: 10px; }
-  .byline time { font-size: 14px; }
+  .updates .author[data-long] { font-size: 15px; }
   .who:has(.project) .author { font-size: 20px; }
   .builders .card, .updates .card { padding-inline: 18px; }
   .author { font-size: 22px; }
