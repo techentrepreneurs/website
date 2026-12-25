@@ -117,8 +117,8 @@
   transform: matrix(.996195, -.087156, .258819, .965926, 0, 0);
 }
 
-.scene > .demo, .scene > .praise, .scene > .hiring,
-.scene > .channel, .scene > .count {
+.scene > .demo, .scene > .praise, .scene > .ask,
+.scene > .consent, .scene > .channel {
   transform: matrix(.996195, .087156, -.258819, .965926, 0, 0);
 }
 
@@ -211,18 +211,14 @@
 .request { left: -7px; top: 24.53px; height: 73.78px; }
 .critique { left: 13px; top: 105.53px; }
 
-.fire, .votes span {
+.fire {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 0.3em;
   color: var(--ts-mention);
   background: var(--ts-reaction-bg);
-  box-shadow: inset 0 0 0 1px var(--ts-reaction-line);
   letter-spacing: -0.04em;
-}
-
-.fire {
   margin-top: 5.32px;
   width: 38px;
   height: 18px;
@@ -233,58 +229,54 @@
 
 .scene > .invite {
   transform: none;
-  top: 24px;
+  top: 34px;
   left: 10.67px;
   width: 270.4px;
-  height: 118.56px;
-  padding: 12.44px 14.56px;
+  padding: 23px 18px;
   border-radius: 20.8px;
-  font-size: 12.48px;
-  white-space: normal;
-  text-align: center;
+  font-size: 13.5px;
+}
+
+.applicant, .welcome {
+  display: flex;
+  align-items: center;
+  gap: 7px;
 }
 
 .applicant {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4.16px;
-  padding-bottom: 6.24px;
-  border-bottom: 1px solid var(--ts-line);
+  position: relative;
+  margin-left: 34px;
+  margin-bottom: 7px;
+  font-size: 12px;
+}
+
+.applicant::before {
+  content: "";
+  position: absolute;
+  left: -21px;
+  top: 50%;
+  width: 16px;
+  height: 15px;
+  border: solid rgb(255 255 255 / 20%);
+  border-width: 2px 0 0 2px;
+  border-top-left-radius: 6px;
+}
+
+.applicant span { color: var(--ts-text-2); }
+.welcome { align-items: flex-start; }
+.welcome b {
+  display: block;
+  margin-bottom: 4px;
   font-size: 15.6px;
+  font-weight: 600;
   letter-spacing: -0.04em;
 }
-
-.applicant span { color: rgb(255 255 255 / 36%); }
-
-.intro {
-  margin-block: 6.24px;
-  font-size: 10.4px;
-  letter-spacing: -0.02em;
-  color: var(--ts-text-2);
-}
-
-.votes {
-  position: absolute;
-  top: 108.16px;
-  inset-inline: 0;
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  font-size: 17.25px;
-}
-
-.votes span {
-  width: 58.56px;
-  height: 27.84px;
-  border-radius: 9.6px;
-}
-
-.votes span + span {
-  background: rgb(255 255 255 / 13%);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 20%);
-  backdrop-filter: blur(2.55px);
-  color: rgb(255 255 255 / 82%);
+.welcome span {
+  display: inline-block;
+  color: var(--ts-mention);
+  background: var(--ts-reaction-bg);
+  border-radius: 4px;
+  padding: 1px 3px;
 }
 
 .count {
@@ -315,102 +307,79 @@
   font-weight: 600;
 }
 
-.scene > .count {
-  top: 32px;
-  left: 24.54px;
-  width: 177.36px;
-  font-size: 12.8px;
-}
-
 .channel {
-  left: 221.68px;
-  top: 19px;
-  display: grid;
-  justify-items: center;
-  width: 121px;
-  height: 63px;
-  padding-top: 7px;
+  left: 58px;
+  top: 17px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 90px;
+  height: 30px;
   border-radius: 12.25px;
-  color: rgb(255 255 255 / 56%);
-  font-size: 11.53px;
+  color: rgb(255 255 255 / 70%);
+  font-size: 13px;
   background: rgb(255 255 255 / 15%);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 25%);
 }
 
-.channel svg { color: white; }
+.channel img { filter: invert(1); }
 
-.message.hiring {
-  left: 17.34px;
-  top: 75.17px;
+.message.ask, .message.consent {
+  left: 38px;
+  top: 52px;
   width: 306px;
-  height: 65.68px;
-  padding: 13.78px 11.81px;
+  height: 55px;
+  padding: 9px 12px;
   gap: 7.34px;
   border-radius: 13.12px;
   font-size: 13px;
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 5%), -12px 30px 10px rgb(0 0 0 / 21%);
 }
 
-.hiring b { line-height: 14px; margin-bottom: 4px; }
+.ask b, .consent b { line-height: 14px; margin-bottom: 4px; }
+.message.consent { top: 110px; left: 73px; }
 
 .members {
-  left: -.33px;
-  top: 26.97px;
-  width: 263.57px;
-  height: 321px;
-  padding: 17.78px 19.32px;
+  left: 0;
+  top: 22px;
+  width: 251px;
+  padding: 12px 24px 22px;
   border-radius: 23.19px;
-  font-size: 16.23px;
+  font-size: 14.5px;
 }
 
-.members::after {
-  content: "";
-  position: absolute;
-  top: 72.65px;
-  right: 19.32px;
-  width: 5.41px;
-  height: 61.8px;
-  background: var(--ts-line);
-  border-radius: var(--ts-radius-pill);
-}
+.count { font-size: 12.8px; }
 
 .member {
   display: flex;
   align-items: center;
-  gap: 10.82px;
-  margin-top: 14.69px;
+  gap: 9px;
+  margin-top: 8px;
 }
 
-.member + .member { margin-top: 22px; }
-.member span { position: relative; }
-.member span::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  right: 0;
-  width: 11px;
-  height: 11px;
-  background: var(--ts-online);
-  box-shadow: 0 0 0 3px #222;
-  border-radius: 50%;
+.member span {
+  margin-left: auto;
+  color: rgb(255 255 255 / 60%);
+  font-size: 13px;
 }
 
 /* At 1×, compositing a blurred backdrop rasterizes the text before tilting
    it. Keep the shadows but skip the inner glass filter on those displays. */
 @media (min-resolution: 2dppx) {
   .message:not(.question) { backdrop-filter: blur(10.68px); }
-  .message.hiring { backdrop-filter: blur(8px); }
+  .message.ask, .message.consent { backdrop-filter: blur(8px); }
   .thread { backdrop-filter: blur(31.5px); }
   .channel { backdrop-filter: blur(7.5px); }
 }
 
 /* Only the observer adds .entered. Without it the artwork is already complete. */
 @media (prefers-reduced-motion: no-preference) {
-  .entered .scene > *, .entered .member, .entered .votes {
+  .entered .scene > *, .entered .member, .entered .welcome {
     animation: settle 560ms cubic-bezier(.22,.68,.24,1) backwards;
   }
 
-  .entered .scene > :nth-child(2), .entered .member, .entered .votes {
+  .entered .scene > :nth-child(2), .entered .member, .entered .welcome {
     animation-delay: 65ms;
   }
 
@@ -418,8 +387,9 @@
     animation-delay: 130ms;
   }
 
-  .entered .fire, .entered .votes span:first-child,
-  .entered .member:nth-child(2) span::after {
+  .entered .member:nth-child(4) { animation-delay: 195ms; }
+
+  .entered .fire, .entered .welcome span {
     animation: react 360ms 260ms cubic-bezier(.22,.68,.24,1) backwards;
   }
 }
@@ -434,13 +404,13 @@
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .scene, .thread, .fire, .votes span, .channel, .member {
+  .scene, .thread, .fire, .welcome span, .channel, .member {
     transition: translate 480ms cubic-bezier(.2,.75,.25,1), rotate 480ms cubic-bezier(.2,.75,.25,1);
   }
 
   .card:hover .scene { translate: 0 -3px; }
   .card:hover .thread, .card:hover .member { translate: 3px -2px; }
-  .card:hover .fire, .card:hover .votes span:first-child { translate: 0 -3px; rotate: -4deg; }
+  .card:hover .fire, .card:hover .welcome span { translate: 0 -3px; rotate: -4deg; }
   .card:hover .channel { translate: -6px 0; }
   .card:hover .scene:has(.request) { rotate: 1.5deg; }
 }

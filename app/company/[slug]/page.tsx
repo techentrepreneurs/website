@@ -1,3 +1,4 @@
+import { safeWebsite } from "@/lib/hifi/siteCheck";
 import { authorAvatar, companyLogo } from "@/app/profile-images";
 import { AuthorAvatar } from "@/components/CompanyFavicon";
 import styles from "./company.module.css";
@@ -80,7 +81,8 @@ export default async function CompanyPage({ params }: CompanyPageProps) {
     .limit(3)
     .toArray();
 
-  const [logo, avatars, labels] = await Promise.all([
+  const [website, logo, avatars, labels] = await Promise.all([
+    company.website_url ? safeWebsite(company.website_url) : null,
     companyLogo(company.website_url),
     Promise.all(updates.map((update) => authorAvatar(update.author.avatar_url))),
     mentionLabels(db, updates.map((update) => String(update.content ?? ""))),
@@ -101,7 +103,7 @@ export default async function CompanyPage({ params }: CompanyPageProps) {
           <CompanyHeader
             name={company.name}
             description={company.description}
-            websiteUrl={company.website_url}
+            websiteUrl={website}
             logo={logo}
           />
           <section className={styles.feed} aria-labelledby="updates">

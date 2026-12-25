@@ -11,7 +11,7 @@ const links = [
   ["features", "Features"],
   ["events", "Events"],
   ["success-stories", "Success Stories"],
-  ["community", "Community"],
+  ["community", "How to Join"],
 ] as const;
 
 // Root-relative so the links work from every route (/directory, /privacy, ...). Overview

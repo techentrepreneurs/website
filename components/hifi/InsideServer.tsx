@@ -1,35 +1,32 @@
 import { OnlineLabel } from "./DiscordScene";
 import Image from "next/image";
-import { showSamples } from "@/lib/hifi/samples";
+import { getServerFacts } from "@/lib/hifi/serverFacts";
 import { getDiscordStats } from "./discordStats";
 import styles from "./InsideServer.module.css";
 import { Words } from "./motion/Words";
 
 const copy = {
   members: {
-    title: (count?: string) => count ? `${count} members` : "Members",
-    line: "Curated by vote",
+    title: (count?: string) => count ? `${count} members inside` : "Members inside",
+    line: "New members apply to get in.",
     user: "User",
   },
   builders: {
-    title: showSamples ? "300+ Active Builders" : "Active Builders",
-    line: "Each builder has a channel. Every project, in progress.",
+    title: (count?: string) => count ? `${count} Builder Channels` : "Builder Channels",
+    line: "Opened since 2024, one for each project.",
     online: "online members",
-    channel: "builders",
+    channel: "builder-updates",
     author: "Mark",
     message: "Just finished the MVP. What do you guys think?",
     reaction: "3",
   },
-  threads: {
-    title: showSamples ? "1200+ Weekly Threads" : "Weekly Threads",
-    line: "Focused convos. Real feedback. Every day.",
-    question: "What’s the best way to find inspiration?",
-    time: "2h ago",
-    replies: [
-      { author: "louis", message: "What do you think" },
-      { author: "ivan", message: "What do you think" },
-      { author: "mark", message: "What do you think about this?" },
-      { author: "idan", topic: "Alper the Content Creator", message: "I would definitely watch that man." },
+  updates: {
+    title: (count?: string) => count ? `${count} Builder Updates` : "Builder Updates",
+    line: "Wins, setbacks and demos posted since 2025.",
+    posts: [
+      { author: "louis", message: "Launched my beta" },
+      { author: "Ivan", message: "Landed my first 10 paying customers" },
+      { author: "Jamie", message: "Just shipped v2 of my page builder" },
     ],
   },
 };
@@ -91,26 +88,18 @@ function Builders({ online }: { online?: number }) {
   );
 }
 
-function Threads() {
-  return (
-    <>
-      {copy.threads.replies.map(({ author, message, topic }) => (
-        <div className={styles.thread} key={author}>
-          <strong>{topic ?? copy.threads.question}</strong>
-          <div>
-            {author === "ivan" ? <i /> : <Icon name={author === "mark" ? "reply" : "louis"} size={12} />}
-            <span>{author}</span>{message}
-            <small>{copy.threads.time}</small>
-          </div>
-        </div>
-      ))}
-    </>
-  );
+function Updates() {
+  return copy.updates.posts.map(({ author, message }) => (
+    <div className={styles.update} key={author}>
+      <Image src={`/hifi/difference/avatar-${author.toLowerCase()}.webp`} width={21} height={21} alt="" unoptimized />
+      <div><strong>{author}</strong>{message}</div>
+    </div>
+  ));
 }
 
 export async function InsideServer() {
-  const stats = await getDiscordStats();
-  const members = stats?.members;
+  const [stats, facts] = await Promise.all([getDiscordStats(), getServerFacts()]);
+  const members = facts.inside;
   const online = stats?.online.toLocaleString("en-US");
   const cards = [
     {
@@ -119,15 +108,15 @@ export async function InsideServer() {
       art: <Members count={members} />,
     },
     {
-      title: copy.builders.title,
+      title: copy.builders.title(facts.channels),
       line: copy.builders.line,
       art: <Builders online={stats?.online} />,
       description: online ? `${online} ${copy.builders.online}` : undefined,
     },
     {
-      title: copy.threads.title,
-      line: copy.threads.line,
-      art: <Threads />,
+      title: copy.updates.title(facts.updates),
+      line: copy.updates.line,
+      art: <Updates />,
     },
   ];
 

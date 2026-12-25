@@ -5,7 +5,7 @@ import styles from "./company.module.css";
 interface CompanyHeaderProps {
   name: string;
   description: string;
-  websiteUrl: string;
+  websiteUrl: string | null;
   logo: string | null;
 }
 

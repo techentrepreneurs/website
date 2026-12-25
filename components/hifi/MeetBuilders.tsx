@@ -20,7 +20,7 @@ export async function MeetBuilders() {
       </div>
       <Carousel label="builders">
         {builders.map((builder) => (
-          <Link className={styles.card} key={builder.href} href={builder.href} draggable={false} data-reveal="rise">
+          <Link className={styles.card} key={builder.name + builder.description} href={builder.href} draggable={false} data-reveal="rise">
             <div className={styles.byline}>
               <BuilderAvatar src={builder.avatar} />
               <h3 className={`ts-card-title ${styles.author}`} data-long={builder.name.length > 12}>{builder.name}</h3>

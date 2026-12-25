@@ -4,7 +4,7 @@ import { Words } from "./motion/Words";
 
 const JOIN_COPY = {
   heading: "You in?",
-  subline: "Drop your intro. The rest is up to the community.",
+  subline: "Drop your intro. A real person decides.",
 } as const;
 
 export function JoinCta() {

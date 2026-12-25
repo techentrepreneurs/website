@@ -1,7 +1,5 @@
 "use client";
 
-import { DISCORD_URL } from "@/lib/public-env";
-
 export default function GlobalError({ reset }: { reset: () => void }) {
   return (
     <html lang="en">
@@ -24,7 +22,7 @@ export default function GlobalError({ reset }: { reset: () => void }) {
           {/* eslint-disable-next-line @next/next/no-img-element, @next/next/no-html-link-for-pages -- independent of the root layout and router */}
           <a href="/"><img src="/hifi/hero/logo.svg" width="159" height="18" alt="Tech Startups home" /></a>
           <h1>We couldn’t load this page</h1>
-          <p>The problem is on our end. You can still <a href={DISCORD_URL}>reach us on Discord</a>.</p>
+          <p>The problem is on our end. Try again in a minute.</p>
           <nav>
             <button type="button" onClick={reset}>Try again</button>
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- full reload after a root failure */}

@@ -4,9 +4,9 @@ import Image from "next/image";
 type SceneProps = { styles: Record<string, string>; priority?: boolean };
 
 export const channels = [
-  ["main-chat", "majesticons--chat"],
-  ["tech-startups", "streamline--startup-solid"],
-  ["hackathon", "ant-design--code-filled"],
+  ["main", "majesticons--chat"],
+  ["builder-updates", "streamline--startup-solid"],
+  ["coding-agents", "ant-design--code-filled"],
   ["useful-resources", "tabler--file-filled"],
 ];
 

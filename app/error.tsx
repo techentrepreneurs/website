@@ -4,7 +4,6 @@ import Link from "next/link";
 import { JoinLink, SiteLogo } from "@/components/hifi/SiteBrand";
 import { SiteFooter } from "@/components/hifi/SiteFooter";
 import site from "@/components/hifi/Site.module.css";
-import { DISCORD_URL } from "@/lib/public-env";
 import inner from "./inner.module.css";
 import styles from "./not-found.module.css";
 
@@ -23,7 +22,7 @@ export default function ErrorPage({ reset }: { reset: () => void }) {
           <div className={`${inner.frame} ${styles.message}`}>
             <h1 className="ts-display">We couldn’t load this page</h1>
             <p className="ts-body">
-              The problem is on our end. You can still <a href={DISCORD_URL}>reach us on Discord</a>.
+              The problem is on our end. Try again in a minute.
             </p>
             <div className={styles.actions}>
               <button type="button" onClick={reset}>Try again</button>

@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteFooter } from "@/components/hifi/SiteFooter";
 import { SiteHeader } from "@/components/hifi/SiteHeader";
-import { env } from "@/lib/env";
 import { notFoundMetadata } from "./metadata";
 import inner from "./inner.module.css";
 import styles from "./not-found.module.css";
@@ -20,7 +19,7 @@ export default function NotFound() {
             <div className={styles.code} aria-hidden="true">4<span />4</div>
             <h1 className="ts-h2"><span className="sr-only">404: </span>Page not found</h1>
             <p className="ts-body">
-              <span>Looking for a startup?</span> <a href={env.NEXT_PUBLIC_DISCORD_URL}>Ask us on Discord</a>.
+              This page moved or never existed. Try the directory.
             </p>
             <div className={styles.actions}>
               <Link href="/directory">Explore Directory</Link>
