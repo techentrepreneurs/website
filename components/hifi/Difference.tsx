@@ -1,200 +1,185 @@
-import { OnlineLabel } from "./DiscordScene";
 import Image from "next/image";
-import { getDiscordStats } from "./discordStats";
-import { DifferenceGrid } from "./difference/DifferenceGrid";
 import styles from "./Difference.module.css";
 import { Words } from "./motion/Words";
 
 const cards = [
   {
-    title: "Thread‑Based Discussions",
-    description: "Stay focused. Get feedback without the noise. Every reply is a thread, so context stays tight.",
-    Illustration: Discussion,
+    title: "A Channel of Your Own",
+    description: "Ask for a channel where people can follow your project.",
+    Illustration: Channel,
   },
   {
-    title: "Builder Channels",
-    description: "Once you’re in, ask for a channel of your own. Post wins, fails and demos as you go.",
-    Illustration: Channels,
-  },
-  {
-    title: "Every Intro Gets an Answer",
-    description: "You join by intro. A moderator decides and the answer comes by DM. If it’s a no, you can try again.",
-    Illustration: Invitation,
-  },
-  {
-    title: "Founder Feedback Loops",
-    description: "Not just pat-on-the-back praise. Real, constructive critique from founders who’ve been there.",
-    Illustration: Feedback,
-  },
-  {
-    title: "No Cold DMs",
-    description: "Unsolicited DMs get people banned, and self-promotion stays in the builder channels.",
-    Illustration: Permission,
+    title: "Feedback From Builders",
+    description: "Ask in #main. Replies stay together in a thread under your question.",
+    Illustration: Thread,
   },
   {
     title: "Run by Builders",
-    description: "The people who run the server have built products here too, and they keep the main chat on topic.",
-    Illustration: Members,
+    description: "Several of the people who run the server build their own products.",
+    Illustration: Moderator,
+  },
+  {
+    title: "Every Intro Gets Read",
+    description: "Nobody new can read #main until a moderator approves their intro.",
+    Illustration: Audience,
+  },
+  {
+    title: "No Pitches in Main",
+    description: "No job ads in #main. Promote your work only in builder channels.",
+    Illustration: Main,
+  },
+  {
+    title: "No Cold DMs",
+    description: "The server rules say people must ask before they message you.",
+    Illustration: Permission,
   },
 ];
 
-type Person = "James" | "louis" | "Ivan" | "Paul" | "Jamie" | "Mark";
+const avatars = { James: "avatar-james", Paul: "avatar-paul", Jamie: "jamie" };
+type Person = keyof typeof avatars;
 
-function Avatar({ name, size }: { name: Person; size: number }) {
-  // Mark and James use the same image fill in the design.
-  const file = name === "Mark" ? "james" : name.toLowerCase();
+function Avatar({ name, size = 36 }: { name: Person; size?: number }) {
   return (
     <Image
       className={styles.avatar}
-      src={`/hifi/difference/avatar-${file}.webp`}
+      src={`/hifi/difference/${avatars[name]}.webp`}
       width={size}
       height={size}
-      loading="lazy"
       unoptimized
       alt=""
     />
   );
 }
 
-// The Figma's own emoji images, so reactions look the same on every OS.
-function Emoji({ file, width, height }: { file: string; width: number; height: number }) {
+function Message({ name, text }: { name: Person; text: string }) {
   return (
-    <Image src={`/hifi/difference/${file}`} width={width} height={height} loading="lazy" unoptimized alt="" />
+    <div className={styles.message}>
+      <Avatar name={name} />
+      <div><b className={styles[name]}>{name}</b>{text}</div>
+    </div>
   );
 }
 
-function Message({ name, text, className, fire }: {
-  name: "James" | "Ivan" | "Paul" | "Mark";
-  text: string;
-  className: string;
-  fire?: boolean;
-}) {
+function Audience() {
   return (
-    <div className={`${styles.message} ${className}`}>
-      <Avatar name={name} size={name === "James" ? 31 : name === "Mark" ? 22 : 25} />
-      <div>
-        <b className={styles[name]}>{name}</b>
-        <div>{text}</div>
-        {fire && (
-          <span className={styles.fire}>
-            <Emoji file="emoji-fire.webp" width={17} height={12} />8
-          </span>
-        )}
+    <div className={styles.audience}>
+      <div className={styles.room}>
+        <strong>main</strong>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+          <path d="M4 7V5a4 4 0 0 1 8 0v2h-2V5a2 2 0 1 0-4 0v2Z" />
+          <rect x="2" y="6" width="12" height="9" rx="2" />
+        </svg>
+      </div>
+      <div className={styles.people}>
+        <Avatar name="James" size={58} />
+        <Avatar name="Jamie" size={72} />
+        <Avatar name="Paul" size={58} />
+      </div>
+      <div className={styles.approved}>
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 1 22 5v6q0 7-10 12Q2 18 2 11V5Z" />
+          <path d="m7.5 11.5 3 3 6-6" stroke="#16351f" strokeWidth="2.5" fill="none" />
+        </svg>
+        Intros approved
       </div>
     </div>
   );
 }
 
-function Discussion() {
+function Channel() {
   return (
-    <>
-      <Message className={styles.question} name="James" text="What’s the best way to find inspiration?" />
-      <div className={styles.thread}>
-        <div><span aria-hidden="true" /> 10+ messages</div>
-        <div className={styles.reply}>
-          <Avatar name="louis" size={14} />
-          <span>louis</span> What do you think about this
-        </div>
+    <div className={styles.channels}>
+      <div className={styles.sidebar}>
+        <span>builder-updates</span>
+        <span>be-a-builder</span>
+        <span className={styles.selected}>jamie</span>
       </div>
-    </>
-  );
-}
-
-function Channels() {
-  return (
-    <>
-      <Message className={styles.demo} name="Ivan" text="Finished this design for a client. Should I deliver it?" fire />
-      <Message className={styles.praise} name="Paul" text="Looks amazing!" />
-    </>
-  );
-}
-
-function Invitation() {
-  return (
-    <div className={styles.invite}>
-      <div className={styles.applicant}>
-        <Avatar name="Jamie" size={18} />
-        Jamie <span>I’m building a tool…</span>
-      </div>
-      <div className={styles.welcome}>
-        <Image src="/hifi/hero/globe.svg" width={27} height={27} alt="" />
-        <div>
-          <b>Tech Startups</b>
-          <div>You’re in! Welcome, <span>@Jamie</span></div>
-        </div>
+      <div className={styles.front}>
+        <Message name="Jamie" text="My editor works offline!" />
       </div>
     </div>
   );
 }
 
-function Feedback() {
+function Thread() {
   return (
-    <>
-      <Message className={styles.request} name="Ivan" text="How can I improve the UX?" />
-      <Message className={styles.critique} name="Paul" text="Try to separate each field to give more space" />
-    </>
+    <div className={styles.discussion}>
+      <Message name="James" text="Sign up before the demo?" />
+      <div className={styles.front}>
+        <div className={styles.thread}>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M9 3 6 21M17 3l-1.5 8M3 9h18M2 15h8M12 13h10v7h-6l-4 3z" />
+          </svg>
+          Thread
+        </div>
+        <Message name="Paul" text="Let me try it first." />
+      </div>
+    </div>
+  );
+}
+
+function Main() {
+  return (
+    <div className={styles.main}>
+      <strong>main</strong>
+      <div className={styles.rules}>
+        <span>Product questions</span>
+        <span>Sales pitches</span>
+        <span>Job posts</span>
+      </div>
+    </div>
   );
 }
 
 function Permission() {
   return (
-    <>
-      <div className={styles.channel}>
-        <Image src="/hifi/hero/majesticons--chat.svg" width={16} height={16} alt="" />
-        # main
+    <div className={styles.permission}>
+      <strong>main</strong>
+      <Message name="Jamie" text="Can I DM you a mockup?" />
+      <div className={styles.front}>
+        <Message name="James" text="Yes, please!" />
       </div>
-      <Message className={styles.ask} name="Mark" text="Can I DM you my notes?" />
-      <Message className={styles.consent} name="Paul" text="Yes, please!" />
-    </>
-  );
-}
-
-const moderators = [
-  { name: "Alper", product: "GoodWatch", avatar: "alper" },
-  { name: "Will", product: "DoThisTask.AI", avatar: "member-2" },
-  { name: "Lost", product: "Artasaka", avatar: "member-3" },
-];
-
-function Members({ online }: { online?: number }) {
-  return (
-    <div className={styles.members}>
-      <div className={styles.count}>
-        <OnlineLabel count={online} />
-      </div>
-      {moderators.map(({ name, product, avatar }) => (
-        <div className={styles.member} key={name}>
-          <Image
-            className={styles.avatar}
-            src={`/hifi/hero/${avatar}.webp`}
-            width={27}
-            height={27}
-            unoptimized
-            alt=""
-          />
-          {name}
-          <span>{product}</span>
-        </div>
-      ))}
     </div>
   );
 }
 
-export async function Difference() {
-  const stats = await getDiscordStats();
+function Moderator() {
+  return (
+    <div className={styles.profile}>
+      <div className={styles.role}>
+        <Avatar name="Paul" size={54} />
+        <div><b className={styles.Paul}>Paul</b><span>Moderator</span></div>
+      </div>
+      <div className={styles.update}>
+        <strong>builder-updates</strong>
+        I built a focus timer.
+        <svg className={styles.timer} width="68" height="68" viewBox="0 0 68 68" fill="none">
+          <circle cx="34" cy="34" r="29" stroke="white" strokeOpacity=".12" strokeWidth="5" />
+          <circle cx="34" cy="34" r="29" stroke="currentColor" strokeWidth="5" strokeLinecap="round"
+            strokeDasharray="129 183" transform="rotate(-90 34 34)" />
+          <path d="M34 14v20l-12 7" stroke="white" strokeLinecap="round" strokeWidth="3" />
+          <circle cx="34" cy="34" r="3.5" fill="white" />
+        </svg>
+      </div>
+    </div>
+  );
+}
+
+export function Difference() {
   return (
     <section id="difference" aria-labelledby="difference-title" className={styles.section}>
       <h2 id="difference-title" className="ts-h2" data-reveal="words"><Words text="What Makes Us Different" /></h2>
-      <DifferenceGrid>
+      <div className={styles.grid}>
         {cards.map(({ title, description, Illustration }) => (
           <article className={styles.card} key={title} data-reveal="rise">
             <div className={styles.vignette} aria-hidden="true">
-              <div className={styles.scene}><Illustration online={stats?.online} /></div>
+              <div className={styles.scene}><Illustration /></div>
             </div>
             <h3 className="ts-card-title">{title}</h3>
             <p className="ts-body">{description}</p>
           </article>
         ))}
-      </DifferenceGrid>
+      </div>
     </section>
   );
 }

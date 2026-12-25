@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Tech Startups",
     short_name: "Tech Startups",
-    description: "A Discord community where startup founders and builders build in public, together.",
+    description: "A free Discord community for people building their own products.",
     start_url: "/",
     display: "browser",
     background_color: "#0a0a0a",

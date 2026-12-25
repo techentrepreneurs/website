@@ -30,7 +30,7 @@ const shareImage = {
 
 const homeTitle = "Tech Startups: Discord Community for Startup Founders";
 const homeDescription =
-  "Build in public, not alone. A Discord community where founders and builders share progress, trade feedback and ship together. Apply with a short intro.";
+  "A free Discord community for people building their own products. Post your progress, get honest feedback and meet other founders. Join with a short intro.";
 
 type PageMeta = {
   /** Path on the public host, starting with "/". */
@@ -60,14 +60,14 @@ export function pageMetadata({ path, title, description, ownImage = false }: Pag
 /** For app/not-found.tsx and unknown dynamic routes: no canonical, no og:url, never indexed. */
 export const notFoundMetadata: Metadata = {
   title: { absolute: "Page not found | Tech Startups" },
-  description: "Find a startup in the company directory.",
+  description: "This page moved or never existed. The company directory and the home page are still here.",
   robots: { index: false, follow: !noindex },
   alternates: { canonical: null },
   openGraph: {
     type: "website",
     siteName,
     title: "Page not found | Tech Startups",
-    description: "Find a startup in the company directory.",
+    description: "This page moved or never existed. The company directory and the home page are still here.",
     images: [shareImage],
   },
   twitter: { card: "summary_large_image", title: "Page not found | Tech Startups", images: [shareImage] },
