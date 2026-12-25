@@ -3,14 +3,14 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import styles from "./Governance.module.css";
 
-export function VotePanel({ children }: { children: ReactNode }) {
+export function ReviewPanel({ children }: { children: ReactNode }) {
   const panel = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const element = panel.current!;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    element.classList.add(styles.voting, styles.waiting);
+    element.classList.add(styles.reviewing, styles.waiting);
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return;
@@ -24,7 +24,7 @@ export function VotePanel({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <div ref={panel} className={styles.panel} data-reveal="rise">
+    <div ref={panel} className={styles.panel} data-reveal="rise" aria-hidden="true">
       {children}
     </div>
   );

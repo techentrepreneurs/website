@@ -1,77 +1,43 @@
 import Image from "next/image";
-import { VotePanel } from "./governance-vote";
+import { ReviewPanel } from "./governance-vote";
 import styles from "./Governance.module.css";
 import { Words } from "./motion/Words";
 
-// Figma text, verbatim (one-to-one clone). Change here before production if needed.
-const INTRO = "Every member is voted in by the community — no mods, no gatekeeping. Just peers.";
+const INTRO = "A moderator decides on every intro. Most people hear back within a few days.";
 const STEPS = [
-  ["Submit Intro", "On Discord"],
-  ["Auto Posted", "to #introductions"],
-  [
-    "Members react",
-    <>
-      with <Thumb up decorative /> Yes or <Thumb decorative /> No
-    </>,
-  ],
-  ["Hit +4 votes", "To get access"],
+  ["Join the server", "for free on Discord"],
+  ["Submit your intro", "with your LinkedIn"],
+  ["Check your DMs", "for a moderator’s reply"],
+  ["If it’s a yes", "the whole server opens"],
 ] as const;
 
-const MEMBERS = [
+const APPLICANTS = [
   {
     name: "Jamie",
     avatar: "jamie",
-    intro: "Hi! I’m a software developer and building an AI Application for bank officers.",
+    intro: "I’m building a tool that helps loan officers spot gaps in mortgage applications…",
     status: "approved",
-    yes: 4,
-    no: 1,
+    reply: "You’re in!",
   },
   {
     name: "Trader123",
     avatar: "trader",
-    intro: "Need trading and crypto guidance? Join my course",
+    intro: "Want my top crypto picks? Sign up for my trading course…",
     status: "rejected",
-    yes: 1,
-    no: 4,
+    reply: "Not approved",
   },
   {
     name: "Igor",
     avatar: "igor",
-    intro: "Hello! I’m a designer and I’m building a landing page development application.",
+    intro: "I’m a designer building a tool that turns Figma files into landing pages…",
     status: "pending",
-    yes: 2,
-    no: 0,
+    reply: "In review",
   },
 ] as const;
 
-function Thumb({ up = false, decorative = false }: { up?: boolean; decorative?: boolean }) {
+function Badge({ status }: { status: (typeof APPLICANTS)[number]["status"] }) {
   return (
-    <Image
-      className={styles.thumb}
-      src={up ? "/hifi/governance/thumbs-up.webp" : "/hifi/governance/thumbs-down.webp"}
-      alt={decorative ? "" : up ? "Yes votes" : "No votes"}
-      width={24}
-      height={18}
-      unoptimized
-    />
-  );
-}
-
-function Reaction({ up, count, active }: { up?: boolean; count: number; active: boolean }) {
-  return (
-    <span className={styles.reaction} data-active={active}>
-      <Thumb up={up} />
-      <span className={styles.count}>
-        {active && <span aria-hidden="true">{count - 1}</span>}
-        <span>{count}</span>
-      </span>
-    </span>
-  );
-}
-
-function Badge({ status }: { status: (typeof MEMBERS)[number]["status"] }) {
-  return (
-    <span className={styles.badge} role="img" aria-label={status}>
+    <span className={styles.badge}>
       <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         {status === "approved" && <path d="M4 12.4 6 10.4 10 14.4 18 6.4 20 8.4 10 18.4Z" />}
         {status === "rejected" && (
@@ -98,12 +64,12 @@ export function Governance() {
     <section id="community" className={styles.community} aria-labelledby="community-title" data-reveal="frame">
       <header id="governance">
         <h2 id="community-title" className="ts-display" data-reveal="words">
-          <Words text="Governance by Community" />
+          <Words text="How to Join the Server" />
         </h2>
         <p className="ts-body" data-reveal="lift" data-reveal-delay="250">{INTRO}</p>
       </header>
-      <VotePanel>
-        {MEMBERS.map(({ name, avatar, intro, status, yes, no }) => (
+      <ReviewPanel>
+        {APPLICANTS.map(({ name, avatar, intro, status, reply }) => (
           <article key={name} className={styles.member} data-status={status}>
             <h3>
               <Image
@@ -117,14 +83,24 @@ export function Governance() {
             </h3>
             <p className={styles.label}>INTRO</p>
             <p>{intro}</p>
-            <div className={styles.reactions}>
-              <Reaction up count={yes} active={status !== "rejected"} />
-              <Reaction count={no} active={status === "rejected"} />
+            <div className={styles.reply}>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                {status === "pending" ? (
+                  <>
+                    <circle cx="3" cy="8" r="1.5" />
+                    <circle cx="8" cy="8" r="1.5" />
+                    <circle cx="13" cy="8" r="1.5" />
+                  </>
+                ) : (
+                  <path d="M1 4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7l-4 3v-3a2 2 0 0 1-2-2Z" />
+                )}
+              </svg>
+              {reply}
             </div>
             <Badge status={status} />
           </article>
         ))}
-      </VotePanel>
+      </ReviewPanel>
       <ol className={styles.steps}>
         {STEPS.map(([title, detail], i) => (
           <li key={title} data-reveal="step" data-reveal-delay={String(i * 140)}>

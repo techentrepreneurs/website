@@ -13,12 +13,12 @@ const cards = [
   },
   {
     title: "Builder Channels",
-    description: "Every active founder gets a dedicated channel. Post wins, fails, demos — and get signal-rich replies.",
+    description: "Once you’re in, ask for a channel of your own. Post wins, fails and demos as you go.",
     Illustration: Channels,
   },
   {
-    title: "Democratic Invite System",
-    description: "You join by vote. Your intro gets judged by peers. If you’re a fit, you’re in. If not, you can try again.",
+    title: "Every Intro Gets an Answer",
+    description: "You join by intro. A moderator decides and the answer comes by DM. If it’s a no, you can try again.",
     Illustration: Invitation,
   },
   {
@@ -27,13 +27,13 @@ const cards = [
     Illustration: Feedback,
   },
   {
-    title: "Collaboration & Hiring",
-    description: "Need a co-founder? Hiring a dev? Launching a beta? Tap into the builder hive.",
-    Illustration: Collaboration,
+    title: "No Cold DMs",
+    description: "Unsolicited DMs get people banned, and self-promotion stays in the builder channels.",
+    Illustration: Permission,
   },
   {
-    title: "Active Staff, Active Members",
-    description: "No ghost towns here. Mods and mentors help keep the signal strong and culture sharp.",
+    title: "Run by Builders",
+    description: "The people who run the server have built products here too, and they keep the main chat on topic.",
     Illustration: Members,
   },
 ];
@@ -113,14 +113,15 @@ function Invitation() {
   return (
     <div className={styles.invite}>
       <div className={styles.applicant}>
-        <Avatar name="Jamie" size={23} />
-        Jamie <span>wants to join</span>
+        <Avatar name="Jamie" size={18} />
+        Jamie <span>I’m building a tool…</span>
       </div>
-      <div className={styles.intro}>INTRO</div>
-      Hi! I’m a software developer and building an AI Application for bank officers.
-      <div className={styles.votes}>
-        <span><Emoji file="emoji-thumbs-up.webp" width={16} height={17} />4</span>
-        <span><Emoji file="emoji-thumbs-down.webp" width={16} height={17} />1</span>
+      <div className={styles.welcome}>
+        <Image src="/hifi/hero/globe.svg" width={27} height={27} alt="" />
+        <div>
+          <b>Tech Startups</b>
+          <div>You’re in! Welcome, <span>@Jamie</span></div>
+        </div>
       </div>
     </div>
   );
@@ -135,54 +136,43 @@ function Feedback() {
   );
 }
 
-function MemberCount({ count }: { count?: number }) {
-  return (
-    <div className={styles.count}>
-      <OnlineLabel count={count} />
-    </div>
-  );
-}
-
-function Collaboration({ online }: { online?: number }) {
+function Permission() {
   return (
     <>
-      <MemberCount count={online} />
       <div className={styles.channel}>
-        <svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M11.8 3.2c4-1 6.4.5 8.2 2.3l1.6 1.6-.6 1.2 2.1 2.1-3.6 3.6-2.1-2.1-1.3.6-5-5 1.1-1.3C10.8 5 9 4.9 7 5.3c.7-.9 2.9-1.7 4.8-2.1ZM10.6 9l3.6 3.6-9.1 9.5a1.6 1.6 0 0 1-2.2 0L1 20.2a1.6 1.6 0 0 1 0-2.2Z" />
-        </svg>
-        <div># builders</div>
+        <Image src="/hifi/hero/majesticons--chat.svg" width={16} height={16} alt="" />
+        # main
       </div>
-      <Message className={styles.hiring} name="Mark" text="Looking for a Framer developer!" />
+      <Message className={styles.ask} name="Mark" text="Can I DM you my notes?" />
+      <Message className={styles.consent} name="Paul" text="Yes, please!" />
     </>
   );
 }
 
-// The Figma's first member avatar is Krusty the Clown (a trademarked character), so that
-// row uses another illustration avatar until the owner decides; the second is the Figma's own.
-const memberRows = [
-  { key: "member-1", file: "avatar-paul.webp" },
-  { key: "member-2", file: "avatar-member-2.webp" },
+const moderators = [
+  { name: "Alper", product: "GoodWatch", avatar: "alper" },
+  { name: "Will", product: "DoThisTask.AI", avatar: "member-2" },
+  { name: "Lost", product: "Artasaka", avatar: "member-3" },
 ];
 
 function Members({ online }: { online?: number }) {
   return (
     <div className={styles.members}>
-      <MemberCount count={online} />
-      {memberRows.map(({ key, file }) => (
-        <div className={styles.member} key={key}>
-          <span>
-            <Image
-              className={styles.avatar}
-              src={`/hifi/difference/${file}`}
-              width={40}
-              height={40}
-              loading="lazy"
-              unoptimized
-              alt=""
-            />
-          </span>
-          User
+      <div className={styles.count}>
+        <OnlineLabel count={online} />
+      </div>
+      {moderators.map(({ name, product, avatar }) => (
+        <div className={styles.member} key={name}>
+          <Image
+            className={styles.avatar}
+            src={`/hifi/hero/${avatar}.webp`}
+            width={27}
+            height={27}
+            unoptimized
+            alt=""
+          />
+          {name}
+          <span>{product}</span>
         </div>
       ))}
     </div>
