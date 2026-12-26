@@ -4,7 +4,8 @@ import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import type { ICompanyUpdate } from "@/lib/models/CompanyUpdate";
 import { getDiscordStats } from "@/components/hifi/discordStats";
-import { getProjects, standing } from "./builders";
+import { getDeleted, getProjects, standing, type Project } from "./builders";
+import { readDiscord } from "./discord";
 import { keepOffHome, saysPaused } from "./postText";
 import { personName } from "./profile";
 import { isMedia } from "./updateImages";
@@ -54,17 +55,10 @@ export const roleColor = (author: string) => /^(Alper|Will|Lost)$/.test(author) 
 
 /** The rooms a member sees today, in the server's own order. */
 export const getRooms = cache(async (): Promise<Group[]> => {
-  const token = process.env.DISCORD_BOT_TOKEN;
   const guild = process.env.DISCORD_GUILD_ID || (await getDiscordStats())?.guildId;
-  if (!token || !guild) return FALLBACK;
+  if (!process.env.DISCORD_BOT_TOKEN || !guild) return FALLBACK;
   try {
-    const response = await fetch(`https://discord.com/api/v10/guilds/${guild}/channels`, {
-      headers: { Authorization: `Bot ${token}` },
-      next: { revalidate: 3600 },
-      signal: AbortSignal.timeout(4000),
-    });
-    if (!response.ok) return FALLBACK;
-    const channels: Channel[] = await response.json();
+    const channels: Channel[] = await readDiscord(`/guilds/${guild}/channels`);
     const open = channels.filter(({ type, permission_overwrites = [] }) => type !== CATEGORY &&
       permission_overwrites.some(({ id, allow }) => id === INSIDE_ROLE && BigInt(allow) & VIEW));
     const inOrder = (a: Channel, b: Channel) =>
@@ -109,14 +103,14 @@ const plain = (user: string) =>
 
 type Saved = ICompanyUpdate & { ai_summary?: { title?: string; summary?: string } };
 
-const readPosts = unstable_cache(async (rooms: { id: string; name: string }[]): Promise<Post[]> => {
+const readPosts = unstable_cache(async (rooms: { id: string; name: string; builder?: Project["builder"] }[], deleted: string[]): Promise<Post[]> => {
   const { connectDB } = await import("@/lib/db");
   const { mongo } = await import("mongoose");
-  const [{ db }, projects, live] = await Promise.all([connectDB(), getProjects(), standing()]);
+  const { db } = await connectDB();
   if (!db) throw new Error("No database connection");
-  const posts = await Promise.all(rooms.map(async ({ id, name }) => {
+  const posts = await Promise.all(rooms.map(async ({ id, name, builder }) => {
     const recent = await db.collection<Saved>("company_updates").find(
-      { original_channel_id: mongo.Long.fromString(id) as unknown as number, ...live },
+      { original_channel_id: mongo.Long.fromString(id) as unknown as number, ...standing(deleted) },
       { projection: { content: 1, created_at: 1, attachments: 1, ai_summary: 1,
         "author.id": 1, "author.display_name": 1 } },
     ).sort({ created_at: -1 }).limit(5).toArray();
@@ -125,7 +119,6 @@ const readPosts = unstable_cache(async (rooms: { id: string; name: string }[]): 
       !PERSONAL.test(`${content} ${ai_summary.summary}`) && !SWEARING.test(`${ai_summary.title} ${ai_summary.summary}`));
     if (!post) return null;
     const user = String(post.author.id);
-    const builder = projects.find((project) => project.id === id)?.builder;
     return {
       id: String(post._id),
       room: id,
@@ -149,7 +142,8 @@ export const getPosts = cache(async (): Promise<Post[]> => {
   const rooms = (await getRooms()).flatMap((group) => group.rooms).filter((room) => room.builder);
   if (!rooms.length || !process.env.MONGODB_URI) return [];
   try {
-    return await readPosts(rooms.map(({ id, name }) => ({ id, name })));
+    const builders = new Map((await getProjects()).map(({ id, builder }) => [id, builder]));
+    return await readPosts(rooms.map(({ id, name }) => ({ id, name, builder: builders.get(id) })), await getDeleted());
   } catch {
     return [];
   }
@@ -165,18 +159,13 @@ export function shortDate(iso: string) {
 }
 
 // Alper's December 15 update, quoted in the hero.
-const QUOTED = "1286458802509451335/messages/1582344517250711602";
+const QUOTED = "/channels/1286458802509451335/messages/1582344517250711602";
 
 /** The hearts on the quoted update, counted live. */
 export const getHearts = cache(async (): Promise<number | null> => {
-  const token = process.env.DISCORD_BOT_TOKEN;
-  if (!token) return null;
+  if (!process.env.DISCORD_BOT_TOKEN) return null;
   try {
-    const response = await fetch(`https://discord.com/api/v10/channels/${QUOTED}`, {
-      headers: { Authorization: `Bot ${token}` }, next: { revalidate: 3600 }, signal: AbortSignal.timeout(4000),
-    });
-    if (!response.ok) return null;
-    const { reactions = [] }: { reactions?: { emoji: { name: string }; count: number }[] } = await response.json();
+    const { reactions = [] }: { reactions?: { emoji: { name: string }; count: number }[] } = await readDiscord(QUOTED);
     return reactions.find(({ emoji }) => emoji.name.startsWith("❤"))?.count ?? null;
   } catch {
     return null;

@@ -6,7 +6,8 @@ import { SiteHeader } from "@/components/hifi/SiteHeader";
 import { SiteFooter } from "@/components/hifi/SiteFooter";
 import inner from "@/app/inner.module.css";
 import { DirectoryList } from "./DirectoryList";
-import { getProjects, isBuildPhase, type Project } from "@/lib/hifi/builders";
+import { getProjects, type Project } from "@/lib/hifi/builders";
+import { isBuildPhase } from "@/lib/hifi/once";
 import { safeWebsite } from "@/lib/hifi/siteCheck";
 
 export const metadata: Metadata = pageMetadata({

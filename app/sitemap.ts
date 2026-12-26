@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
-import { getProjects, isBuildPhase } from "@/lib/hifi/builders";
+import { getProjects } from "@/lib/hifi/builders";
+import { isBuildPhase } from "@/lib/hifi/once";
 import { siteOrigin } from "./metadata";
 import { POLICY_EFFECTIVE } from "./privacy/effective";
 

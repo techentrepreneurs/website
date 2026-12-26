@@ -60,6 +60,8 @@ export const linkWorks = unstable_cache(async (link: string): Promise<boolean> =
     const { hostname } = new URL(link);
     // An address on the builder's own computer or network.
     if (!hostname.includes(".") || /^[\d.]+$/.test(hostname)) return false;
+    // Discord shows the same page whether the message is there or not.
+    if (/(?:^|\.)discord\.com$/.test(hostname)) return true;
     const response = await fetch(link, { headers: HEADERS, signal: AbortSignal.timeout(6000) });
     const html = response.headers.get("content-type")?.includes("html");
     if (!html) await response.body?.cancel();

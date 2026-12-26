@@ -32,6 +32,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Pages share what they read from Discord. Several build processes would each read it again.
+  experimental: { cpus: 1 },
   // The company share card reads its font and brand art from disk at render time;
   // tracing does not find them, so ship them with the function explicitly.
   outputFileTracingIncludes: {

@@ -1,12 +1,12 @@
 // Server only: reads the server's Discord scheduled events with a bot token.
 // Imported by the Events server component; never import from a client file.
 import { env } from "@/lib/env";
-import { getDiscordStats, inviteApi } from "./discordStats";
+import { readDiscord } from "@/lib/hifi/discord";
+import { getDiscordStats, invitePath } from "./discordStats";
 import type { EventItem } from "./Events";
 
 // The Figma writes times in Central European time ("5PM CEST").
 const TIME_ZONE = "Europe/Berlin";
-const API = "https://discord.com/api/v10";
 const MAX_EVENTS = 3;
 
 type RecurrenceRule = {
@@ -100,39 +100,20 @@ export function toEventItem(e: DiscordScheduledEvent, now = new Date()): EventIt
 // A bot can see restricted events. Require Discord to return the same event
 // through our public invite, without credentials, before publishing it.
 async function publiclyInvited(id: string) {
-  const response = await fetch(`${inviteApi}?guild_scheduled_event_id=${id}`, {
-    next: { revalidate: 3600 },
-    signal: AbortSignal.timeout(3000),
-  });
-  return response.ok && (await response.json()).guild_scheduled_event?.id === id;
-}
-
-// Discord allows one events call per ten seconds, and a build renders pages in several
-// processes at once. A refused call waits and asks again; by then the first answer is
-// usually in Next's cache. Without this, a refused page is published with no events.
-async function fetchEvents(guild: string, token: string) {
-  for (let attempt = 1; ; attempt++) {
-    const res = await fetch(`${API}/guilds/${guild}/scheduled-events`, {
-      headers: { Authorization: `Bot ${token}` },
-      next: { revalidate: 3600 },
-      signal: AbortSignal.timeout(4000),
-    });
-    if (res.status !== 429 || attempt === 3) return res;
-    const seconds = Number(res.headers.get("retry-after")) || 10;
-    await new Promise((resolve) => setTimeout(resolve, Math.min(seconds, 10) * 1000 + 250));
+  try {
+    return (await readDiscord(`${invitePath}?guild_scheduled_event_id=${id}`)).guild_scheduled_event?.id === id;
+  } catch {
+    return false;
   }
 }
 
 // Upcoming events, soonest first. Empty on failure or with no token.
 export async function loadDiscordEvents(): Promise<EventItem[]> {
-  const token = process.env.DISCORD_BOT_TOKEN;
-  if (!token) return [];
+  if (!process.env.DISCORD_BOT_TOKEN) return [];
   try {
     const guild = process.env.DISCORD_GUILD_ID || (await getDiscordStats())?.guildId;
     if (!guild) return [];
-    const res = await fetchEvents(guild, token);
-    if (!res.ok) return [];
-    const events = (await res.json()) as DiscordScheduledEvent[];
+    const events: DiscordScheduledEvent[] = await readDiscord(`/guilds/${guild}/scheduled-events`);
     const now = new Date();
     const upcoming = events
       .filter((e) => e.status === 1 && Date.parse(e.scheduled_start_time) > now.getTime())

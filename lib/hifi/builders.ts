@@ -8,6 +8,7 @@ import type { ICompanyChannel } from "@/lib/models/CompanyChannel";
 import type { IAttachment, ICompanyUpdate } from "@/lib/models/CompanyUpdate";
 import { createSlug } from "@/lib/utils";
 import { askDiscord } from "./discord";
+import { once } from "./once";
 import { isMedia, refreshMedia } from "./updateImages";
 import { describeProject, personName } from "./profile";
 import { capital, digest, keepOffHome, opening, plainText, saysPaused, summary, withoutOthersHealth, type Block } from "./postText";
@@ -43,9 +44,6 @@ export type LiveUpdate = {
   excerpt: Block[];
   picture: { src: string; ratio: number | null; video: boolean } | null;
 };
-
-/** True while `next build` prerenders pages; false when a page revalidates in production. */
-export const isBuildPhase = process.env.NEXT_PHASE === "phase-production-build";
 
 const DAY = 86_400_000;
 const ACTIVE_DAYS = 90;
@@ -85,27 +83,9 @@ async function available(url: string | null) {
   }
 }
 
-/**
- * People change their picture, which retires the saved address. A Discord message always carries
- * its author's picture of today, and every channel has its own allowance, so reading each
- * builder's latest post never runs into the limit that profile lookups share.
- */
-const pictureOn = unstable_cache(async (channel: string, message: string): Promise<string | null> => {
-  const response = await askDiscord(`/channels/${channel}/messages/${message}`);
-  if (!response.ok) throw new Error(`Discord message unavailable: ${response.status}`);
-  const { author } = await response.json();
-  return author.avatar ? `https://cdn.discordapp.com/avatars/${author.id}/${author.avatar}.webp?size=128` : null;
-}, ["discord-author-picture-v1"], { revalidate: 86_400 });
-
-/** The picture a builder has today, or a saved one that still loads when their post is gone. */
-async function portrait(channel: string, message: string | null, ...saved: (string | null | undefined)[]) {
-  if (process.env.DISCORD_BOT_TOKEN && message) {
-    try {
-      return await pictureOn(channel, message);
-    } catch {
-      // Fall back to the saved addresses.
-    }
-  }
+/** The picture a builder has on Discord today, or a saved one that still loads. */
+async function portrait(pictures: OnDiscord["pictures"], user: string, ...saved: (string | null | undefined)[]) {
+  if (user in pictures) return pictures[user];
   for (const url of new Set(saved.map(avatarURL))) if (await available(url)) return url;
   return null;
 }
@@ -117,15 +97,26 @@ function withoutName(name: string, description: string) {
   return text.slice(name.length).replace(/^\s+is\s+/i, "").trim();
 }
 
-/** Of these messages, the ones their channel no longer has. Nothing is called deleted unless Discord was read that far back. */
-async function missingFrom(channel: string, messages: string[]) {
+type OnDiscord = {
+  /** Updates taken down since they were saved. Whoever deletes a post there wants it gone here too. */
+  deleted: string[];
+  /** Each author's picture of today, by user id: a message always carries it. */
+  pictures: Record<string, string | null>;
+};
+
+/** Reads a channel back to the oldest of these messages. Nothing is called deleted unless Discord was read that far back. */
+async function readChannel(channel: string, messages: string[], pictures: OnDiscord["pictures"]) {
   const missing = new Set(messages);
   let before = "";
   for (let page = 0; page < 20 && missing.size; page++) {
     const response = await askDiscord(`/channels/${channel}/messages?limit=100${before && `&before=${before}`}`);
+    if (response.status === 429) throw new Error("Discord is refusing calls");
     if (!response.ok) return [];
-    const found: { id: string }[] = await response.json();
-    for (const { id } of found) missing.delete(id);
+    const found: { id: string; author: { id: string; avatar: string | null } }[] = await response.json();
+    for (const { id, author } of found) {
+      missing.delete(id);
+      pictures[author.id] = author.avatar && `https://cdn.discordapp.com/avatars/${author.id}/${author.avatar}.webp?size=128`;
+    }
     if (found.length < 100) return [...missing];
     before = found[found.length - 1].id;
     if ([...missing].every((id) => BigInt(id) > BigInt(before))) return [...missing];
@@ -133,9 +124,9 @@ async function missingFrom(channel: string, messages: string[]) {
   return [...missing].filter((id) => BigInt(id) > BigInt(before));
 }
 
-/** Updates taken down on Discord since they were saved. Whoever deletes a post there wants it gone here too. */
-const readDeleted = unstable_cache(async (): Promise<string[]> => {
-  if (!process.env.DISCORD_BOT_TOKEN) return [];
+const readOnDiscord = unstable_cache(once("on-discord", async (): Promise<OnDiscord> => {
+  const pictures: OnDiscord["pictures"] = {};
+  if (!process.env.DISCORD_BOT_TOKEN) return { deleted: [], pictures };
   const db = await database();
   const [posts, open, records] = await Promise.all([
     db.collection<ICompanyUpdate>("company_updates").find(
@@ -149,23 +140,34 @@ const readDeleted = unstable_cache(async (): Promise<string[]> => {
   for (const post of posts) if (post.created_at >= PAGES_SINCE) shown.add(String(post.original_channel_id));
   const messages = new Map([...shown].map((channel) => [channel, [] as string[]]));
   for (const post of posts) messages.get(String(post.original_channel_id))?.push(String(post.original_message_id));
-  return (await Promise.all([...messages].map(([channel, ids]) => missingFrom(channel, ids).catch(() => [])))).flat();
-}, ["discord-deleted-posts-v1"], { revalidate: 3600 });
+  // A few at a time, so a picture somebody is waiting for gets its turn in between.
+  const left = [...messages];
+  const deleted: string[] = [];
+  await Promise.all(Array.from({ length: 4 }, async () => {
+    for (let next = left.shift(); next; next = left.shift()) deleted.push(...await readChannel(...next, pictures));
+  }));
+  // In one order, whichever channel answered first: these are part of the keys below.
+  return { deleted: deleted.sort(), pictures: Object.fromEntries(Object.entries(pictures).sort()) };
+}), ["on-discord-v1"], { revalidate: 3600 });
 
-const getDeleted = cache(readDeleted);
+/** The last full answer stands while Discord refuses calls. Without one, pages go by what was saved. */
+const onDiscord = cache(() => readOnDiscord().catch((): OnDiscord => ({ deleted: [], pictures: {} })));
+
+export const getDeleted = async () => (await onDiscord()).deleted;
 
 /** Leaves deleted updates out of a query. */
-export const standing = async () => ({
+export const standing = (deleted: string[]) => ({
   deleted_at: null, "author.bot": false,
-  original_message_id: { $nin: (await getDeleted()).map((id) => mongo.Long.fromString(id) as unknown as number) },
+  original_message_id: { $nin: deleted.map((id) => mongo.Long.fromString(id) as unknown as number) },
 });
 
 type Activity = {
-  _id: mongo.Long; updates: number; months: number[]; started: Date; latest: Date; first: string[]; last: string; authors: { id: mongo.Long; name: string; url: string; message: mongo.Long }[];
+  _id: mongo.Long; updates: number; months: number[]; started: Date; latest: Date; first: string[]; last: string; authors: { id: mongo.Long; name: string; url: string }[];
 };
 
-const readProjects = unstable_cache(async (): Promise<Project[]> => {
-  const [db, match] = await Promise.all([database(), standing()]);
+// Next ignores a cached read inside another one, so each is handed what the others found.
+const readProjects = unstable_cache(once("projects", async ({ deleted, pictures }: OnDiscord): Promise<Project[]> => {
+  const db = await database();
   const [channels, records, activity] = await Promise.all([
     db.collection<ICompanyChannel>("company_channels").find(
       { channel_name: { $not: NOT_BUILDERS } },
@@ -173,7 +175,7 @@ const readProjects = unstable_cache(async (): Promise<Project[]> => {
     ).toArray(),
     db.collection<ICompanyMetadata>("company_metadata").find({}).toArray(),
     db.collection("company_updates").aggregate<Activity>([
-      { $match: match },
+      { $match: standing(deleted) },
       { $sort: { created_at: 1 } },
       { $group: {
         _id: "$original_channel_id",
@@ -183,7 +185,7 @@ const readProjects = unstable_cache(async (): Promise<Project[]> => {
         latest: { $last: "$created_at" },
         last: { $last: "$content" },
         first: { $firstN: { input: "$content", n: 3 } },
-        authors: { $lastN: { input: { id: "$author.id", name: "$author.display_name", url: "$author.avatar_url", message: "$original_message_id" }, n: 12 } },
+        authors: { $lastN: { input: { id: "$author.id", name: "$author.display_name", url: "$author.avatar_url" }, n: 12 } },
       } },
     ]).toArray(),
   ]);
@@ -222,7 +224,7 @@ const readProjects = unstable_cache(async (): Promise<Project[]> => {
       builder: {
         id: user,
         name: personName(author?.name ?? channel.owner_display_name ?? "", name),
-        avatar: await portrait(id, author ? String(author.message) : null, author?.url, user === owners[0] ? channel.owner_avatar_url : null),
+        avatar: await portrait(pictures, user, author?.url, user === owners[0] ? channel.owner_avatar_url : null),
       },
       started: posts.started.toISOString(),
       latest: posts.latest.toISOString(),
@@ -230,13 +232,7 @@ const readProjects = unstable_cache(async (): Promise<Project[]> => {
       headline: last && !keepOffHome(posts.last) ? summary(last, name, line) : "",
     };
   };
-  // Whoever the home page shows goes first, while Discord still answers.
-  const since = activeSince();
-  const recent = (channel: (typeof channels)[number]) => (activityOf.get(String(channel.channel_id))?.latest ?? 0) >= since;
-  const projects = [
-    ...await Promise.all(channels.filter(recent).map(read)),
-    ...await Promise.all(channels.filter((channel) => !recent(channel)).map(read)),
-  ];
+  const projects = await Promise.all(channels.map(read));
 
   // One page per address: a company record keeps it over a builder of the same name.
   const seen = new Set<string>();
@@ -245,10 +241,10 @@ const readProjects = unstable_cache(async (): Promise<Project[]> => {
     .sort((a, b) => Number(recordOf.has(b.id)) - Number(recordOf.has(a.id)) || b.latest.localeCompare(a.latest))
     .filter(({ slug }) => !seen.has(slug) && seen.add(slug))
     .sort((a, b) => b.latest.localeCompare(a.latest));
-}, ["hifi-projects-v14"], { revalidate: 3600 });
+}), ["hifi-projects-v14"], { revalidate: 3600 });
 
 /** Every project with a page, latest update first. Throws when the database can't be read. */
-export const getProjects = cache(readProjects);
+export const getProjects = cache(async () => readProjects(await onDiscord()));
 
 export const findProject = cache(async (slug: string) =>
   (await getProjects()).find((project) => project.slug === slug) ?? null);
@@ -295,10 +291,10 @@ function bestAttachment(attachments: IAttachment[]) {
   return best;
 }
 
-const readUpdates = unstable_cache(async (): Promise<LiveUpdate[]> => {
-  const [db, projects, match] = await Promise.all([database(), getProjects(), standing()]);
+const readUpdates = unstable_cache(async (projects: Project[], deleted: string[]): Promise<LiveUpdate[]> => {
+  const db = await database();
   const posts = await db.collection<ICompanyUpdate>("company_updates").find(
-    { ...match, created_at: { $gte: activeSince() } },
+    { ...standing(deleted), created_at: { $gte: activeSince() } },
     { projection: { original_channel_id: 1, content: 1, created_at: 1, attachments: 1 } },
   ).sort({ created_at: -1 }).toArray();
 
@@ -338,14 +334,14 @@ const readUpdates = unstable_cache(async (): Promise<LiveUpdate[]> => {
   }));
 }, ["hifi-live-updates-v9"], { revalidate: 3600 });
 
-export const getLiveUpdates = () => orNothing(readUpdates);
+export const getLiveUpdates = () => orNothing(async () => readUpdates(await getProjects(), await getDeleted()));
 
 /** The latest posts of one project, newest first, as the site may show them. */
 export async function getPosts(id: string, limit: number) {
-  const [db, match] = await Promise.all([database(), standing()]);
+  const [db, deleted] = await Promise.all([database(), getDeleted()]);
   const posts = await db.collection<ICompanyUpdate>("company_updates")
     .find({
-      ...match, original_channel_id: mongo.Long.fromString(id) as unknown as number,
+      ...standing(deleted), original_channel_id: mongo.Long.fromString(id) as unknown as number,
     })
     .sort({ created_at: -1 }).limit(limit).toArray();
   return posts
